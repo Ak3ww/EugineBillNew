@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  sstp:
+    image: vimagick/sstp-server
+    container_name: euginebill-sstp
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "444:443"
+    environment:
+      - USERNAME=mikrotik_node
+      - PASSWORD=euginebill_vpn_pass
+      - LOCAL_IP=192.168.100.1
+      - REMOTE_IP=192.168.100.2-10
+    volumes:
+      - ./vpn/sstp/certs:/etc/sstp
+    networks:
+      - euginebill-network
+
+networks:
+  euginebill-network:
+    external: true
+    name: euginebill_euginebill-network

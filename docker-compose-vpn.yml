@@ -1,37 +1,29 @@
-version: '3'
+version: '3.8'
+
 services:
   vpn:
     image: hwdsl2/ipsec-vpn-server
     container_name: euginebill-vpn
     restart: unless-stopped
+    privileged: true
     ports:
       - "500:500/udp"
       - "4500:4500/udp"
-    privileged: true
+      - "1701:1701/udp"
     environment:
       - VPN_IPSEC_PSK=EugineBillSecretPSK
       - VPN_USER=mikrotik_node
       - VPN_PASSWORD=euginebill_vpn_pass
+      # Izinkan traffic ke network euginebill app
       - VPN_LOCAL_SUBNET=172.19.0.0/16
     volumes:
       - /lib/modules:/lib/modules:ro
     sysctls:
       - net.ipv4.ip_forward=1
-      - net.ipv4.conf.all.accept_redirects=0
-      - net.ipv4.conf.all.send_redirects=0
     networks:
-      - euginebill_euginebill-network
-
-  vpn_router:
-    image: alpine
-    container_name: euginebill-vpn-router
-    restart: unless-stopped
-    privileged: true
-    network_mode: "service:vpn"
-    command: /bin/sh -c "apk add --no-cache iptables && iptables -I FORWARD 1 -j ACCEPT && tail -f /dev/null"
-    depends_on:
-      - vpn
+      - euginebill-network
 
 networks:
-  euginebill_euginebill-network:
+  euginebill-network:
     external: true
+    name: euginebill_euginebill-network

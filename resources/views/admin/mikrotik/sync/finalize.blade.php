@@ -58,6 +58,30 @@
                         </div>
                     </div>
                     
+                    <!-- VPN Readiness Pre-Check -->
+                    <div class="p-6 pb-0">
+                        <div class="flex flex-col sm:flex-row items-center justify-between p-5 rounded-3xl bg-brand-indigo/[0.03] border border-brand-indigo/10 shadow-sm relative overflow-hidden group/vpn">
+                            <div class="absolute top-0 right-0 p-4 opacity-5 group-hover/vpn:opacity-10 transition-opacity">
+                                <i data-lucide="link" class="w-16 h-16 text-brand-indigo -rotate-12"></i>
+                            </div>
+                            <div class="flex items-center gap-5 relative z-10">
+                                <div class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center text-brand-indigo shadow-layered-indigo">
+                                    <i data-lucide="shield-check" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-[11px] font-headings font-black text-brand-indigo uppercase tracking-widest leading-none mb-1.5">SSTP_GATEWAY_INTEGRITY</h4>
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-1.5 h-1.5 rounded-full bg-success-emerald animate-pulse shadow-glow-emerald"></div>
+                                        <span class="text-[13px] font-geist-mono font-black text-slate-900 tracking-tighter tabular-nums">192.168.100.1</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4 sm:mt-0 px-4 py-2 bg-success-emerald/10 border border-success-emerald/20 rounded-xl relative z-10">
+                                <span class="text-[9px] font-headings font-black text-success-emerald uppercase tracking-widest italic leading-none">VPN_PATH_READY</span>
+                            </div>
+                        </div>
+                    </div>
+                    
                     <div class="p-6 space-y-6">
                         <div class="group flex flex-col sm:flex-row items-start sm:items-center gap-6 p-6 rounded-2xl border border-slate-100 bg-slate-50/30 hover:border-brand-indigo/30 hover:bg-white transition-all duration-300 shadow-sm relative">
                             <div class="w-12 h-12 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-brand-indigo shadow-sm shrink-0 group-hover:scale-105 transition-transform">

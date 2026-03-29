@@ -26,6 +26,7 @@ class RouterController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'host' => 'required|string|max:255',
+            'vpn_ip' => 'nullable|string|max:255',
             'username' => 'required|string|max:255',
             'password' => 'required|string|max:255',
             'port' => 'required|numeric',
@@ -61,6 +62,7 @@ class RouterController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'host' => 'required|string|max:255',
+            'vpn_ip' => 'nullable|string|max:255',
             'username' => 'required|string|max:255',
             'password' => 'nullable|string|max:255',
             'port' => 'required|numeric',
@@ -111,60 +113,59 @@ class RouterController extends Controller
 
     public function syncRadius(Request $request, Router $router)
     {
-        $validated = $request->validate([
-            'radius_ip' => 'required|string|ip'
-        ]);
-
-        $radiusIp = $validated['radius_ip'];
+        // Jika request tidak mengirim radius_ip, gunakan default VPN
+        $radiusIp = $request->input('radius_ip', '192.168.100.1');
+        
         $results = [];
 
         try {
-            // 1. Dapatkan Secret Global (Perbaikan: Paksa 'admin' karena FreeRADIUS di-Docker-kan)
-            // Karena Docker NAT mengubah IP Mikrotik mnjd 172.x.x.x, FreeRADIUS selalu membaca dari clients.conf
+            // 1. NAS Secret (Standard EugineBill VPN)
             $nasSecret = 'admin';
 
-            // 2. Daftar NAS di FreeRADIUS config (tabel `nas`)
-            $radiusService = new RadiusService();
+            // 2. Daftar NAS di FreeRADIUS database
+            $radiusService = new \App\Services\RadiusService();
             if ($radiusService->isEnabled()) {
+                // Gunakan IP Host Mikrotik asli untuk registrasi radius (agar dikenali)
                 $radiusService->registerNas($router->host, $router->name, $nasSecret);
-                $results[] = "NAS terdaftar di database FreeRADIUS";
+                $results[] = "NAS (Host: {$router->host}) terdaftar di database RADIUS";
                 
-                // 3. Menambahkan auto-restart via Docker Daemon
+                // 3. Auto-restart Container Radius
                 try {
                     $dockerOutput = shell_exec('docker restart euginebill-radius 2>&1');
-                    if (strpos($dockerOutput, 'euginebill-radius') !== false) {
-                        $results[] = "Service Radius otomatis di-restart (OK)";
-                    } else {
-                        // Tidak ada container radius yang berjalan
-                        $results[] = "Radius Cache diterapkan (Tanpa Container Lokal)";
+                    if ($dockerOutput && (strpos($dockerOutput, 'euginebill-radius') !== false || strpos($dockerOutput, 'Error') === false)) {
+                        $results[] = "Service Radius di-restart (OK)";
                     }
                 } catch (\Exception $e) {
                     \Illuminate\Support\Facades\Log::warning('Gagal restart docker: ' . $e->getMessage());
                 }
-            } else {
-                $results[] = "Peringatan: Setingan Integrasi RADIUS belum Enable";
             }
 
-            // 4. Update Setingan di Winbox Mikrotik
-            $mikrotikService = new MikrotikService();
+            // 4. Update Policy di Mikrotik via API
+            $mikrotikService = new \App\Services\MikrotikService();
             $mikrotikService->setRouter($router);
             if ($mikrotikService->isConnected()) {
+                // Tanamkan IP VPN Server (192.168.100.1) ke Mikrotik
                 $res = $mikrotikService->configureRadius($radiusIp, $nasSecret);
                 if ($res) {
-                    $results[] = "IP Radius ($radiusIp) ditanam di Mikrotik";
+                    $results[] = "RADIUS Policy via VPN ($radiusIp) dideploy di Mikrotik";
+                    
+                    // Aktifkan juga Accounting Interim
+                    $mikrotikService->getClient()->query(
+                        (new \RouterOS\Query('/ppp/aaa/set'))->equal('use-radius', 'yes')->equal('interim-update', '2m')
+                    )->read();
+                    $results[] = "PPP AAA Optimized";
                 } else {
-                    $results[] = "Gagal mengkonfigurasi Mikrotik $router->name";
+                    $results[] = "Gagal konfigurasi RADIUS di router";
                 }
             } else {
-                $results[] = "Peringatan: Mikrotik $router->name Offline";
+                return redirect()->back()->with('error', "Gagal terhubung ke Mikrotik {$router->name}. Pastikan VPN sudah 'Connected'.");
             }
 
-            $successMsg = "Sinkronisasi selesai! Status: " . implode(" | ", $results);
-            return redirect()->back()->with('success', $successMsg);
+            return redirect()->back()->with('success', "Deploy Selesai! | " . implode(" | ", $results));
 
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('Sync RADIUS Error: ' . $e->getMessage());
-            return redirect()->back()->with('error', 'Terjadi kesalahan sistem: ' . $e->getMessage());
+            \Illuminate\Support\Facades\Log::error('Deploy RADIUS Error: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
 

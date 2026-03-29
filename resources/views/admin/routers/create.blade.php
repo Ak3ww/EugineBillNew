@@ -55,9 +55,15 @@
 
                     <div class="grid grid-cols-3 gap-6">
                         <div class="col-span-2">
-                            <x-enterprise.form-group :label="__('messages.router_host')" name="host">
-                                <x-enterprise.input name="host" id="router_host" required placeholder="192.168.1.1" :value="old('host')" class="h-12 font-geist-mono tracking-tight text-[13px]" icon="cpu" />
-                            </x-enterprise.form-group>
+                    <div class="grid grid-cols-2 gap-6">
+                        <x-enterprise.form-group :label="__('messages.router_host')" name="host">
+                            <x-enterprise.input name="host" id="router_host" required placeholder="192.168.1.1" :value="old('host')" class="h-12 font-geist-mono tracking-tight text-[13px]" icon="cpu" />
+                        </x-enterprise.form-group>
+                        
+                        <x-enterprise.form-group label="VPN Tunnel IP (Optional)" name="vpn_ip">
+                            <x-enterprise.input name="vpn_ip" id="vpn_ip" placeholder="192.168.100.x" :value="old('vpn_ip')" class="h-12 font-geist-mono tracking-tight text-[13px] text-brand-indigo" icon="link" />
+                        </x-enterprise.form-group>
+                    </div>
                         </div>
                         <div>
                             <x-enterprise.form-group :label="__('messages.router_port')" name="port">

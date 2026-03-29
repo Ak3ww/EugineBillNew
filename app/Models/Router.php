@@ -9,6 +9,7 @@ class Router extends Model
     protected $fillable = [
         'name',
         'host',
+        'vpn_ip',
         'username',
         'password',
         'port',

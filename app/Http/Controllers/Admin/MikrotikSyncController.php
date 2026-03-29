@@ -707,19 +707,29 @@ class MikrotikSyncController extends Controller
             $warn[] = 'PPP AAA: ' . $e->getMessage();
         }
 
-        // 2. Netwatch Fallback
+        // 2. Netwatch Fallback & RADIUS Deployment
         try {
-            $radiusSetting = \App\Models\IntegrationSetting::where('type', 'radius')->first();
-            $radiusIp = $radiusSetting && !empty($radiusSetting->config['host'])
-                ? $radiusSetting->config['host']
-                : env('RADIUS_DB_HOST', '127.0.0.1');
-            if (in_array($radiusIp, ['127.0.0.1', 'localhost'])) $radiusIp = '10.10.10.2';
+            // Standar Baru: Prioritaskan IP VPN EugineBill
+            $radiusIp = '192.168.100.1';
+            
+            // 2.A. Daftarkan NAS ke database RADIUS (Penting agar Auth Jalan!)
+            $radiusService = new \App\Services\RadiusService();
+            if ($radiusService->isEnabled()) {
+                $radiusService->registerNas($router->host, $router->name, 'admin');
+                
+                // Restart Radius agar mengenali NAS baru
+                shell_exec('docker restart euginebill-radius 2>&1');
+                $done[] = 'NAS terdaftar di RADIUS DB';
+            }
+
+            // 2.B. Tanam IP di Mikrotik
+            $this->mikrotik->configureRadius($radiusIp, 'admin');
 
             if ($this->mikrotik->deployNetwatchFallback($radiusIp)) {
-                $done[] = 'Netwatch Fallback aktif (target: ' . $radiusIp . ')';
+                $done[] = 'Policy RADIUS & Netwatch aktif via VPN (target: ' . $radiusIp . ')';
             }
         } catch (\Exception $e) {
-            $warn[] = 'Netwatch: ' . $e->getMessage();
+            $warn[] = 'RADIUS/Netwatch: ' . $e->getMessage();
         }
 
         // 3. Tag secrets via Direct API Loop (Aman dari Syntax Error RouterOS)

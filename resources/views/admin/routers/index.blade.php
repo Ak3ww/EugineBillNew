@@ -55,17 +55,17 @@
     <x-enterprise.data-table>
         <thead class="bg-slate-50/80 border-b border-slate-200/60 sticky top-0 z-10 backdrop-blur-md">
             <tr>
-                <th class="px-8 py-6 text-[10px] font-outfit font-extrabold text-saas-text-muted uppercase tracking-[0.2em] italic">Router Name</th>
-                <th class="px-8 py-6 text-[10px] font-outfit font-extrabold text-saas-text-muted uppercase tracking-[0.2em] italic">Host/IP</th>
-                <th class="px-8 py-6 text-[10px] font-outfit font-extrabold text-saas-text-muted uppercase tracking-[0.2em] italic">Login</th>
-                <th class="px-8 py-6 text-[10px] font-outfit font-extrabold text-saas-text-muted uppercase tracking-[0.2em] italic">Status</th>
-                <th class="px-8 py-6 text-[10px] font-outfit font-extrabold text-saas-text-muted uppercase tracking-[0.2em] italic">Customers</th>
+                <th class="px-8 py-6 text-[10px] font-outfit font-extrabold text-saas-text-muted uppercase tracking-[0.2em] italic">Identity</th>
+                <th class="px-8 py-6 text-[10px] font-outfit font-extrabold text-saas-text-muted uppercase tracking-[0.2em] italic">Link Matrix (WAN/VPN)</th>
+                <th class="px-8 py-6 text-[10px] font-outfit font-extrabold text-saas-text-muted uppercase tracking-[0.2em] italic">Auth System</th>
+                <th class="px-8 py-6 text-[10px] font-outfit font-extrabold text-saas-text-muted uppercase tracking-[0.2em] italic">Capacity</th>
                 <th class="px-8 py-6 text-[10px] font-outfit font-extrabold text-saas-text-muted uppercase tracking-[0.2em] italic text-right">{{ __('messages.actions') }}</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-slate-100">
             @forelse($routers as $router)
             <tr class="group hover:bg-slate-50/50 transition-all duration-300">
+                <!-- Identity -->
                 <td class="px-8 py-6">
                     <div class="flex items-center gap-4">
                         <div class="w-10 h-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-400 group-hover:text-brand-indigo group-hover:border-brand-indigo/30 transition-all shadow-sm">
@@ -76,43 +76,55 @@
                             <div class="flex items-center gap-1.5">
                                 <span class="w-1 h-1 rounded-full {{ $router->is_active ? 'bg-success-emerald' : 'bg-danger-rose' }}"></span>
                                 <p class="text-[8px] font-outfit font-black {{ $router->is_active ? 'text-success-emerald' : 'text-danger-rose' }} uppercase tracking-[0.1em] italic leading-none">
-                                    {{ $router->is_active ? 'Online' : 'Offline' }}
+                                    {{ $router->is_active ? 'Public Online' : 'Public Offline' }}
                                 </p>
                             </div>
                         </div>
                     </div>
                 </td>
+
+                <!-- Link Matrix -->
                 <td class="px-8 py-6">
-                    <div class="flex items-center gap-2 px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-xl w-fit group-hover:bg-brand-indigo/5 group-hover:border-brand-indigo/10 transition-colors">
-                        <span class="text-[11px] font-geist font-black text-saas-text-heading font-mono tracking-tighter tabular-nums">{{ $router->host }}</span>
-                        <span class="text-[10px] font-geist font-black text-brand-indigo font-mono italic opacity-50 tabular-nums">:{{ $router->port }}</span>
+                    <div class="flex flex-col gap-2">
+                        <!-- WAN -->
+                        <div class="flex items-center gap-2 px-3 py-1 bg-slate-100 border border-slate-200 rounded-lg w-fit">
+                            <span class="text-[8px] font-black text-slate-400 uppercase tracking-widest leading-none">WAN</span>
+                            <span class="text-[10px] font-geist font-black text-slate-900 font-mono tracking-tighter">{{ $router->host }}</span>
+                        </div>
+                        <!-- VPN -->
+                        <div class="flex items-center gap-2 px-3 py-1 bg-brand-indigo/[0.03] border border-brand-indigo/10 rounded-lg w-fit group/vpn">
+                            <span class="text-[8px] font-black text-brand-indigo uppercase tracking-widest leading-none">VPN</span>
+                            <span class="text-[10px] font-geist font-black text-brand-indigo font-mono tracking-tighter opacity-70 group-hover/vpn:opacity-100 transition-opacity">{{ $router->vpn_ip ?: 'NOT_LINKED' }}</span>
+                            @if($router->vpn_ip)
+                                <div class="w-1.5 h-1.5 rounded-full bg-success-emerald shadow-glow-emerald"></div>
+                            @endif
+                        </div>
                     </div>
                 </td>
+
+                <!-- Auth System -->
                 <td class="px-8 py-6">
-                    <div class="flex flex-col space-y-1">
-                        <span class="text-[11px] font-geist font-black text-saas-text-heading uppercase italic tracking-widest leading-none">{{ $router->username }}</span>
-                        <span class="text-[9px] font-outfit font-extrabold text-slate-300 uppercase italic opacity-60 leading-none">Active Connection</span>
-                    </div>
+                    <form action="{{ route('admin.mikrotik.sync_radius', $router) }}" method="POST">
+                        @csrf
+                        <button type="submit" class="flex flex-col items-start gap-1 p-2 rounded-xl border border-slate-100 bg-white hover:border-brand-indigo/30 hover:bg-brand-indigo/[0.02] transition-all group/btn shadow-sm">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="shield-check" class="w-3 h-3 text-brand-indigo"></i>
+                                <span class="text-[9px] font-headings font-black text-slate-900 uppercase tracking-widest">DEPLOY_POLICY</span>
+                            </div>
+                            <span class="text-[8px] font-geist font-medium text-slate-400 uppercase tracking-tighter italic">Optimized for Tunnel 192.168.100.1</span>
+                        </button>
+                    </form>
                 </td>
-                <td class="px-8 py-6">
-                    @if($router->is_active)
-                    <x-enterprise.badge variant="success" size="sm" class="italic flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 bg-white rounded-full animate-pulse shadow-glow-white"></span>
-                        Active
-                    </x-enterprise.badge>
-                    @else
-                    <x-enterprise.badge variant="danger" size="sm" class="italic flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 bg-white rounded-full"></span>
-                        Disconnected
-                    </x-enterprise.badge>
-                    @endif
-                </td>
+
+                <!-- Capacity -->
                 <td class="px-8 py-6">
                     <div class="flex items-baseline gap-1">
                         <span class="text-xl font-geist font-black text-saas-text-heading tracking-tighter tabular-nums leading-none">{{ $router->customers()->count() }}</span>
                         <span class="text-[10px] font-outfit font-bold text-slate-400 uppercase italic tracking-widest opacity-60">Customers</span>
                     </div>
                 </td>
+
+                <!-- Actions -->
                 <td class="px-8 py-6">
                     <div class="flex items-center justify-end gap-2.5">
                         <a href="{{ route('admin.settings.mikrotik.routers.edit', $router) }}" class="w-9 h-9 bg-white border border-slate-200 text-slate-400 hover:text-warning-amber hover:border-warning-amber/30 rounded-xl flex items-center justify-center transition-all shadow-sm" title="Edit Router">
@@ -127,7 +139,7 @@
                                     variant: 'danger',
                                     confirmText: '{{ __('messages.delete') }}',
                                     onConfirm: () => document.getElementById('delete-router-{{ $router->id }}').submit() 
-                                })" 
+                               Status: UNEXPECTED_VALUE, toolAction: Memperbarui desain UI daftar router dengan Link Matrix (WAN & VPN) dan tombol Deploy Policy., toolSummary: Desain UI Router Table. })" 
                                     class="w-9 h-9 bg-white border border-slate-200 text-slate-400 hover:text-danger-rose hover:border-danger-rose/30 rounded-xl flex items-center justify-center transition-all shadow-sm" {{ $router->customers()->count() > 0 ? 'disabled style="opacity:0.2; cursor:not-allowed"' : '' }}>
                                 <i data-lucide="trash-2" class="w-4 h-4" style="stroke-width: 1.5"></i>
                             </button>
