@@ -9,7 +9,7 @@
 @endsection
 
 @section('topbar-actions')
-    <x-enterprise.button :route="route('admin.settings.mikrotik.create')" variant="primary" size="sm" class="shadow-glow-indigo px-6">
+    <x-enterprise.button :route="route('admin.settings.mikrotik.routers.create')" variant="primary" size="sm" class="shadow-glow-indigo px-6">
         <i data-lucide="plus" class="w-4 h-4 mr-2"></i> {{ __('messages.add_router') }}
     </x-enterprise.button>
 @endsection
@@ -48,7 +48,7 @@
                     </div>
 
                     <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-4 group-hover:translate-x-0">
-                        <x-enterprise.button :route="route('admin.settings.mikrotik.edit', $r)" variant="ghost" size="sm" class="w-9 h-9 !p-0 rounded-xl hover:bg-blue-50 hover:text-blue-600 transition-all">
+                        <x-enterprise.button :route="route('admin.settings.mikrotik.routers.edit', $r)" variant="ghost" size="sm" class="w-9 h-9 !p-0 rounded-xl hover:bg-blue-50 hover:text-blue-600 transition-all">
                             <i data-lucide="settings-2" class="w-4 h-4"></i>
                         </x-enterprise.button>
                         
@@ -112,7 +112,7 @@
                 :title="__('messages.no_data')" 
                 :subtitle="__('messages.no_routers')" 
                 icon="server-off"
-                :action="['label' => __('messages.add_router'), 'route' => route('admin.settings.mikrotik.create'), 'icon' => 'plus']"
+                :action="['label' => __('messages.add_router'), 'route' => route('admin.settings.mikrotik.routers.create'), 'icon' => 'plus']"
              />
         </div>
         @endforelse

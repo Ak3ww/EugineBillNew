@@ -33,7 +33,7 @@
         <div class="absolute -top-24 -right-24 w-96 h-96 bg-brand-indigo/[0.02] rounded-full blur-3xl pointer-events-none group-hover/card:bg-brand-indigo/[0.04] transition-colors duration-1000"></div>
         <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-slate-50 rounded-full blur-3xl pointer-events-none opacity-50"></div>
         
-        <form action="{{ route('admin.settings.mikrotik.update', $router) }}" method="POST" id="configForm">
+        <form action="{{ route('admin.settings.mikrotik.routers.update', $router) }}" method="POST" id="configForm">
             @csrf
             @method('PUT')
             

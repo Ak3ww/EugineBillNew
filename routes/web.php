@@ -231,12 +231,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
             // Multi-NAS / Router Resource
             Route::resource('mikrotik/routers', \App\Http\Controllers\Admin\RouterController::class)->names([
-                'index' => 'mikrotik.routers',
-                'create' => 'mikrotik.create',
+                'index' => 'mikrotik.routers.index',
+                'create' => 'mikrotik.routers.create',
                 'store' => 'mikrotik.routers.store',
-                'edit' => 'mikrotik.edit',
-                'update' => 'mikrotik.update',
-                'destroy' => 'mikrotik.destroy',
+                'edit' => 'mikrotik.routers.edit',
+                'update' => 'mikrotik.routers.update',
+                'destroy' => 'mikrotik.routers.destroy',
             ]);
             
             // Intelligence & Zero-Touch Routes
