@@ -217,6 +217,28 @@ class MikrotikService
         }
     }
 
+    /**
+     * PING TARGET (For Signal Heartbeat)
+     */
+    public function ping(string $host, int $count = 1)
+    {
+        if (!$this->connected) return false;
+
+        try {
+            $query = new Query('/ping');
+            $query->equal('address', $host);
+            $query->equal('count', (string)$count);
+            $res = $this->client->query($query)->read();
+
+            if (!empty($res) && isset($res[0]['received']) && $res[0]['received'] > 0) {
+                return (int) ($res[0]['avg-rr'] ?? 1);
+            }
+            return false;
+        } catch (\Exception $e) {
+            return false;
+        }
+    }
+
     public function configureRadius(string $radiusIp, string $radiusSecret = 'testing123', int $radiusPort = 1812): bool
     {
         if (!$this->connected) return false;
