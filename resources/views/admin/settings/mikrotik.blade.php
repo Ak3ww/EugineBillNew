@@ -192,11 +192,15 @@
                             label="Public IP" 
                             checked 
                             class="!p-2.5 !bg-slate-50 !border-slate-200 !rounded-xl !shadow-none h-11 w-full justify-between !gap-2" 
+                            title="Aktifkan jika Router memiliki IP Publik yang bisa diakses langsung. Jika di belakang NAT, gunakan VPN."
                          />
                     </x-enterprise.form-group>
                 </div>
                 <div class="col-span-2 bg-slate-50 border border-slate-200 p-3 rounded-2xl flex items-center justify-between">
-                    <span class="text-[10px] font-black uppercase text-saas-text-heading tracking-widest">{{ __('messages.router_active_start') }}</span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-black uppercase text-saas-text-heading tracking-widest">{{ __('messages.router_active_start') }}</span>
+                        <i data-lucide="info" class="w-3.5 h-3.5 text-slate-400 cursor-help" title="Router akan otomatis terhubung dan dipantau saat sistem berjalan."></i>
+                    </div>
                     <x-enterprise.toggle 
                         name="is_active" 
                         checked 
@@ -258,11 +262,15 @@
                             id="edit_has_public_ip" 
                             label="Public IP" 
                             class="!p-2.5 !bg-slate-50 !border-slate-200 !rounded-xl !shadow-none h-11 w-full justify-between !gap-2" 
+                            title="Aktifkan jika Router memiliki IP Publik yang bisa diakses langsung. Jika di belakang NAT, gunakan VPN."
                          />
                     </x-enterprise.form-group>
                 </div>
                 <div class="col-span-2 bg-slate-50 border border-slate-200 p-3 rounded-2xl flex items-center justify-between">
-                    <span class="text-[10px] font-black uppercase text-saas-text-heading tracking-widest">{{ __('messages.router_active_start') }}</span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-black uppercase text-saas-text-heading tracking-widest">{{ __('messages.router_active_start') }}</span>
+                        <i data-lucide="info" class="w-3.5 h-3.5 text-slate-400 cursor-help" title="Router akan otomatis terhubung dan dipantau saat sistem berjalan."></i>
+                    </div>
                     <x-enterprise.toggle 
                         name="is_active" 
                         id="edit_is_active" 
