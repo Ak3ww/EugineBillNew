@@ -12,7 +12,7 @@
      x-show="show"
      x-on:open-modal-{{ str_replace('_', '-', $id) }}.window="show = true"
      x-on:close-modal-{{ str_replace('_', '-', $id) }}.window="show = false; {{ $onClose }}"
-     class="fixed inset-0 z-[110] flex items-center justify-center p-6"
+     class="fixed inset-0 z-[9999] flex items-center justify-center p-6"
      x-cloak>
     
     <!-- Backdrop (Premium Glass) -->

@@ -32,7 +32,7 @@ class MikrotikService
         }
     }
 
-    public function setRouter(\App\Models\Router $router, int $timeout = 30)
+    public function setRouter(\App\Models\Router $router, int $timeout = 3)
     {
         $this->currentRouter = $router;
         
@@ -51,7 +51,7 @@ class MikrotikService
 
     public $lastError = null;
 
-    protected function connectWithConfig(array $config, int $timeout = 30)
+    protected function connectWithConfig(array $config, int $timeout = 3)
     {
         try {
             if ($this->client) {

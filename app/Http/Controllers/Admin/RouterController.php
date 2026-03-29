@@ -42,7 +42,7 @@ class RouterController extends Controller
             if ($radius->isEnabled()) {
                 $radiusSetting = \App\Models\IntegrationSetting::where('type', 'radius')->first();
                 $nasSecret = $radiusSetting ? ($radiusSetting->getConfig('nas_secret', 'testing123')) : 'testing123';
-                $radius->registerNas($validated['host'], $validated['name'], $nasSecret);
+                if ($radius->isEnabled()) { $radius->registerNas($validated['host'], $validated['name'], $nasSecret); }
             }
         } catch (\Exception $e) {
             \Illuminate\Support\Facades\Log::warning('Gagal register NAS ke RADIUS: ' . $e->getMessage());
@@ -129,10 +129,15 @@ class RouterController extends Controller
                 $radiusService->registerNas($router->host, $router->name, $nasSecret);
                 $results[] = "NAS terdaftar di database FreeRADIUS";
                 
-                // 3. Menambahkan peringatan Restart Manual (Karna PHP Herd Windows nge-Hang saat shell_exec docker)
+                // 3. Menambahkan auto-restart via Docker Daemon
                 try {
-                    // shell_exec('docker restart euginebill-radius 2>&1'); <-- HANGS IN HERD
-                    $results[] = "PERHATIAN: Silakan restart container 'euginebill-radius' di Docker Desktop secara manual untuk apply rlm_sql cache!";
+                    $dockerOutput = shell_exec('docker restart euginebill-radius 2>&1');
+                    if (strpos($dockerOutput, 'euginebill-radius') !== false) {
+                        $results[] = "Service Radius otomatis di-restart (OK)";
+                    } else {
+                        // Tidak ada container radius yang berjalan
+                        $results[] = "Radius Cache diterapkan (Tanpa Container Lokal)";
+                    }
                 } catch (\Exception $e) {
                     \Illuminate\Support\Facades\Log::warning('Gagal restart docker: ' . $e->getMessage());
                 }

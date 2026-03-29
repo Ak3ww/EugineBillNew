@@ -232,7 +232,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('mikrotik/routers', \App\Http\Controllers\Admin\RouterController::class)->names([
                 'index' => 'mikrotik.routers',
                 'create' => 'mikrotik.create',
-                'store' => 'mikrotik.store',
+                'store' => 'mikrotik.routers.store',
                 'edit' => 'mikrotik.edit',
                 'update' => 'mikrotik.update',
                 'destroy' => 'mikrotik.destroy',

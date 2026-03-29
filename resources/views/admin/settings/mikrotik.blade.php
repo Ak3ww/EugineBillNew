@@ -161,44 +161,35 @@
     </div>
 </div>
 
+@push('modals')
 {{-- Modal Deploy NAS --}}
 <x-enterprise.tactical-modal id="modal_tambah" :title="__('messages.add_router')" subtitle="Mikrotik Node Provisioning" icon="server" maxWidth="md">
-    <form action="{{ route('admin.settings.mikrotik.store') }}" method="POST" class="space-y-6">
+    <form id="form_add_router" action="{{ route('admin.settings.mikrotik.routers.store') }}" method="POST" class="space-y-6">
         @csrf
         <div class="grid grid-cols-2 gap-5">
             <div class="col-span-2">
                 <x-enterprise.form-group :label="__('messages.nas_identity')">
-                    <x-enterprise.input-group prefix="tag">
-                        <x-enterprise.input name="name" required placeholder="Tegal Core Router" />
-                    </x-enterprise.input-group>
+                    <x-enterprise.input name="name" icon="tag" required placeholder="Tegal Core Router" />
                 </x-enterprise.form-group>
             </div>
             <div class="col-span-2 sm:col-span-1">
                 <x-enterprise.form-group :label="__('messages.router_host')">
-                    <x-enterprise.input-group prefix="globe">
-                        <x-enterprise.input name="host" required placeholder="172.168.1.1" />
-                    </x-enterprise.input-group>
+                    <x-enterprise.input name="host" icon="globe" required placeholder="172.168.1.1" />
                 </x-enterprise.form-group>
             </div>
             <div class="col-span-2 sm:col-span-1">
                 <x-enterprise.form-group :label="__('messages.router_port')">
-                    <x-enterprise.input-group prefix="binary">
-                        <x-enterprise.input type="number" name="port" required value="8728" />
-                    </x-enterprise.input-group>
+                    <x-enterprise.input type="number" name="port" icon="binary" required value="8728" />
                 </x-enterprise.form-group>
             </div>
             <div class="col-span-2 sm:col-span-1">
                 <x-enterprise.form-group label="Username">
-                    <x-enterprise.input-group prefix="user">
-                        <x-enterprise.input name="username" required placeholder="admin" />
-                    </x-enterprise.input-group>
+                    <x-enterprise.input name="username" icon="user" required placeholder="admin" />
                 </x-enterprise.form-group>
             </div>
             <div class="col-span-2 sm:col-span-1">
                 <x-enterprise.form-group label="Password">
-                    <x-enterprise.input-group prefix="key">
-                        <x-enterprise.input type="password" name="password" required placeholder="••••••••" />
-                    </x-enterprise.input-group>
+                    <x-enterprise.input type="password" name="password" icon="key" required placeholder="••••••••" />
                 </x-enterprise.form-group>
             </div>
             <div class="col-span-2">
@@ -212,7 +203,7 @@
         </div>
         
         <x-slot name="footer">
-            <x-enterprise.button type="submit" variant="primary" size="lg" class="w-full shadow-glow-indigo">
+            <x-enterprise.button form="form_add_router" type="submit" variant="primary" size="lg" class="w-full shadow-glow-indigo">
                 {{ __('messages.add_router') }}
             </x-enterprise.button>
         </x-slot>
@@ -221,7 +212,7 @@
 
 {{-- Modal Sync RADIUS --}}
 <x-enterprise.tactical-modal id="modal_sync_radius" :title="__('messages.sync_radius')" subtitle="Authorize NAS to Cloud Radius" icon="zap" maxWidth="md">
-    <form id="formSyncRadius" method="POST" class="space-y-6">
+    <form id="formSyncRadius" method="POST" class="space-y-6" onsubmit="console.log('Sync RADIUS submitted');">
         @csrf
         
         <div class="p-6 bg-purple-50/50 border border-purple-100 rounded-[1.5rem] flex gap-5">
@@ -234,18 +225,17 @@
         </div>
 
         <x-enterprise.form-group :label="__('messages.radius_server_ip')">
-            <x-enterprise.input-group prefix="shield" suffix="10.10.10.2" :suffixIcon="false">
-                <x-enterprise.input name="radius_ip" required value="10.10.10.2" placeholder="10.10.10.2" class="font-geist-mono" />
-            </x-enterprise.input-group>
+            <x-enterprise.input name="radius_ip" icon="shield" required value="46.250.230.102" placeholder="46.250.230.102" class="font-geist-mono" />
         </x-enterprise.form-group>
 
         <x-slot name="footer">
-            <x-enterprise.button type="submit" variant="primary" size="lg" class="w-full shadow-glow-purple !bg-purple-600 hover:!bg-purple-700">
+            <x-enterprise.button form="formSyncRadius" type="submit" variant="primary" size="lg" class="w-full shadow-glow-purple !bg-purple-600 hover:!bg-purple-700">
                 <i data-lucide="send" class="w-4 h-4 mr-2"></i> {{ __('messages.start_sync') }}
             </x-enterprise.button>
         </x-slot>
     </form>
 </x-enterprise.tactical-modal>
+@endpush
 
 @push('scripts')
 <script>

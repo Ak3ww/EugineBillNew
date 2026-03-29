@@ -5,11 +5,14 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: euginebill-app
+    cap_add:
+      - NET_ADMIN
     restart: unless-stopped
     working_dir: /var/www
     volumes:
       - ./:/var/www
       - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
+      - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - euginebill-network
     depends_on:
@@ -39,7 +42,7 @@ services:
       MYSQL_DATABASE: ${DB_DATABASE:-euginebill}
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-secret}
       MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
-      MYSQL_USER: ${DB_USERNAME:-euginebill}
+      MYSQL_USER: euginebill
     ports:
       - "3307:3306"
     volumes:

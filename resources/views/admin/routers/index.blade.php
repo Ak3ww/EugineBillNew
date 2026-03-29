@@ -6,7 +6,7 @@
 
 @section('topbar-actions')
     <div class="flex items-center gap-3">
-        <x-enterprise.button :route="route('admin.settings.mikrotik.create')" variant="primary" size="sm" class="h-9 px-6 shadow-glow-indigo font-black uppercase tracking-widest text-[9px]">
+        <x-enterprise.button :route="route('admin.settings.mikrotik.routers.create')" variant="primary" size="sm" class="h-9 px-6 shadow-glow-indigo font-black uppercase tracking-widest text-[9px]">
             <i data-lucide="plus-circle" class="w-3.5 h-3.5 mr-2"></i> PROVISION_ROUTER
         </x-enterprise.button>
     </div>
@@ -115,10 +115,10 @@
                 </td>
                 <td class="px-8 py-6">
                     <div class="flex items-center justify-end gap-2.5">
-                        <a href="{{ route('admin.settings.mikrotik.edit', $router) }}" class="w-9 h-9 bg-white border border-slate-200 text-slate-400 hover:text-warning-amber hover:border-warning-amber/30 rounded-xl flex items-center justify-center transition-all shadow-sm" title="Edit Router">
+                        <a href="{{ route('admin.settings.mikrotik.routers.edit', $router) }}" class="w-9 h-9 bg-white border border-slate-200 text-slate-400 hover:text-warning-amber hover:border-warning-amber/30 rounded-xl flex items-center justify-center transition-all shadow-sm" title="Edit Router">
                             <i data-lucide="settings-2" class="w-4 h-4" style="stroke-width: 1.5"></i>
                         </a>
-                        <form action="{{ route('admin.settings.mikrotik.destroy', $router) }}" method="POST" class="inline" id="delete-router-{{ $router->id }}">
+                        <form action="{{ route('admin.settings.mikrotik.routers.destroy', $router) }}" method="POST" class="inline" id="delete-router-{{ $router->id }}">
                             @csrf
                             @method('DELETE')
                             <button type="button" @click="$dispatch('open-confirm', { 

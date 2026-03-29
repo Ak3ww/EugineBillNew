@@ -28,50 +28,52 @@
 
 @push('scripts')
 <script>
-    const EnterpriseToast = {
-        show(title, message, type = 'info') {
-            const container = document.getElementById('{{ $id }}');
-            if (!container) return; // Guard against missing container
-            
-            const template = document.getElementById('toast-template');
-            if (!template) return;
-            
-            const content = template.content.cloneNode(true);
-            const item = content.querySelector('.toast-item');
-            const accent = item.querySelector('.toast-accent');
-            
-            const variants = {
-                success: { text: 'text-success-emerald', bg: 'bg-success-emerald', icon: 'check-circle-2' },
-                danger: { text: 'text-danger-rose', bg: 'bg-danger-rose', icon: 'alert-octagon' },
-                warning: { text: 'text-warning-amber', bg: 'bg-warning-amber', icon: 'alert-triangle' },
-                info: { text: 'text-brand-indigo', bg: 'bg-brand-indigo', icon: 'info' }
-            };
+    if (typeof window.EnterpriseToast === 'undefined') {
+        window.EnterpriseToast = {
+            show(title, message, type = 'info') {
+                const container = document.getElementById('{{ $id }}');
+                if (!container) return; // Guard against missing container
+                
+                const template = document.getElementById('toast-template');
+                if (!template) return;
+                
+                const content = template.content.cloneNode(true);
+                const item = content.querySelector('.toast-item');
+                const accent = item.querySelector('.toast-accent');
+                
+                const variants = {
+                    success: { text: 'text-success-emerald', bg: 'bg-success-emerald', icon: 'check-circle-2' },
+                    danger: { text: 'text-danger-rose', bg: 'bg-danger-rose', icon: 'alert-octagon' },
+                    warning: { text: 'text-warning-amber', bg: 'bg-warning-amber', icon: 'alert-triangle' },
+                    info: { text: 'text-brand-indigo', bg: 'bg-brand-indigo', icon: 'info' }
+                };
 
-            const config = variants[type] || variants.info;
+                const config = variants[type] || variants.info;
 
-            accent.classList.add(config.bg);
-            item.querySelector('.toast-icon-container').innerHTML = `<i data-lucide="${config.icon}" class="w-5 h-5 ${config.text}"></i>`;
-            item.querySelector('.toast-title').textContent = title;
-            item.querySelector('.toast-message').textContent = message;
+                accent.classList.add(config.bg);
+                item.querySelector('.toast-icon-container').innerHTML = `<i data-lucide="${config.icon}" class="w-5 h-5 ${config.text}"></i>`;
+                item.querySelector('.toast-title').textContent = title;
+                item.querySelector('.toast-message').textContent = message;
 
-            container.appendChild(item);
-            if (typeof lucide !== 'undefined') lucide.createIcons({ strokeWidth: 1.5 });
+                container.appendChild(item);
+                if (typeof lucide !== 'undefined') lucide.createIcons({ strokeWidth: 1.5 });
 
-            const closeBtn = item.querySelector('.toast-close');
-            closeBtn.onclick = () => {
-                item.classList.add('opacity-0', 'translate-x-full', 'scale-95');
-                item.classList.replace('duration-500', 'duration-300');
-                setTimeout(() => item.remove(), 400);
-            };
+                const closeBtn = item.querySelector('.toast-close');
+                closeBtn.onclick = () => {
+                    item.classList.add('opacity-0', 'translate-x-full', 'scale-95');
+                    item.classList.replace('duration-500', 'duration-300');
+                    setTimeout(() => item.remove(), 400);
+                };
 
-            setTimeout(() => { if(item.parentElement) closeBtn.click(); }, 6000);
-        }
-    };
+                setTimeout(() => { if(item.parentElement) closeBtn.click(); }, 6000);
+            }
+        };
 
-    // Global Listener for Toast Events
-    window.addEventListener('toast', (event) => {
-        const { title, message, type } = event.detail;
-        EnterpriseToast.show(title || 'Notification', message || '', type || 'info');
-    });
+        // Global Listener for Toast Events
+        window.addEventListener('toast', (event) => {
+            const { title, message, type } = event.detail;
+            window.EnterpriseToast.show(title || 'Notification', message || '', type || 'info');
+        });
+    }
 </script>
 @endpush
