@@ -322,19 +322,26 @@
          x-transition:leave="transition ease-in duration-200"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
-         class="fixed inset-0 z-[10000] bg-slate-900/40 backdrop-blur-md flex items-center justify-center p-4"
-         :class="loading ? 'pointer-events-auto sticky' : 'pointer-events-none'">
+         class="fixed inset-0 z-[10000] bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-4 xl:pl-64"
+         :class="loading ? 'pointer-events-auto' : 'pointer-events-none'">
          
-         <div class="bg-white p-8 rounded-[2rem] shadow-layered flex flex-col items-center gap-6 min-w-[280px] border border-slate-200/50 relative">
+         <div class="bg-white/95 p-12 rounded-[2.5rem] shadow-premium flex flex-col items-center gap-8 min-w-[320px] border border-white/20 relative animate-in fade-in zoom-in duration-300">
              <!-- Manual Emergency Kill -->
-             <button @click="hide()" class="absolute -top-3 -right-3 w-8 h-8 bg-slate-800 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-slate-900 transition-all">
-                 <i data-lucide="x" class="w-4 h-4"></i>
+             <button @click="hide()" class="absolute -top-3 -right-3 w-10 h-10 bg-slate-900 text-white rounded-full flex items-center justify-center shadow-xl hover:bg-black transition-all group">
+                 <i data-lucide="x" class="w-5 h-5 transition-transform group-hover:rotate-90"></i>
              </button>
 
-             <x-enterprise.loading-spinner size="lg" />
-             <div class="text-center">
-                 <p class="text-[11px] font-headings font-black text-brand-indigo uppercase tracking-[0.2em] animate-pulse">Memproses Data...</p>
-                 <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-2">Menyeimbangkan Infrastruktur</p>
+             <div class="relative">
+                 <div class="absolute inset-0 bg-brand-indigo/20 blur-2xl rounded-full scale-150 animate-pulse"></div>
+                 <x-enterprise.loading-spinner size="xl" color="brand-indigo" class="relative z-10" />
+             </div>
+
+             <div class="text-center space-y-3">
+                 <p class="text-[13px] font-headings font-black text-brand-indigo uppercase tracking-[0.3em] animate-pulse">Processing Infrastructure</p>
+                 <div class="flex items-center justify-center gap-2">
+                     <span class="w-1.5 h-1.5 rounded-full bg-success-emerald animate-bounce"></span>
+                     <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Optimizing Node Geometry</p>
+                 </div>
              </div>
          </div>
     </div>
