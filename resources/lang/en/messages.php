@@ -202,6 +202,10 @@ return [
     'topology' => 'Topology',
     'public_ip_ready' => 'Public IP Ready',
     'public_ip_helper' => 'Enable if the router has a public IP.',
+    'os_v6' => 'v6 (LEGACY)',
+    'os_v7' => 'v7 (MODERN)',
+    'topo_public' => 'PUBLIC IP',
+    'topo_static' => 'STATIC / NAT',
 
     // Connection Status
     'conn_stable' => 'Connection Stable',

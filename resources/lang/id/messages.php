@@ -202,6 +202,10 @@ return [
     'topology' => 'Topologi',
     'public_ip_ready' => 'IP Publik Aktif',
     'public_ip_helper' => 'Aktifkan jika router memiliki IP Publik.',
+    'os_v6' => 'v6 (LAMA)',
+    'os_v7' => 'v7 (MODERN)',
+    'topo_public' => 'IP PUBLIK',
+    'topo_static' => 'STATIS / NAT',
 
     // Connection Status
     'conn_stable' => 'Koneksi Stabil',
