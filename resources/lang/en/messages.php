@@ -32,6 +32,8 @@ return [
     'nav_system' => 'System Control',
     'nav_integrations' => 'Integrations',
     'nav_security' => 'Security & RBAC',
+    'nav_odp' => 'ODP Management',
+    'nav_map' => 'Network Map',
     
     // Topbar
     'omni_search' => 'Search across system...',
@@ -206,6 +208,8 @@ return [
     'os_v7' => 'v7 (MODERN)',
     'topo_public' => 'PUBLIC IP',
     'topo_static' => 'STATIC / NAT',
+    'infra_discovery_title' => 'AGGREGATE INFRASTRUCTURE DISCOVERY',
+    'infra_discovery_desc' => 'THE SYSTEM WILL PROBE NODE ARCHITECTURE TO DETERMINE OPTIMAL TUNNEL PROTOCOL (WIREGUARD VS SSTP).',
 
     // Connection Status
     'conn_stable' => 'Connection Stable',

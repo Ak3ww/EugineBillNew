@@ -298,12 +298,31 @@
     </div>
 
     <!-- Global Loading Overlay -->
-    <div x-data="{ loading: false }" 
-         @app:show-loading.window="loading = true" 
-         @app:hide-loading.window="loading = false"
+    <div x-data="{ 
+            loading: false,
+            timeout: null,
+            show() {
+                this.loading = true;
+                if(this.timeout) clearTimeout(this.timeout);
+                this.timeout = setTimeout(() => { this.loading = false; }, 5000); // 5s Auto-Kill Safety
+            },
+            hide() {
+                this.loading = false;
+                if(this.timeout) clearTimeout(this.timeout);
+            }
+         }" 
+         @app:show-loading.window="show()" 
+         @app:hide-loading.window="hide()"
+         @turbo:load.window="hide()"
          x-show="loading"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
          style="display: none;"
-         class="fixed inset-0 z-[10000] bg-slate-900/40 backdrop-blur-md flex items-center justify-center pointer-events-auto transition-opacity duration-300 xl:pl-64">
+         class="fixed inset-0 z-[10000] bg-slate-900/40 backdrop-blur-md flex items-center justify-center pointer-events-auto xl:pl-64">
          <div class="bg-white p-8 rounded-[2rem] shadow-layered flex flex-col items-center gap-6 min-w-[240px] border border-slate-200/50">
              <x-enterprise.loading-spinner size="lg" />
              <p class="text-[11px] font-headings font-black text-brand-indigo uppercase tracking-[0.2em] animate-pulse">Memproses Data...</p>

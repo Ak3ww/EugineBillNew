@@ -120,27 +120,27 @@
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <x-enterprise.form-group :label="__('messages.os_version')" icon="cpu">
-                             <div class="flex bg-slate-100/30 border border-slate-200 rounded-2xl p-1 h-[52px]">
+                             <div class="flex bg-slate-100/30 border border-slate-200/60 rounded-[1.25rem] p-1.5 h-[62px] shadow-inner">
                                 <label class="flex-1 relative cursor-pointer group">
                                     <input type="radio" name="ros_version" value="v6" {{ old('ros_version', 'v6') === 'v6' ? 'checked' : '' }} class="peer sr-only">
-                                    <div class="h-full flex items-center justify-center rounded-xl peer-checked:bg-brand-indigo peer-checked:text-white text-slate-500 font-black text-[9px] tracking-[0.2em] transition-all uppercase">{{ __('messages.os_v6') }}</div>
+                                    <div class="h-full flex items-center justify-center rounded-[0.9rem] peer-checked:bg-brand-indigo peer-checked:text-white peer-checked:shadow-layered-indigo text-slate-700 font-bold text-[11px] tracking-[0.25em] transition-all duration-300 uppercase">{{ __('messages.os_v6') }}</div>
                                 </label>
                                 <label class="flex-1 relative cursor-pointer group">
                                     <input type="radio" name="ros_version" value="v7" {{ old('ros_version') === 'v7' ? 'checked' : '' }} class="peer sr-only">
-                                    <div class="h-full flex items-center justify-center rounded-xl peer-checked:bg-success-emerald peer-checked:text-white text-slate-500 font-black text-[9px] tracking-[0.2em] transition-all uppercase">{{ __('messages.os_v7') }}</div>
+                                    <div class="h-full flex items-center justify-center rounded-[0.9rem] peer-checked:bg-success-emerald peer-checked:text-white peer-checked:shadow-layered-success text-slate-700 font-bold text-[11px] tracking-[0.25em] transition-all duration-300 uppercase">{{ __('messages.os_v7') }}</div>
                                 </label>
                              </div>
                         </x-enterprise.form-group>
 
                         <x-enterprise.form-group :label="__('messages.topology')" icon="map">
-                             <div class="flex bg-slate-100/30 border border-slate-200 rounded-2xl p-1 h-[52px]">
+                             <div class="flex bg-slate-100/30 border border-slate-200/60 rounded-[1.25rem] p-1.5 h-[62px] shadow-inner">
                                 <label class="flex-1 relative cursor-pointer group">
-                                    <input type="radio" name="has_public_ip" value="1" {{ old('has_public_ip', '1') == '1' ? 'checked' : '' }} class="peer sr-only">
-                                    <div class="h-full flex items-center justify-center rounded-xl peer-checked:bg-slate-900 peer-checked:text-white text-slate-500 font-black text-[9px] tracking-[0.2em] transition-all uppercase">{{ __('messages.topo_public') }}</div>
+                                    <input type="radio" name="has_public_ip" value="1" {{ (old('has_public_ip', '1') == '1') ? 'checked' : '' }} class="peer sr-only">
+                                    <div class="h-full flex items-center justify-center rounded-[0.9rem] peer-checked:bg-slate-900 peer-checked:text-white peer-checked:shadow-layered-dark text-slate-700 font-bold text-[11px] tracking-[0.25em] transition-all duration-300 uppercase">{{ __('messages.topo_public') }}</div>
                                 </label>
                                 <label class="flex-1 relative cursor-pointer group">
-                                    <input type="radio" name="has_public_ip" value="0" {{ old('has_public_ip') == '0' ? 'checked' : '' }} class="peer sr-only">
-                                    <div class="h-full flex items-center justify-center rounded-xl peer-checked:bg-slate-900 peer-checked:text-white text-slate-500 font-black text-[9px] tracking-[0.2em] transition-all uppercase">{{ __('messages.topo_static') }}</div>
+                                    <input type="radio" name="has_public_ip" value="0" {{ (old('has_public_ip') == '0' && old('has_public_ip') !== null) ? 'checked' : '' }} class="peer sr-only">
+                                    <div class="h-full flex items-center justify-center rounded-[0.9rem] peer-checked:bg-slate-600 peer-checked:text-white text-slate-700 font-bold text-[11px] tracking-[0.25em] transition-all duration-300 uppercase">{{ __('messages.topo_static') }}</div>
                                 </label>
                              </div>
                         </x-enterprise.form-group>
@@ -175,9 +175,9 @@
                         <i data-lucide="cpu" class="w-5 h-5 text-slate-400"></i>
                     </div>
                     <div>
-                        <p class="text-[10px] font-headings font-black text-slate-700 uppercase tracking-[0.1em] leading-none mb-2">Aggregate Infrastructure Discovery</p>
-                        <p class="text-[9px] font-bold text-slate-500/60 leading-relaxed uppercase tracking-widest max-w-lg">
-                            The system will probe node architecture to determine optimal tunnel protocol (WireGuard vs SSTP).
+                        <p class="text-[11px] font-headings font-black text-slate-800 uppercase tracking-[0.15em] leading-none mb-2">{{ __('messages.infra_discovery_title') }}</p>
+                        <p class="text-[10px] font-bold text-slate-600 leading-relaxed uppercase tracking-widest max-w-lg">
+                            {{ __('messages.infra_discovery_desc') }}
                         </p>
                     </div>
                 </div>

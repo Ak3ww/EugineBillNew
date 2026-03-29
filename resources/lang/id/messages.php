@@ -32,6 +32,8 @@ return [
     'nav_system' => 'Kontrol Sistem',
     'nav_integrations' => 'Integrasi',
     'nav_security' => 'Keamanan & RBAC',
+    'nav_odp' => 'Manajemen ODP',
+    'nav_map' => 'Pemetaan Jaringan',
     
     // Topbar
     'omni_search' => 'Cari di seluruh sistem...',
@@ -206,6 +208,8 @@ return [
     'os_v7' => 'v7 (MODERN)',
     'topo_public' => 'IP PUBLIK',
     'topo_static' => 'STATIS / NAT',
+    'infra_discovery_title' => 'AGREGAT PENEMUAN INFRASTRUKTUR',
+    'infra_discovery_desc' => 'SISTEM AKAN MENGUJI ARSITEKTUR NODE UNTUK MENENTUKAN PROTOKOL TUNNEL OPTIMAL (WIREGUARD VS SSTP).',
 
     // Connection Status
     'conn_stable' => 'Koneksi Stabil',
