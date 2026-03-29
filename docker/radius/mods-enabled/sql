@@ -2,11 +2,11 @@ sql {
     driver = "rlm_sql_mysql"
     dialect = "mysql"
     
-    server = "${DB_HOST:-db}"
-    port = "${DB_PORT:-3306}"
-    login = "${DB_USER:-euginebill}"
-    password = "${DB_PASS:-secret}"
-    radius_db = "${DB_NAME:-radius}"
+    server = "db"
+    port = "3306"
+    login = "euginebill"
+    password = "secret"
+    radius_db = "radius"
 
     # Standard configuration for rlm_sql
     read_clients = yes
