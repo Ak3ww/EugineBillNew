@@ -36,28 +36,28 @@
          x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
          class="relative w-full {{ $maxWidth === 'lg' ? 'max-w-lg' : ($maxWidth === 'md' ? 'max-w-md' : 'max-w-sm') }} bg-white rounded-3xl shadow-layered border border-slate-200 overflow-y-auto max-h-[95vh] custom-scrollbar mb-4">
         
-        <div class="p-6 space-y-6">
+        <div class="p-5 space-y-4">
             <!-- Header Section -->
             <div class="text-center space-y-1">
-                <div class="w-14 h-14 bg-brand-indigo/5 text-brand-indigo rounded-2xl flex items-center justify-center mx-auto mb-4 border border-brand-indigo/10 shadow-sm">
-                    <i data-lucide="{{ $icon }}" class="w-7 h-7"></i>
+                <div class="w-12 h-12 bg-brand-indigo/5 text-brand-indigo rounded-2xl flex items-center justify-center mx-auto mb-2 border border-brand-indigo/10 shadow-sm">
+                    <i data-lucide="{{ $icon }}" class="w-6 h-6"></i>
                 </div>
-                <h3 class="text-lg font-headings font-black text-saas-text-heading uppercase tracking-tighter italic">{{ $title }}</h3>
+                <h3 class="text-base font-headings font-black text-saas-text-heading uppercase tracking-tighter italic leading-none">{{ $title }}</h3>
                 @if($subtitle)
-                    <p class="text-[10px] font-headings font-bold text-slate-400 uppercase tracking-widest truncate px-4">{{ $subtitle }}</p>
+                    <p class="text-[9px] font-headings font-bold text-slate-400 uppercase tracking-widest truncate px-4 mt-1">{{ $subtitle }}</p>
                 @endif
                 {{ $header ?? '' }}
             </div>
 
             <!-- Body Content -->
-            <div class="space-y-4">
+            <div class="space-y-3">
                 {{ $slot }}
             </div>
 
             <!-- Footer Actions -->
-            <div class="space-y-3">
+            <div class="space-y-2 pt-2 border-t border-slate-100/60">
                 {{ $footer ?? '' }}
-                <button @click="show = false; {{ $onClose }}" class="w-full py-4 text-slate-400 hover:text-saas-text-heading text-[10px] font-headings font-black uppercase tracking-widest transition-all">
+                <button @click="show = false; {{ $onClose }}" class="w-full py-3 text-slate-400 hover:text-saas-text-heading text-[10px] font-headings font-black uppercase tracking-widest transition-all">
                     {{ __('messages.close') }}
                 </button>
             </div>
