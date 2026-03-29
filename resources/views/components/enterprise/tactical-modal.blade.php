@@ -36,9 +36,9 @@
          x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
          class="relative w-full {{ $maxWidth === 'md' ? 'max-w-md' : 'max-w-sm' }} bg-white rounded-3xl shadow-layered border border-slate-200 overflow-hidden">
         
-        <div class="p-8 space-y-8">
+        <div class="p-6 space-y-6">
             <!-- Header Section -->
-            <div class="text-center space-y-2">
+            <div class="text-center space-y-1">
                 <div class="w-14 h-14 bg-brand-indigo/5 text-brand-indigo rounded-2xl flex items-center justify-center mx-auto mb-4 border border-brand-indigo/10 shadow-sm">
                     <i data-lucide="{{ $icon }}" class="w-7 h-7"></i>
                 </div>

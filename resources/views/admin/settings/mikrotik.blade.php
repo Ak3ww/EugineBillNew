@@ -148,10 +148,10 @@
 
 @push('modals')
     {{-- Modal Tambah Router --}}
-    <x-enterprise.tactical-modal id="modal_tambah" :title="__('messages.add_router')" subtitle="New Infrastructure Node" icon="server" maxWidth="md">
-        <form action="{{ route('admin.settings.mikrotik.routers.store') }}" method="POST" class="space-y-6 p-6">
+    <x-enterprise.tactical-modal id="modal-tambah" :title="__('messages.add_router')" subtitle="New Infrastructure Node" icon="server" maxWidth="md">
+        <form action="{{ route('admin.settings.mikrotik.routers.store') }}" method="POST" class="space-y-4 p-0">
             @csrf
-            <div class="grid grid-cols-2 gap-5">
+            <div class="grid grid-cols-2 gap-x-5 gap-y-3">
                 <div class="col-span-2">
                     <x-enterprise.form-group :label="__('messages.nas_identity')">
                         <x-enterprise.input name="name" icon="tag" required placeholder="Router Name" />
@@ -168,33 +168,37 @@
                     </x-enterprise.form-group>
                 </div>
                 <div class="col-span-2 sm:col-span-1">
-                    <x-enterprise.form-group label="Username">
-                        <x-enterprise.input name="username" icon="user" required placeholder="admin" />
+                    <x-enterprise.form-group label="Username" class="mb-0">
+                        <x-enterprise.input name="username" icon="user" required placeholder="admin" class="h-11" />
                     </x-enterprise.form-group>
                 </div>
                 <div class="col-span-2 sm:col-span-1">
-                    <x-enterprise.form-group label="Password">
-                        <x-enterprise.input type="password" name="password" icon="key" required placeholder="••••••••" />
+                    <x-enterprise.form-group label="Password" class="mb-0">
+                        <x-enterprise.input type="password" name="password" icon="key" required placeholder="••••••••" class="h-11" />
                     </x-enterprise.form-group>
                 </div>
                 <div class="col-span-2 sm:col-span-1">
-                    <x-enterprise.form-group label="OS Version">
-                        <select name="ros_version" class="w-full bg-slate-50 border-slate-200 rounded-xl text-[12px] font-bold p-3">
+                    <x-enterprise.form-group label="OS Version" class="mb-0">
+                        <select name="ros_version" class="w-full bg-slate-50 border-slate-200 rounded-xl text-[12px] font-bold p-2.5 h-11">
                             <option value="v6">RouterOS v6 (SSTP)</option>
                             <option value="v7">RouterOS v7 (WireGuard)</option>
                         </select>
                     </x-enterprise.form-group>
                 </div>
                 <div class="col-span-2 sm:col-span-1">
-                    <x-enterprise.form-group label="Network Topology">
-                         <x-enterprise.toggle name="has_public_ip" label="Public IP Available" checked />
+                    <x-enterprise.form-group label="Network Topology" class="mb-0">
+                         <div class="flex items-center justify-between bg-slate-50/50 p-2 rounded-xl border border-slate-100 h-11">
+                             <span class="text-[9px] font-black uppercase text-slate-400 leading-none">Public IP</span>
+                             <x-enterprise.toggle name="has_public_ip" checked />
+                         </div>
                     </x-enterprise.form-group>
                 </div>
-                <div class="col-span-2">
-                    <x-enterprise.toggle name="is_active" :label="__('messages.router_active_start')" checked />
+                <div class="col-span-2 bg-brand-indigo/[0.03] p-3 rounded-2xl border border-dashed border-brand-indigo/10 flex items-center justify-between">
+                    <span class="text-[10px] font-black uppercase text-brand-indigo tracking-widest">{{ __('messages.router_active_start') }}</span>
+                    <x-enterprise.toggle name="is_active" checked />
                 </div>
-                <div class="col-span-2 pt-4">
-                    <x-enterprise.button type="submit" variant="primary" size="lg" class="w-full shadow-glow-indigo">
+                <div class="col-span-2 pt-1">
+                    <x-enterprise.button type="submit" variant="primary" size="lg" class="w-full shadow-glow-indigo h-12">
                         {{ __('messages.add_router') }}
                     </x-enterprise.button>
                 </div>
@@ -203,55 +207,58 @@
     </x-enterprise.tactical-modal>
 
     {{-- Modal Edit Router --}}
-    <x-enterprise.tactical-modal id="modal_edit" :title="__('messages.edit_router')" subtitle="Update Node Parameters" icon="settings-2" maxWidth="md">
-        <form id="form_edit_router" method="POST" class="space-y-6 p-6">
+    <x-enterprise.tactical-modal id="modal-edit" :title="__('messages.edit_router')" subtitle="Update Node Parameters" icon="settings-2" maxWidth="md">
+        <form id="form_edit_router" method="POST" class="space-y-3 p-0">
             @csrf
             @method('PUT')
-            <div class="grid grid-cols-2 gap-5">
+            <div class="grid grid-cols-2 gap-x-4 gap-y-2">
                 <div class="col-span-2">
-                    <x-enterprise.form-group :label="__('messages.nas_identity')">
-                        <x-enterprise.input name="name" id="edit_name" icon="tag" required />
+                    <x-enterprise.form-group :label="__('messages.nas_identity')" class="mb-0">
+                        <x-enterprise.input name="name" id="edit_name" icon="tag" required class="h-11" />
                     </x-enterprise.form-group>
                 </div>
                 <div class="col-span-2 sm:col-span-1">
-                    <x-enterprise.form-group :label="__('messages.router_host')">
-                        <x-enterprise.input name="host" id="edit_host" icon="globe" required />
+                    <x-enterprise.form-group :label="__('messages.router_host')" class="mb-0">
+                        <x-enterprise.input name="host" id="edit_host" icon="globe" required class="h-11" />
                     </x-enterprise.form-group>
                 </div>
                 <div class="col-span-2 sm:col-span-1">
-                    <x-enterprise.form-group :label="__('messages.router_port')">
-                        <x-enterprise.input type="number" name="port" id="edit_port" icon="binary" required />
+                    <x-enterprise.form-group :label="__('messages.router_port')" class="mb-0">
+                        <x-enterprise.input type="number" name="port" id="edit_port" icon="binary" required class="h-11" />
                     </x-enterprise.form-group>
                 </div>
                 <div class="col-span-2 sm:col-span-1">
-                    <x-enterprise.form-group label="Username">
-                        <x-enterprise.input name="username" id="edit_username" icon="user" required />
+                    <x-enterprise.form-group label="Username" class="mb-0">
+                        <x-enterprise.input name="username" id="edit_username" icon="user" required class="h-11" />
                     </x-enterprise.form-group>
                 </div>
                 <div class="col-span-2 sm:col-span-1">
-                    <x-enterprise.form-group label="Password">
-                        <x-enterprise.input type="password" name="password" icon="key" placeholder="••••••••" />
-                        <p class="text-[9px] text-slate-400 mt-1 uppercase tracking-tighter">Kosongkan jika tidak diubah</p>
+                    <x-enterprise.form-group label="Password" class="mb-0">
+                        <x-enterprise.input type="password" name="password" icon="key" placeholder="••••" class="h-11" />
                     </x-enterprise.form-group>
                 </div>
                 <div class="col-span-2 sm:col-span-1">
-                    <x-enterprise.form-group label="OS Version">
-                        <select name="ros_version" id="edit_ros_version" class="w-full bg-slate-50 border-slate-200 rounded-xl text-[12px] font-bold p-3">
+                    <x-enterprise.form-group label="OS Version" class="mb-0">
+                        <select name="ros_version" id="edit_ros_version" class="w-full bg-slate-50 border-slate-200 rounded-xl text-[12px] font-bold p-2.5 h-11">
                             <option value="v6">RouterOS v6 (SSTP)</option>
                             <option value="v7">RouterOS v7 (WireGuard)</option>
                         </select>
                     </x-enterprise.form-group>
                 </div>
                 <div class="col-span-2 sm:col-span-1">
-                    <x-enterprise.form-group label="Network Topology">
-                         <x-enterprise.toggle name="has_public_ip" id="edit_has_public_ip" label="Public IP Available" />
+                    <x-enterprise.form-group label="Network Topology" class="mb-0">
+                         <div class="flex items-center justify-between bg-slate-50/50 p-2 rounded-xl border border-slate-100 h-11">
+                             <span class="text-[9px] font-black uppercase text-slate-400 leading-none">Public IP</span>
+                             <x-enterprise.toggle name="has_public_ip" id="edit_has_public_ip" />
+                         </div>
                     </x-enterprise.form-group>
                 </div>
-                <div class="col-span-2">
-                    <x-enterprise.toggle name="is_active" id="edit_is_active" :label="__('messages.router_active_start')" />
+                <div class="col-span-2 bg-brand-indigo/[0.03] p-3 rounded-2xl border border-dashed border-brand-indigo/10 flex items-center justify-between">
+                    <span class="text-[10px] font-black uppercase text-brand-indigo tracking-widest">{{ __('messages.router_active_start') }}</span>
+                    <x-enterprise.toggle name="is_active" id="edit_is_active" />
                 </div>
-                <div class="col-span-2 pt-4">
-                    <x-enterprise.button type="submit" variant="primary" size="lg" class="w-full shadow-glow-indigo">
+                <div class="col-span-2 pt-1">
+                    <x-enterprise.button type="submit" variant="primary" size="lg" class="w-full shadow-glow-indigo h-12">
                         {{ __('messages.save_changes') }}
                     </x-enterprise.button>
                 </div>
