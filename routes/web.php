@@ -143,6 +143,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware(['auth'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         
+        // --- DESIGN COMPATIBILITY ALIASES (Focus Mode) ---
+        // Exposing exact names called by Approved Design (8e37397)
+        Route::post('routers/emergency-stop', [\App\Http\Controllers\Admin\RouterController::class, 'emergencyStop'])->name('routers.emergency_stop');
+        Route::delete('settings/mikrotik/routers/{router}/alias-destroy', [\App\Http\Controllers\Admin\RouterController::class, 'destroy'])->name('settings.mikrotik.destroy');
+        Route::get('settings/mikrotik/routers/{router}/sync-radius-fix', [\App\Http\Controllers\Admin\RouterController::class, 'syncRadius'])->name('settings.mikrotik.sync_radius_action');
+        
+        // Restore Zero-Touch Infrastructure Routes
+        Route::post('settings/mikrotik/routers/{router}/provision', [\App\Http\Controllers\Admin\RouterController::class, 'provision'])->name('settings.mikrotik.routers.provision');
+        Route::get('settings/mikrotik/routers/{router}/ping', [\App\Http\Controllers\Admin\RouterController::class, 'ping'])->name('settings.mikrotik.routers.ping');
+        Route::post('settings/mikrotik/routers/{router}/sync-radius', [\App\Http\Controllers\Admin\RouterController::class, 'syncRadius'])->name('settings.mikrotik.sync_radius');
+        
         // Customer Management
         Route::get('/customers/mikrotik-options/{router}', [CustomerController::class, 'getMikrotikOptions'])->name('customers.mikrotik-options');
         Route::post('/customers/{customer}/test-wan', [CustomerController::class, 'testWanPing'])->name('customers.test-wan');
@@ -239,12 +250,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 'destroy' => 'mikrotik.routers.destroy',
             ]);
             
-            // Intelligence & Zero-Touch Routes
-            Route::post('mikrotik/routers/{router}/provision', [\App\Http\Controllers\Admin\RouterController::class, 'provision'])->name('mikrotik.routers.provision');
-            Route::get('mikrotik/routers/{router}/ping', [\App\Http\Controllers\Admin\RouterController::class, 'ping'])->name('mikrotik.routers.ping');
-            Route::post('mikrotik/routers/emergency-stop', [\App\Http\Controllers\Admin\RouterController::class, 'emergencyStop'])->name('admin.routers.emergency_stop');
-            Route::post('mikrotik/routers/{router}/sync-radius', [\App\Http\Controllers\Admin\RouterController::class, 'syncRadius'])->name('mikrotik.sync_radius');
-
             Route::get('/radius', [\App\Http\Controllers\Admin\IntegrationSettingController::class, 'radius'])->name('radius');
             Route::post('/radius', [\App\Http\Controllers\Admin\IntegrationSettingController::class, 'saveRadius'])->name('radius.save');
             Route::post('/radius/test', [\App\Http\Controllers\Admin\IntegrationSettingController::class, 'testRadius'])->name('radius.test');
