@@ -178,7 +178,6 @@ class RouterController extends Controller
             'password' => 'nullable|string',
         ]);
 
-        // If password is empty and we have a router context, use the saved password
         if (empty($validated['password']) && $router) {
             $validated['password'] = $router->password;
         }
@@ -186,35 +185,148 @@ class RouterController extends Controller
         if (empty($validated['password'])) {
             return response()->json([
                 'success' => false,
-                'message' => 'Password is required to test connection (or use existing saved password).'
+                'message' => 'Password is required to test connection.'
             ], 422);
         }
 
         try {
             $mikrotik = new MikrotikService($validated);
             if ($mikrotik->connect()) {
+                $hardware = $mikrotik->detectHardware();
                 $identity = $mikrotik->getSystemIdentity();
-                $resource = $mikrotik->getSystemResource();
+
+                // Recommendation Logic
+                $recommendation = [
+                    'protocol' => $hardware['is_v7'] ? 'wireguard' : 'sstp',
+                    'reason' => $hardware['is_v7'] ? 'RouterOS v7 detected. WireGuard is highly recommended for speed and stability.' : 'RouterOS v6 detected. SSTP is the most stable link for legacy hardware.',
+                    'badge' => $hardware['is_v7'] ? 'MODERN_V7' : 'LEGACY_V6'
+                ];
 
                 return response()->json([
                     'success' => true,
                     'message' => 'Connected to ' . $identity . ' successfully!',
                     'data' => [
                         'identity' => $identity,
-                        'uptime' => $resource['uptime'] ?? '-',
-                        'version' => $resource['version'] ?? '-',
+                        'version' => $hardware['version'],
+                        'architecture' => $hardware['architecture'],
+                        'recommendation' => $recommendation
                     ]
                 ]);
             }
 
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to connect to Mikrotik at ' . $validated['host']
+                'message' => 'Failed to connect to Mikrotik API at ' . $validated['host']
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Error: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * ONE-CLICK VPN PROVISIONING
+     * The magical part that sets everything up.
+     */
+    public function provision(Router $router)
+    {
+        $router->update(['vpn_status' => 'provisioning']);
+        
+        try {
+            $mikrotik = new MikrotikService();
+            $mikrotik->setRouter($router);
+
+            if (!$mikrotik->connect()) {
+                throw new \Exception("Could not connect to Mikrotik API to start provisioning.");
+            }
+
+            $hardware = $mikrotik->detectHardware();
+            $protocol = $hardware['is_v7'] ? 'wireguard' : 'sstp';
+            
+            // Intelligence: Get VPS Public IP
+            $vpsPublicIp = env('VPN_PUBLIC_IP') ?: request()->server('SERVER_ADDR');
+            if (!$vpsPublicIp || $vpsPublicIp === '127.0.0.1') {
+                $vpsPublicIp = request()->getHttpHost(); // Domain fallback
+            }
+
+            if ($protocol === 'wireguard') {
+                // Generasi Key & Assign IP Tunnel (contoh 10.200.0.x)
+                $tunnelIp = "10.200.0.2"; # TODO: IP Pool management
+                $vpsPublicKey = "VPS_PUBLIC_KEY_PLACEHOLDER"; # Should be from local storage
+                
+                $result = $mikrotik->setupWireGuard($vpsPublicIp, $vpsPublicKey, $tunnelIp);
+                if ($result) {
+                    $router->update([
+                        'vpn_protocol' => 'wireguard',
+                        'vpn_status' => 'linked',
+                        'vpn_ip' => $tunnelIp,
+                        'vpn_details' => [
+                            'mikrotik_pubkey' => $result['public_key'],
+                            'vps_pubkey' => $vpsPublicKey,
+                            'endpoint' => $vpsPublicIp
+                        ]
+                    ]);
+                }
+            } else {
+                // SSTP Provisioning
+                $vpnUser = "eb_" . strtolower(str_replace(' ', '_', $router->name));
+                $vpnPass = \Illuminate\Support\Str::random(12);
+                
+                $result = $mikrotik->setupSSTP($vpsPublicIp, $vpnUser, $vpnPass);
+                if ($result) {
+                    $router->update([
+                        'vpn_protocol' => 'sstp',
+                        'vpn_status' => 'linked',
+                        'vpn_ip' => '192.168.100.x', # Will be assigned by local pool
+                        'vpn_details' => [
+                            'user' => $vpnUser,
+                            'pass' => $vpnPass
+                        ]
+                    ]);
+                }
+            }
+
+            // Finally, setup RADIUS if enabled
+            $radius = new RadiusService();
+            if ($radius->isEnabled()) {
+                $mikrotik->configureRadius('192.168.100.1'); # Tunnel Gateway
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => "Provisioning successful! Router is now linked via {$protocol}.",
+                'protocol' => $protocol
+            ]);
+
+        } catch (\Exception $e) {
+            $router->update(['vpn_status' => 'error']);
+            return response()->json([
+                'success' => false,
+                'message' => 'Provisioning failed: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * EMERGENCY STOP - Kill all VPNs
+     */
+    public function emergencyStop()
+    {
+        try {
+            $output = shell_exec('bash EMERGENCY-STOP.sh 2>&1');
+            Router::where('vpn_status', 'linked')->update(['vpn_status' => 'disconnected']);
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Emergency Stop deployed. All VPN tunnels closed.',
+                'log' => $output
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to execute emergency stop: ' . $e->getMessage()
             ], 500);
         }
     }

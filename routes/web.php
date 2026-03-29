@@ -237,6 +237,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 'update' => 'mikrotik.update',
                 'destroy' => 'mikrotik.destroy',
             ]);
+            
+            // Intelligence & Zero-Touch Routes
+            Route::post('mikrotik/routers/{router}/provision', [\App\Http\Controllers\Admin\RouterController::class, 'provision'])->name('mikrotik.routers.provision');
+            Route::post('mikrotik/routers/emergency-stop', [\App\Http\Controllers\Admin\RouterController::class, 'emergencyStop'])->name('admin.routers.emergency_stop');
             Route::post('mikrotik/routers/{router}/sync-radius', [\App\Http\Controllers\Admin\RouterController::class, 'syncRadius'])->name('mikrotik.sync_radius');
 
             Route::get('/radius', [\App\Http\Controllers\Admin\IntegrationSettingController::class, 'radius'])->name('radius');

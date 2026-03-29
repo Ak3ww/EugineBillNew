@@ -1,25 +1,27 @@
 version: '3.8'
 
 services:
-  vpn:
-    image: hwdsl2/ipsec-vpn-server
+  vpn-engine:
+    build:
+      context: .
+      dockerfile: Dockerfile.vpn
     container_name: euginebill-vpn
     restart: unless-stopped
     privileged: true
+    cap_add:
+      - NET_ADMIN
     ports:
-      - "500:500/udp"
-      - "4500:4500/udp"
-      - "1701:1701/udp"
+      - "444:443"      # SSTP Port
+      - "51820:51820/udp" # WireGuard Port
     environment:
-      - VPN_IPSEC_PSK=EugineBillSecretPSK
-      - VPN_USER=mikrotik_node
-      - VPN_PASSWORD=euginebill_vpn_pass
-      # Izinkan traffic ke network euginebill app
-      - VPN_LOCAL_SUBNET=172.19.0.0/16
+      - USERNAME=${VPN_USER:-mikrotik_node}
+      - PASSWORD=${VPN_PASS:-euginebill_vpn_pass}
+      - LOCAL_IP=192.168.100.1
+      - REMOTE_IP_RANGE=192.168.100.2-100
     volumes:
+      - ./vpn/sstp/certs:/etc/sstp
+      - ./vpn/wireguard:/etc/wireguard
       - /lib/modules:/lib/modules:ro
-    sysctls:
-      - net.ipv4.ip_forward=1
     networks:
       - euginebill-network
 

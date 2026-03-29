@@ -113,54 +113,110 @@ class MikrotikService
         return $this->connected;
     }
 
-    public function deployNetwatchFallback($radiusIp)
+    /**
+     * DETECT HARDWARE & VERSION
+     * Returns normalized version info for logic routing.
+     */
+    public function detectHardware()
+    {
+        if (!$this->connected) return null;
+
+        try {
+            $resource = $this->getSystemResource();
+            if (!$resource) return null;
+
+            $versionStr = $resource['version'] ?? '6.0';
+            $isV7 = (int) substr($versionStr, 0, 1) >= 7;
+
+            return [
+                'version' => $versionStr,
+                'is_v7' => $isV7,
+                'architecture' => $resource['architecture-name'] ?? 'unknown',
+                'board' => $resource['board-name'] ?? 'unknown',
+            ];
+        } catch (\Exception $e) {
+            Log::error('Hardware detection failed: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * PROVISION WIREGUARD (For ROS v7)
+     * Auto-creates interface, sets IP, and adds Peer.
+     */
+    public function setupWireGuard(string $vpsPublicIp, string $vpsPublicKey, string $tunnelIp)
     {
         if (!$this->connected) return false;
-        try {
-            // Bersihkan netwatch lama (biar ga double)
-            $checkQuery = new Query('/tool/netwatch/print');
-            $checkQuery->where('comment', 'EugineBill Dual-Protocol Fallback');
-            $existing = $this->client->query($checkQuery)->read();
-            foreach ($existing as $e) {
-                $delQuery = new Query('/tool/netwatch/remove');
-                $delQuery->equal('.id', $e['.id']);
-                $this->client->query($delQuery)->read();
-            }
 
-            $query = new Query('/tool/netwatch/add');
-            $query->equal('host', $radiusIp);
-            $query->equal('interval', '2m');
-            $query->equal('timeout', '5s');
-            // Dual Script Protocol: EugineBill-Bill (Ultimate Safe-Mode)
-            
-            // DOWN-SCRIPT: RADIUS Server Mati!
-            $downScript = '/log error "RADIUS DEAD! Keadaan Darurat: Membuka Gerbang Darurat (Local Secrets)!"; ' .
-                          '/ppp secret enable [find comment~"FALLBACK"];';
-            
-            // UP-SCRIPT: RADIUS Server Hidup Lagi!
-            $upScript = '/log warning "RADIUS UP! Mematikan Gerbang Darurat (Local Secrets)..."; ' .
-                        '/ppp secret disable [find comment~"FALLBACK"]; ' .
-                        '/log info "Gerbang Darurat Ditutup! Sesi darurat akan habis secara natural tanpa Paksaan Kick.";';
-                        
-            $query->equal('down-script', $downScript);
-            $query->equal('up-script', $upScript);
-            $query->equal('comment', 'EugineBill Dual-Protocol Fallback');
-            $this->client->query($query)->read();
-            return true;
+        try {
+            // 1. Create WireGuard Interface
+            $addIfQuery = new Query('/interface/wireguard/add');
+            $addIfQuery->equal('name', 'wg-euginebill');
+            $addIfQuery->equal('listen-port', '13231');
+            $addIfQuery->equal('comment', 'Managed by EugineBill Central');
+            $this->client->query($addIfQuery)->read();
+
+            // 2. Get Public Key from Mikrotik
+            $getIfQuery = new Query('/interface/wireguard/print');
+            $getIfQuery->where('name', 'wg-euginebill');
+            $res = $this->client->query($getIfQuery)->read();
+            $mikrotikPublicKey = $res[0]['public-key'] ?? null;
+
+            if (!$mikrotikPublicKey) throw new \Exception("Failed to retrieve WireGuard Public Key from Mikrotik");
+
+            // 3. Add IP Address to Interface
+            $addIpQuery = new Query('/ip/address/add');
+            $addIpQuery->equal('address', $tunnelIp . '/30');
+            $addIpQuery->equal('interface', 'wg-euginebill');
+            $addIpQuery->equal('comment', 'VPN Tunnel to EugineBill VPS');
+            $this->client->query($addIpQuery)->read();
+
+            // 4. Add VPS as Peer
+            $addPeerQuery = new Query('/interface/wireguard/peers/add');
+            $addPeerQuery->equal('interface', 'wg-euginebill');
+            $addPeerQuery->equal('public-key', $vpsPublicKey);
+            $addPeerQuery->equal('endpoint-address', $vpsPublicIp);
+            $addPeerQuery->equal('endpoint-port', '51820');
+            $addPeerQuery->equal('allowed-address', '0.0.0.0/0');
+            $addPeerQuery->equal('persistent-keepalive', '25s');
+            $addPeerQuery->equal('comment', 'EugineBill VPS Gateway');
+            $this->client->query($addPeerQuery)->read();
+
+            return ['public_key' => $mikrotikPublicKey];
         } catch (\Exception $e) {
-            Log::error('Failed to deploy Netwatch: ' . $e->getMessage());
+            Log::error('WireGuard Provisioning Failed: ' . $e->getMessage());
             return false;
         }
     }
 
     /**
-     * Configure RADIUS on Mikrotik Router for PPPoE authentication.
-     * This is the missing step! Without this, Mikrotik doesn't know where RADIUS is.
-     * 
-     * @param string $radiusIp    IP RADIUS server (reachable from Mikrotik)
-     * @param string $radiusSecret NAS Secret in RADIUS clients.conf
-     * @param int    $radiusPort  Auth port (default 1812)
+     * PROVISION SSTP (For ROS v6/Legacy)
      */
+    public function setupSSTP(string $vpsPublicIp, string $vpnUser, string $vpnPass)
+    {
+        if (!$this->connected) return false;
+
+        try {
+            // 1. Create SSTP Client
+            $query = new Query('/interface/sstp-client/add');
+            $query->equal('name', 'sstp-euginebill');
+            $query->equal('connect-to', $vpsPublicIp);
+            $query->equal('port', '444');
+            $query->equal('user', $vpnUser);
+            $query->equal('password', $vpnPass);
+            $query->equal('profile', 'default-encryption');
+            $query->equal('add-default-route', 'no');
+            $query->equal('verify-server-certificate', 'no'); # Can be improved by importing CA
+            $query->equal('comment', 'Managed by EugineBill Central');
+            $this->client->query($query)->read();
+
+            return true;
+        } catch (\Exception $e) {
+            Log::error('SSTP Provisioning Failed: ' . $e->getMessage());
+            return false;
+        }
+    }
+
     public function configureRadius(string $radiusIp, string $radiusSecret = 'testing123', int $radiusPort = 1812): bool
     {
         if (!$this->connected) return false;

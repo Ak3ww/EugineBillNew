@@ -53,22 +53,45 @@
                         <x-enterprise.input name="name" id="router_name" required placeholder="Main Core Router" :value="old('name')" icon="tag" class="h-12 bg-slate-50/30 font-semibold focus:bg-white transition-all" />
                     </x-enterprise.form-group>
 
-                    <div class="grid grid-cols-3 gap-6">
-                        <div class="col-span-2">
-                    <div class="grid grid-cols-2 gap-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <x-enterprise.form-group :label="__('messages.router_host')" name="host">
                             <x-enterprise.input name="host" id="router_host" required placeholder="192.168.1.1" :value="old('host')" class="h-12 font-geist-mono tracking-tight text-[13px]" icon="cpu" />
                         </x-enterprise.form-group>
                         
-                        <x-enterprise.form-group label="VPN Tunnel IP (Optional)" name="vpn_ip">
-                            <x-enterprise.input name="vpn_ip" id="vpn_ip" placeholder="192.168.100.x" :value="old('vpn_ip')" class="h-12 font-geist-mono tracking-tight text-[13px] text-brand-indigo" icon="link" />
+                        <x-enterprise.form-group :label="__('messages.router_port')" name="port">
+                            <x-enterprise.input type="number" name="port" id="router_port" required value="8728" class="h-12 font-geist-mono text-center text-[13px]" icon="settings-2" />
                         </x-enterprise.form-group>
                     </div>
-                        </div>
-                        <div>
-                            <x-enterprise.form-group :label="__('messages.router_port')" name="port">
-                                <x-enterprise.input type="number" name="port" id="router_port" required value="8728" class="h-12 font-geist-mono text-center text-[13px]" icon="settings-2" />
-                            </x-enterprise.form-group>
+
+                    <!-- DISCOVERY CARD (Hidden by default) -->
+                    <div id="discovery_card" class="hidden animate-in fade-in slide-in-from-top-4 duration-700">
+                        <div class="bg-brand-indigo/[0.03] border border-brand-indigo/10 rounded-2xl p-6 relative overflow-hidden group/discovery">
+                            <div class="absolute top-0 right-0 p-4 opacity-5 group-hover/discovery:opacity-20 transition-opacity">
+                                <i data-lucide="zap" class="w-16 h-16 text-brand-indigo"></i>
+                            </div>
+                            <div class="relative z-10 space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-[10px] font-headings font-black text-brand-indigo uppercase tracking-[0.2em]">INTELLIGENCE_REPORT</h4>
+                                    <span id="discovery_badge" class="px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-widest text-white italic">DETECTION_PENDING</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <p class="text-[8px] font-bold text-slate-400 uppercase tracking-widest">RouterOS Version</p>
+                                        <p id="discovery_version" class="text-xs font-black text-slate-700 italic">Scanning...</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Aggregate Arch</p>
+                                        <p id="discovery_arch" class="text-xs font-black text-slate-700 italic">Scanning...</p>
+                                    </div>
+                                </div>
+                                <div class="pt-2 border-t border-brand-indigo/5">
+                                    <p class="text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-1">Recommended Link Protocol</p>
+                                    <div class="flex items-center gap-2">
+                                        <i data-lucide="shield-check" class="w-3 h-3 text-success-emerald"></i>
+                                        <p id="discovery_recommendation" class="text-[10px] font-headings font-black text-success-emerald uppercase tracking-widest">PENDING_DETECTION</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -76,7 +99,7 @@
                 <!-- Right Column: Tactical Intelligence & Auth -->
                 <div class="space-y-6">
                     <div class="flex items-center gap-4 mb-8">
-                        <div class="w-11 h-11 rounded-2xl bg-purple-600 flex items-center justify-center text-white shadow-layered-purple -rotate-3 group-hover/card:rotate-0 transition-transform duration-500">
+                        <div class="w-11 h-11 rounded-2xl bg-slate-900 flex items-center justify-center text-white shadow-layered-dark -rotate-3 group-hover/card:rotate-0 transition-transform duration-500">
                             <i data-lucide="shield-check" class="w-5 h-5"></i>
                         </div>
                         <div>
@@ -93,13 +116,24 @@
                         <x-enterprise.input type="password" name="password" id="router_pass" required placeholder="••••••••" icon="key" class="h-12" />
                     </x-enterprise.form-group>
 
-                    <div class="pt-2">
+                    <div class="pt-2 space-y-4">
                         <x-enterprise.toggle 
                             name="is_active" 
                             :label="__('messages.node_active_label')" 
                             :description="__('messages.node_active_desc')" 
                             checked 
                         />
+                        
+                        <!-- Protocol Preview (Post Detection) -->
+                        <div id="protocol_preview" class="hidden p-4 rounded-2xl border-2 border-dashed border-slate-100 flex items-center gap-4">
+                             <div id="protocol_icon" class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-300">
+                                 <i data-lucide="lock" class="w-5 h-5"></i>
+                             </div>
+                             <div>
+                                 <p class="text-[9px] font-headings font-black text-slate-500 uppercase tracking-widest">VPN_PROVISIONING_MODE</p>
+                                 <p id="protocol_text" class="text-[11px] font-outfit font-extrabold text-slate-400 uppercase italic">Will Auto-Setup on Save</p>
+                             </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -108,14 +142,19 @@
             <div class="mt-12 pt-8 border-t border-slate-100/80 flex flex-col lg:flex-row items-center justify-between gap-8">
                 <div class="flex items-center gap-5 bg-slate-50/50 px-6 py-4 rounded-[1.5rem] border border-slate-100 grow">
                     <div class="w-10 h-10 rounded-xl bg-slate-200 flex items-center justify-center border border-slate-200 shadow-sm">
-                        <i data-lucide="info" class="w-5 h-5 text-slate-400"></i>
+                        <i data-lucide="cpu" class="w-5 h-5 text-slate-400"></i>
                     </div>
                     <div>
-                        <p class="text-[10px] font-headings font-black text-slate-700 uppercase tracking-[0.1em] leading-none mb-2">Registration Protocol</p>
+                        <p class="text-[10px] font-headings font-black text-slate-700 uppercase tracking-[0.1em] leading-none mb-2">Aggregate Infrastructure Discovery</p>
                         <p class="text-[9px] font-bold text-slate-500/60 leading-relaxed uppercase tracking-widest max-w-lg">
-                            Node provisioning will establish an immediate encrypted handshake to verify link integrity.
+                            The system will probe node architecture to determine optimal tunnel protocol (WireGuard vs SSTP).
                         </p>
                     </div>
+                </div>
+                <div class="flex-none">
+                    <x-enterprise.button type="button" variant="primary" size="lg" class="h-14 px-12 shadow-glow-indigo font-headings font-black uppercase tracking-[0.2em] text-[11px] group" onclick="submitConfig(this)">
+                        <i data-lucide="check-circle" class="w-5 h-5 mr-3 group-hover:scale-110 transition-transform"></i> PROVISION_AND_LINK_NODE
+                    </x-enterprise.button>
                 </div>
             </div>
         </form>
@@ -127,15 +166,15 @@
     function submitConfig(btn) {
         const originalContent = btn.innerHTML;
         btn.disabled = true;
-        btn.innerHTML = '<div class="w-3.5 h-3.5 border-2 border-slate-400/30 border-t-slate-400 rounded-full animate-spin mr-2"></div> {{ __("messages.save") }}...';
+        btn.innerHTML = '<div class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-3"></div> INITIALIZING...';
         
         window.dispatchEvent(new CustomEvent('toast', {
-            detail: { message: '{{ __("messages.process_status") }}: Initializing Provisioning...', type: 'info' }
+            detail: { message: 'Finalizing Infrastructure Provisioning...', type: 'info' }
         }));
         
         setTimeout(() => {
             document.getElementById('configForm').submit();
-        }, 500);
+        }, 800);
     }
 
     async function testRouterConnection(btn) {
@@ -143,9 +182,17 @@
         const pill = document.getElementById('connection_status_pill');
         const dot = document.getElementById('status_dot');
         const text = document.getElementById('status_text');
+        
+        // Discovery Fields
+        const dCard = document.getElementById('discovery_card');
+        const dBadge = document.getElementById('discovery_badge');
+        const dVersion = document.getElementById('discovery_version');
+        const dArch = document.getElementById('discovery_arch');
+        const dRec = document.getElementById('discovery_recommendation');
+        const pPreview = document.getElementById('protocol_preview');
 
         btn.disabled = true;
-        btn.innerHTML = '<div class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div> TEST...';
+        btn.innerHTML = '<div class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div> PROBING...';
         
         const host = document.getElementById('router_host').value;
         const port = document.getElementById('router_port').value;
@@ -172,8 +219,25 @@
                 text.innerText = 'Node_Ready: ' + (data.data.identity || 'ONLINE');
                 text.className = 'text-[10px] font-headings font-black uppercase tracking-[0.15em] text-emerald-400';
 
+                // Discovery Card Data
+                dCard.classList.remove('hidden');
+                dBadge.innerText = data.data.recommendation.badge;
+                dBadge.className = data.data.recommendation.protocol === 'wireguard' 
+                    ? 'px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-widest bg-brand-indigo text-white italic'
+                    : 'px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-widest bg-warning-amber text-white italic';
+                
+                dVersion.innerText = data.data.version;
+                dArch.innerText = data.data.architecture;
+                dRec.innerText = data.data.recommendation.reason;
+                
+                pPreview.classList.remove('hidden');
+                document.getElementById('protocol_text').innerText = 'System will auto-link via ' + data.data.recommendation.protocol.toUpperCase();
+                document.getElementById('protocol_icon').className = 'w-10 h-10 rounded-xl bg-success-emerald/10 flex items-center justify-center text-success-emerald';
+                document.getElementById('protocol_icon').innerHTML = '<i data-lucide="zap" class="w-5 h-5"></i>';
+                lucide.createIcons();
+
                 window.dispatchEvent(new CustomEvent('toast', {
-                    detail: { message: 'Connected to ' + (data.data.identity || 'Mikrotik'), type: 'success' }
+                    detail: { message: 'Intelligence Gathered: ' + data.data.identity + ' identified.', type: 'success' }
                 }));
             } else {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_12px_rgba(244,63,94,0.6)]';
@@ -181,16 +245,17 @@
                 text.className = 'text-[10px] font-headings font-black uppercase tracking-[0.15em] text-rose-400';
 
                 window.dispatchEvent(new CustomEvent('toast', {
-                    detail: { message: data.message || 'Connection Failed', type: 'danger' }
+                    detail: { message: data.message || 'Probing Failed', type: 'danger' }
                 }));
             }
         } catch (error) {
             window.dispatchEvent(new CustomEvent('toast', {
-                detail: { message: 'Network Error: Check console for details', type: 'danger' }
+                detail: { message: 'Tactical Error: Check console for telemetry', type: 'danger' }
             }));
         } finally {
             btn.disabled = false;
             btn.innerHTML = originalContent;
+            lucide.createIcons();
         }
     }
 </script>

@@ -9,7 +9,11 @@ class Router extends Model
     protected $fillable = [
         'name',
         'host',
+        'os_version',
         'vpn_ip',
+        'vpn_protocol',
+        'vpn_status',
+        'vpn_details',
         'username',
         'password',
         'port',
@@ -19,7 +23,8 @@ class Router extends Model
     protected $casts = [
         'is_active' => 'boolean',
         'port' => 'integer',
-        'password' => 'encrypted', // Useful for laravel 10/11 encrypted casting
+        'password' => 'encrypted',
+        'vpn_details' => 'array',
     ];
 
     public function customers()

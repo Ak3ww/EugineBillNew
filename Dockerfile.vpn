@@ -1,0 +1,58 @@
+# STAGE 1: Build accel-ppp
+FROM debian:bookworm-slim AS builder
+
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    cmake \
+    gcc \
+    git \
+    libpcre2-dev \
+    libssl-dev \
+    liblua5.1-0-dev \
+    zlib1g-dev \
+    libsnmp-dev \
+    libreadline-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt/accel-ppp-src
+RUN git clone https://github.com/accel-ppp/accel-ppp.git .
+
+WORKDIR /opt/accel-ppp-src/build
+RUN cmake -DBUILD_IPOE_DRIVER=FALSE \
+    -DBUILD_VLAN_MON_DRIVER=FALSE \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DKDIR=/usr/src/linux-headers-$(uname -r) \
+    -DLUA=TRUE \
+    -DSSTP=TRUE \
+    .. && make
+
+# STAGE 2: Final Image
+FROM debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y \
+    iptables \
+    iproute2 \
+    kmod \
+    ppp \
+    wireguard-tools \
+    liblua5.1-0 \
+    libpcre2-8-0 \
+    openssl \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy accel-ppp binaries from builder
+COPY --from=builder /usr/bin/accel-pppd /usr/bin/accel-pppd
+COPY --from=builder /usr/lib/accel-ppp /usr/lib/accel-ppp
+COPY --from=builder /usr/share/accel-ppp /usr/share/accel-ppp
+
+# Prepare directories
+RUN mkdir -p /etc/accel-ppp /var/log/accel-ppp /var/lib/accel-ppp && \
+    ln -s /usr/share/accel-ppp/radius /etc/accel-ppp/radius
+
+# Add entrypoint script
+COPY entrypoint-vpn.sh /usr/local/bin/entrypoint-vpn.sh
+RUN chmod +x /usr/local/bin/entrypoint-vpn.sh
+
+WORKDIR /etc/accel-ppp
+ENTRYPOINT ["/usr/local/bin/entrypoint-vpn.sh"]
