@@ -117,6 +117,33 @@
         </div>
         @endforelse
     </div>
+
+    <!-- Implementation Guide -->
+    <div class="mt-16">
+        <x-enterprise.premium-card class="bg-slate-50 border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-8 opacity-5">
+                <i data-lucide="book-open" class="w-32 h-32"></i>
+            </div>
+            
+            <div class="p-10 space-y-10">
+                <div>
+                    <h2 class="text-2xl font-headings font-black text-saas-text-heading tracking-tight uppercase italic leading-none">{{ __('messages.implementation_guide') }}</h2>
+                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-3">{{ __('messages.edge_protocol') }}</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    @foreach(['1', '2', '3', '4'] as $step)
+                    <div class="relative group">
+                        <div class="text-4xl font-headings font-black text-slate-200/50 group-hover:text-brand-indigo/20 transition-colors duration-500 mb-4 select-none italic tracking-tighter">0{{ $step }}</div>
+                        <p class="text-[12px] font-medium text-slate-600 leading-relaxed font-outfit">
+                            {{ __('messages.guide_step_'.$step) }}
+                        </p>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+        </x-enterprise.premium-card>
+    </div>
 </div>
 
 @push('modals')
