@@ -34,7 +34,7 @@
          x-transition:leave="ease-in duration-200"
          x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
          x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-         class="relative w-full {{ $maxWidth === 'lg' ? 'max-w-lg' : ($maxWidth === 'md' ? 'max-w-md' : 'max-w-sm') }} bg-white rounded-3xl shadow-layered border border-slate-200 overflow-hidden">
+         class="relative w-full {{ $maxWidth === 'lg' ? 'max-w-lg' : ($maxWidth === 'md' ? 'max-w-md' : 'max-w-sm') }} bg-white rounded-3xl shadow-layered border border-slate-200 overflow-y-auto max-h-[95vh] custom-scrollbar mb-4">
         
         <div class="p-6 space-y-6">
             <!-- Header Section -->
