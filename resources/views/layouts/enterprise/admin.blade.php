@@ -297,14 +297,15 @@
         </div>
     </div>
 
-    <!-- Global Loading Overlay -->
-    <div x-data="{ 
+    <!-- Global Loading Overlay (Hardened Safety) -->
+    <div x-cloak
+         x-data="{ 
             loading: false,
             timeout: null,
             show() {
                 this.loading = true;
                 if(this.timeout) clearTimeout(this.timeout);
-                this.timeout = setTimeout(() => { this.loading = false; }, 5000); // 5s Auto-Kill Safety
+                this.timeout = setTimeout(() => { this.hide(); }, 6000); // 6s Final Safety Kill
             },
             hide() {
                 this.loading = false;
@@ -321,11 +322,20 @@
          x-transition:leave="transition ease-in duration-200"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
-         style="display: none;"
-         class="fixed inset-0 z-[10000] bg-slate-900/40 backdrop-blur-md flex items-center justify-center pointer-events-auto xl:pl-64">
-         <div class="bg-white p-8 rounded-[2rem] shadow-layered flex flex-col items-center gap-6 min-w-[240px] border border-slate-200/50">
+         class="fixed inset-0 z-[10000] bg-slate-900/40 backdrop-blur-md flex items-center justify-center p-4"
+         :class="loading ? 'pointer-events-auto sticky' : 'pointer-events-none'">
+         
+         <div class="bg-white p-8 rounded-[2rem] shadow-layered flex flex-col items-center gap-6 min-w-[280px] border border-slate-200/50 relative">
+             <!-- Manual Emergency Kill -->
+             <button @click="hide()" class="absolute -top-3 -right-3 w-8 h-8 bg-slate-800 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-slate-900 transition-all">
+                 <i data-lucide="x" class="w-4 h-4"></i>
+             </button>
+
              <x-enterprise.loading-spinner size="lg" />
-             <p class="text-[11px] font-headings font-black text-brand-indigo uppercase tracking-[0.2em] animate-pulse">Memproses Data...</p>
+             <div class="text-center">
+                 <p class="text-[11px] font-headings font-black text-brand-indigo uppercase tracking-[0.2em] animate-pulse">Memproses Data...</p>
+                 <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-2">Menyeimbangkan Infrastruktur</p>
+             </div>
          </div>
     </div>
     @stack('modals')
