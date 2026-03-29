@@ -9,7 +9,7 @@
 @endsection
 
 @section('topbar-actions')
-    <x-enterprise.button onclick="window.dispatchEvent(new CustomEvent('open-modal-modal-tambah'))" variant="primary" size="sm" class="shadow-glow-indigo px-6">
+    <x-enterprise.button :route="route('admin.mikrotik.create')" variant="primary" size="sm" class="shadow-glow-indigo px-6">
         <i data-lucide="plus" class="w-4 h-4 mr-2"></i> {{ __('messages.add_router') }}
     </x-enterprise.button>
 @endsection
@@ -48,7 +48,7 @@
                     </div>
 
                     <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-4 group-hover:translate-x-0">
-                        <x-enterprise.button onclick="editRouter({{ json_encode($r) }})" variant="ghost" size="sm" class="w-9 h-9 !p-0 rounded-xl hover:bg-blue-50 hover:text-blue-600 transition-all">
+                        <x-enterprise.button :route="route('admin.mikrotik.edit', $r)" variant="ghost" size="sm" class="w-9 h-9 !p-0 rounded-xl hover:bg-blue-50 hover:text-blue-600 transition-all">
                             <i data-lucide="settings-2" class="w-4 h-4"></i>
                         </x-enterprise.button>
                         
@@ -112,7 +112,7 @@
                 :title="__('messages.no_data')" 
                 :subtitle="__('messages.no_routers')" 
                 icon="server-off"
-                :action="['label' => __('messages.add_router'), 'onclick' => 'window.dispatchEvent(new CustomEvent(\'open-modal-modal-tambah\'))', 'icon' => 'plus']"
+                :action="['label' => __('messages.add_router'), 'route' => route('admin.mikrotik.create'), 'icon' => 'plus']"
              />
         </div>
         @endforelse
@@ -147,197 +147,6 @@
 </div>
 
 @push('modals')
-    {{-- Modal Tambah Router --}}
-    <x-enterprise.tactical-modal id="modal-tambah" :title="__('messages.add_router')" subtitle="Edge Infrastructure Node Configuration" icon="plus" maxWidth="lg">
-        <form action="{{ route('admin.settings.mikrotik.routers.store') }}" method="POST" class="space-y-4">
-            @csrf
-            
-            <!-- Section: Core Identity -->
-            <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm overflow-hidden relative">
-                <div class="absolute top-0 right-0 p-3 opacity-5">
-                    <i data-lucide="info" class="w-10 h-10"></i>
-                </div>
-                <h4 class="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                    <span class="w-4 h-[1px] bg-slate-200"></span>
-                    {{ __('messages.core_infrastructure') }}
-                </h4>
-                <div class="grid grid-cols-2 gap-x-4 gap-y-3">
-                    <div class="col-span-2">
-                        <x-enterprise.form-group :label="__('messages.nas_identity')" icon="tag" :helper="__('messages.nas_identity_helper')">
-                            <x-enterprise.input name="name" required :placeholder="__('messages.nas_identity_placeholder')" class="!py-2.5" />
-                        </x-enterprise.form-group>
-                    </div>
-                    <div class="col-span-2 sm:col-span-1">
-                        <x-enterprise.form-group :label="__('messages.router_host')" icon="globe" :helper="__('messages.router_host_helper')">
-                            <x-enterprise.input name="host" required :placeholder="__('messages.router_host_placeholder')" class="font-mono text-xs !py-2.5" />
-                        </x-enterprise.form-group>
-                    </div>
-                    <div class="col-span-2 sm:col-span-1">
-                        <x-enterprise.form-group :label="__('messages.router_port')" icon="binary" :helper="__('messages.router_port_helper')">
-                            <x-enterprise.input type="number" name="port" required value="8728" class="font-mono text-xs !py-2.5" />
-                        </x-enterprise.form-group>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Section: Access Control -->
-            <div class="bg-slate-50/50 border border-slate-100 rounded-3xl p-5 relative">
-                <h4 class="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                    <span class="w-4 h-[1px] bg-slate-200"></span>
-                    {{ __('messages.access_control') }}
-                </h4>
-                <div class="grid grid-cols-2 gap-x-4 gap-y-3">
-                    <div class="col-span-2 sm:col-span-1">
-                        <x-enterprise.form-group :label="__('messages.username')" icon="user">
-                            <x-enterprise.input name="username" required placeholder="admin" class="font-mono text-xs !py-2.5" />
-                        </x-enterprise.form-group>
-                    </div>
-                    <div class="col-span-2 sm:col-span-1">
-                        <x-enterprise.form-group :label="__('messages.password')" icon="key">
-                            <x-enterprise.input type="password" name="password" required placeholder="••••••••" class="font-mono text-xs !py-2.5" />
-                        </x-enterprise.form-group>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Section: Edge Tunneling (VPN) -->
-            <div class="bg-brand-indigo/[0.03] border border-brand-indigo/10 rounded-3xl p-5 relative">
-                <h4 class="text-[9px] font-black text-brand-indigo/60 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                    <span class="w-4 h-[1px] bg-brand-indigo/20"></span>
-                    {{ __('messages.edge_protocol_vpn') }}
-                </h4>
-                <div class="grid grid-cols-2 gap-x-4 gap-y-4">
-                    <div class="col-span-1">
-                        <x-enterprise.form-group :label="__('messages.os_version')" icon="cpu">
-                             <div class="flex bg-white border border-slate-200 rounded-2xl p-1 h-[52px]">
-                                <label class="flex-1 relative cursor-pointer group">
-                                    <input type="radio" name="ros_version" value="v6" checked class="peer sr-only">
-                                    <div class="h-full flex items-center justify-center rounded-xl peer-checked:bg-brand-indigo peer-checked:text-white text-slate-400 font-black text-[10px] tracking-widest transition-all uppercase">v6 (L)</div>
-                                </label>
-                                <label class="flex-1 relative cursor-pointer group">
-                                    <input type="radio" name="ros_version" value="v7" class="peer sr-only">
-                                    <div class="h-full flex items-center justify-center rounded-xl peer-checked:bg-success-emerald peer-checked:text-white text-slate-400 font-black text-[10px] tracking-widest transition-all uppercase">v7 (E)</div>
-                                </label>
-                             </div>
-                        </x-enterprise.form-group>
-                    </div>
-                    <div class="col-span-1">
-                        <x-enterprise.form-group :label="__('messages.topology')" icon="map">
-                             <x-enterprise.toggle name="has_public_ip" :label="__('messages.public_ip_ready')" checked class="!p-3 !bg-white !border-slate-200 !shadow-none h-[52px]" />
-                        </x-enterprise.form-group>
-                    </div>
-                    <div class="col-span-2 bg-white/60 backdrop-blur-sm border border-brand-indigo/10 rounded-2xl p-3 flex items-center justify-between">
-                         <div class="flex items-center gap-3">
-                             <i data-lucide="radio" class="w-4 h-4 text-brand-indigo"></i>
-                             <span class="text-[10px] font-black text-brand-indigo uppercase tracking-widest">{{ __('messages.router_active_start') }}</span>
-                         </div>
-                         <x-enterprise.toggle name="is_active" checked class="!p-0 !bg-transparent !border-none !shadow-none" />
-                    </div>
-                </div>
-            </div>
-
-            <div class="pt-2">
-                <x-enterprise.button type="submit" variant="primary" size="lg" class="w-full shadow-glow-indigo h-14 uppercase tracking-widest font-headings italic">
-                    <i data-lucide="save" class="w-4 h-4 mr-2"></i> {{ __('messages.add_router') }}
-                </x-enterprise.button>
-            </div>
-        </form>
-    </x-enterprise.tactical-modal>
-
-    {{-- Modal Edit Router --}}
-    <x-enterprise.tactical-modal id="modal-edit" :title="__('messages.edit_router')" subtitle="Infrastructure Synchronization Center" icon="settings-2" maxWidth="lg">
-        <form id="form_edit_router" method="POST" class="space-y-4">
-            @csrf
-            @method('PUT')
-            
-            <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm overflow-hidden relative">
-                <h4 class="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                    <span class="w-4 h-[1px] bg-slate-200"></span>
-                    {{ __('messages.core_infrastructure') }}
-                </h4>
-                <div class="grid grid-cols-2 gap-x-4 gap-y-3">
-                    <div class="col-span-2">
-                        <x-enterprise.form-group :label="__('messages.nas_identity')" icon="tag">
-                            <x-enterprise.input name="name" id="edit_name" required class="!py-2.5" />
-                        </x-enterprise.form-group>
-                    </div>
-                    <div class="col-span-2 sm:col-span-1">
-                        <x-enterprise.form-group :label="__('messages.router_host')" icon="globe">
-                            <x-enterprise.input name="host" id="edit_host" required class="font-mono text-xs !py-2.5" />
-                        </x-enterprise.form-group>
-                    </div>
-                    <div class="col-span-2 sm:col-span-1">
-                        <x-enterprise.form-group :label="__('messages.router_port')" icon="binary">
-                            <x-enterprise.input type="number" name="port" id="edit_port" required class="font-mono text-xs !py-2.5" />
-                        </x-enterprise.form-group>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Section: Access Control -->
-            <div class="bg-slate-50/50 border border-slate-100 rounded-3xl p-5 relative">
-                <h4 class="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                    <span class="w-4 h-[1px] bg-slate-200"></span>
-                    {{ __('messages.access_control') }}
-                </h4>
-                <div class="grid grid-cols-2 gap-x-4 gap-y-3">
-                    <div class="col-span-2 sm:col-span-1">
-                        <x-enterprise.form-group :label="__('messages.username')" icon="user">
-                            <x-enterprise.input name="username" id="edit_username" required class="font-mono text-xs !py-2.5" />
-                        </x-enterprise.form-group>
-                    </div>
-                    <div class="col-span-2 sm:col-span-1">
-                        <x-enterprise.form-group :label="__('messages.password')" icon="key" :helper="__('messages.router_password_helper')">
-                            <x-enterprise.input type="password" name="password" placeholder="••••••••" class="font-mono text-xs !py-2.5" />
-                        </x-enterprise.form-group>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Section: Edge Protocol -->
-            <div class="bg-brand-indigo/[0.03] border border-brand-indigo/10 rounded-3xl p-5 relative">
-                <h4 class="text-[9px] font-black text-brand-indigo/60 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                    <span class="w-4 h-[1px] bg-brand-indigo/20"></span>
-                    {{ __('messages.edge_protocol_vpn') }}
-                </h4>
-                <div class="grid grid-cols-2 gap-x-4 gap-y-4">
-                    <div class="col-span-1">
-                        <x-enterprise.form-group :label="__('messages.os_version')" icon="cpu">
-                             <div class="flex bg-white border border-slate-200 rounded-2xl p-1 h-[52px]">
-                                <label class="flex-1 relative cursor-pointer group">
-                                    <input type="radio" name="ros_version" id="edit_ros_v6" value="v6" class="peer sr-only">
-                                    <div class="h-full flex items-center justify-center rounded-xl peer-checked:bg-brand-indigo peer-checked:text-white text-slate-400 font-black text-[10px] tracking-widest transition-all uppercase">v6 (L)</div>
-                                </label>
-                                <label class="flex-1 relative cursor-pointer group">
-                                    <input type="radio" name="ros_version" id="edit_ros_v7" value="v7" class="peer sr-only">
-                                    <div class="h-full flex items-center justify-center rounded-xl peer-checked:bg-success-emerald peer-checked:text-white text-slate-400 font-black text-[10px] tracking-widest transition-all uppercase">v7 (E)</div>
-                                </label>
-                             </div>
-                        </x-enterprise.form-group>
-                    </div>
-                    <div class="col-span-1">
-                        <x-enterprise.form-group :label="__('messages.topology')" icon="map">
-                             <x-enterprise.toggle name="has_public_ip" id="edit_has_public_ip" :label="__('messages.public_ip_ready')" class="!p-3 !bg-white !border-slate-200 !shadow-none h-[52px]" />
-                        </x-enterprise.form-group>
-                    </div>
-                    <div class="col-span-2 bg-white/60 backdrop-blur-sm border border-brand-indigo/10 rounded-2xl p-3 flex items-center justify-between">
-                         <div class="flex items-center gap-3">
-                             <i data-lucide="radio" class="w-4 h-4 text-brand-indigo"></i>
-                             <span class="text-[10px] font-black text-brand-indigo uppercase tracking-widest">{{ __('messages.router_active_start') }}</span>
-                         </div>
-                         <x-enterprise.toggle name="is_active" id="edit_is_active" class="!p-0 !bg-transparent !border-none !shadow-none" />
-                    </div>
-                </div>
-            </div>
-
-            <div class="pt-2">
-                <x-enterprise.button type="submit" variant="primary" size="lg" class="w-full shadow-glow-indigo h-14 uppercase tracking-widest font-headings italic">
-                    <i data-lucide="check-circle" class="w-4 h-4 mr-2"></i> {{ __('messages.save_changes') }}
-                </x-enterprise.button>
-            </div>
-        </form>
-    </x-enterprise.tactical-modal>
-
     {{-- Modal Provision Process --}}
     <x-enterprise.tactical-modal id="modal-provision" title="Provisioning Hub" subtitle="Security Tunnel Deployment" icon="zap" maxWidth="md">
         <div id="provision_content" class="p-8 text-center flex flex-col items-center gap-6">
@@ -377,36 +186,6 @@
 
 @push('scripts')
 <script>
-    // EDIT ROUTER
-    function editRouter(router) {
-        document.getElementById('edit_name').value = router.name;
-        document.getElementById('edit_host').value = router.host;
-        document.getElementById('edit_port').value = router.port;
-        document.getElementById('edit_username').value = router.username;
-        
-        // Handle Radio Buttons for OS Version
-        const rosV6 = document.getElementById('edit_ros_v6');
-        const rosV7 = document.getElementById('edit_ros_v7');
-        if (router.ros_version === 'v7') {
-            if (rosV7) rosV7.checked = true;
-        } else {
-            if (rosV6) rosV6.checked = true;
-        }
-        
-        // Handle Toggles
-        const toggleActive = document.getElementById('edit_is_active');
-        if (toggleActive) toggleActive.checked = !!router.is_active;
-
-        const togglePublic = document.getElementById('edit_has_public_ip');
-        if (togglePublic) togglePublic.checked = !!router.has_public_ip;
-
-        // Set Form Action
-        const form = document.getElementById('form_edit_router');
-        form.action = `/admin/settings/mikrotik/routers/${router.id}`;
-
-        window.dispatchEvent(new CustomEvent('open-modal-modal-edit'));
-    }
-
     // PROVISION VPN
     function provisionRouter(routerId) {
         if (!confirm('Deploy VPN Tunnel to this infrastructure?')) return;

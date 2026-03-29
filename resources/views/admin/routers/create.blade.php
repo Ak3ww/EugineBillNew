@@ -108,13 +108,34 @@
                         </div>
                     </div>
 
-                    <x-enterprise.form-group :label="__('messages.pppoe_user')" name="username">
-                        <x-enterprise.input name="username" id="router_user" required placeholder="admin" :value="old('username')" icon="user" class="h-12 bg-slate-50/30 font-semibold focus:bg-white transition-all" />
-                    </x-enterprise.form-group>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <x-enterprise.form-group :label="__('messages.pppoe_user')" icon="user">
+                            <x-enterprise.input name="username" id="router_user" required placeholder="admin" :value="old('username')" class="h-12 bg-slate-50/30 font-semibold focus:bg-white transition-all" />
+                        </x-enterprise.form-group>
 
-                    <x-enterprise.form-group :label="__('messages.pppoe_pass')" name="password">
-                        <x-enterprise.input type="password" name="password" id="router_pass" required placeholder="••••••••" icon="key" class="h-12" />
-                    </x-enterprise.form-group>
+                        <x-enterprise.form-group :label="__('messages.pppoe_pass')" icon="key">
+                            <x-enterprise.input type="password" name="password" id="router_pass" required placeholder="••••••••" class="h-12" />
+                        </x-enterprise.form-group>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <x-enterprise.form-group :label="__('messages.os_version')" icon="cpu">
+                             <div class="flex bg-slate-50/50 border border-slate-200 rounded-2xl p-1 h-[52px]">
+                                <label class="flex-1 relative cursor-pointer group">
+                                    <input type="radio" name="ros_version" value="v6" {{ old('ros_version', 'v6') === 'v6' ? 'checked' : '' }} class="peer sr-only">
+                                    <div class="h-full flex items-center justify-center rounded-xl peer-checked:bg-brand-indigo peer-checked:text-white text-slate-400 font-black text-[10px] tracking-widest transition-all uppercase">v6 (L)</div>
+                                </label>
+                                <label class="flex-1 relative cursor-pointer group">
+                                    <input type="radio" name="ros_version" value="v7" {{ old('ros_version') === 'v7' ? 'checked' : '' }} class="peer sr-only">
+                                    <div class="h-full flex items-center justify-center rounded-xl peer-checked:bg-success-emerald peer-checked:text-white text-slate-400 font-black text-[10px] tracking-widest transition-all uppercase">v7 (E)</div>
+                                </label>
+                             </div>
+                        </x-enterprise.form-group>
+
+                        <x-enterprise.form-group :label="__('messages.topology')" icon="map">
+                             <x-enterprise.toggle name="has_public_ip" :label="__('messages.public_ip_ready')" checked class="!p-3 !bg-slate-50/50 !border-slate-200 !shadow-none h-[52px]" />
+                        </x-enterprise.form-group>
+                    </div>
 
                     <div class="pt-2 space-y-4">
                         <x-enterprise.toggle 
