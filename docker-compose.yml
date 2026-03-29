@@ -89,9 +89,9 @@ services:
       - DB_PASS=secret
       - DB_NAME=radius
     volumes:
-      - ./docker/radius/mods-enabled/sql:/etc/raddb/mods-enabled/sql
-      - ./docker/radius/clients.conf:/etc/raddb/clients.conf
-      - ./docker/radius/queries.conf:/etc/raddb/mods-config/sql/main/mysql/queries.conf
+      - ./docker/radius/mods-enabled/sql:/etc/freeradius/mods-enabled/sql
+      - ./docker/radius/clients.conf:/etc/freeradius/clients.conf
+      - ./docker/radius/queries.conf:/etc/freeradius/mods-config/sql/main/mysql/queries.conf
     depends_on:
       - db
     networks:
