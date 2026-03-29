@@ -13,18 +13,10 @@ RUN apt-get update && apt-get install -y \
     libsnmp-dev \
     libreadline-dev \
     && rm -rf /var/lib/apt/lists/*
-
 WORKDIR /opt/accel-ppp-src
 RUN git clone https://github.com/accel-ppp/accel-ppp.git .
 
-WORKDIR /opt/accel-ppp-src/build
-RUN cmake -DBUILD_IPOE_DRIVER=FALSE \
-    -DBUILD_VLAN_MON_DRIVER=FALSE \
-    -DCMAKE_INSTALL_PREFIX=/usr \
-    -DKDIR=/usr/src/linux-headers-$(uname -r) \
-    -DLUA=TRUE \
-    -DSSTP=TRUE \
-    .. && make
+RUN mkdir build && cd build && cmake -DBUILD_IPOE_DRIVER=FALSE -B . -S .. -DCMAKE_INSTALL_PREFIX=/usr -DLUA=TRUE -DSSTP=TRUE && make -j$(nproc) && make install && ls -l /usr/sbin/accel-pppd
 
 # STAGE 2: Final Image
 FROM debian:bookworm-slim
@@ -42,8 +34,8 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy accel-ppp binaries from builder
-COPY --from=builder /usr/bin/accel-pppd /usr/bin/accel-pppd
-COPY --from=builder /usr/lib/accel-ppp /usr/lib/accel-ppp
+COPY --from=builder /usr/sbin/accel-pppd /usr/sbin/accel-pppd
+COPY --from=builder /usr/lib64/accel-ppp /usr/lib64/accel-ppp
 COPY --from=builder /usr/share/accel-ppp /usr/share/accel-ppp
 
 # Prepare directories
