@@ -36,10 +36,18 @@
                             @endif
                         </div>
                         <div>
-                            <h3 class="text-lg font-headings font-black text-saas-text-heading tracking-tight uppercase italic leading-none group-hover:text-brand-indigo transition-colors">{{ $r->name }}</h3>
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-lg font-headings font-black text-saas-text-heading tracking-tight uppercase italic leading-none group-hover:text-brand-indigo transition-colors">{{ $r->name }}</h3>
+                                <div id="signal-{{ $r->id }}" class="w-2.5 h-2.5 rounded-full bg-slate-200 shadow-sm" title="Checking Signal..."></div>
+                            </div>
                             <p class="text-[10px] font-geist-mono font-bold text-slate-400 uppercase tracking-widest mt-2 flex items-center gap-1.5">
                                 <i data-lucide="globe" class="w-3 h-3 text-slate-300"></i>
                                 {{ $r->host }}
+                                @if($r->vpn_ip)
+                                    <span class="text-brand-indigo/60 px-1.5 py-0.5 bg-brand-indigo/5 rounded-md border border-brand-indigo/10 ml-2">
+                                        <i data-lucide="route" class="w-2.5 h-2.5 inline mr-1"></i>{{ $r->vpn_ip }}
+                                    </span>
+                                @endif
                             </p>
                         </div>
                     </div>
@@ -82,14 +90,14 @@
 
                 <!-- Actions: Bold & Primary -->
                 <div class="pt-2 flex flex-col gap-2.5">
-                    <x-enterprise.button :route="route('admin.mikrotik.sync.index', ['router_id' => $r->id])" variant="secondary" size="sm" class="w-full justify-center gap-3 px-5 font-headings py-3 bg-slate-100 hover:bg-slate-200 hover:border-brand-indigo/30 group/btn shadow-sm transition-all duration-300 cursor-pointer text-slate-700">
-                        <i data-lucide="repeat" class="w-4 h-4 text-slate-500 group-hover/btn:text-brand-indigo transition-colors animate-spin-slow group-hover/btn:animate-spin"></i>
-                        <span class="text-[10px] font-black uppercase tracking-widest group-hover/btn:text-brand-indigo">{{ __('messages.sync_secrets') }}</span>
+                    <x-enterprise.button onclick="provisionRouter('{{ $r->id }}')" variant="secondary" size="sm" class="w-full justify-center gap-3 px-5 font-headings py-3 bg-brand-indigo/5 hover:bg-brand-indigo/10 border-brand-indigo/20 group/btn shadow-sm transition-all duration-300 cursor-pointer text-brand-indigo">
+                        <i data-lucide="zap" class="w-4 h-4 text-brand-indigo animate-pulse"></i>
+                        <span class="text-[10px] font-black uppercase tracking-widest">Provision VPN ⚡</span>
                     </x-enterprise.button>
-                    
-                    <x-enterprise.button onclick="openSyncRadiusModal('{{ $r->id }}', '{{ addslashes($r->name) }}')" variant="secondary" size="sm" class="w-full justify-center gap-3 px-5 font-headings py-3 bg-slate-100 hover:bg-slate-200 hover:border-purple-300 group/btn shadow-sm transition-all duration-300 cursor-pointer text-slate-700">
-                        <i data-lucide="zap" class="w-4 h-4 text-slate-500 group-hover/btn:text-purple-600 transition-colors"></i>
-                        <span class="text-[10px] font-black uppercase tracking-widest group-hover/btn:text-purple-600">{{ __('messages.sync_radius') }}</span>
+
+                    <x-enterprise.button :route="route('admin.mikrotik.sync.index', ['router_id' => $r->id])" variant="secondary" size="sm" class="w-full justify-center gap-3 px-5 font-headings py-3 bg-slate-100 hover:bg-slate-200 hover:border-brand-indigo/30 group/btn shadow-sm transition-all duration-300 cursor-pointer text-slate-700">
+                        <i data-lucide="repeat" class="w-4 h-4 text-slate-500 group-hover/btn:text-brand-indigo transition-colors"></i>
+                        <span class="text-[10px] font-black uppercase tracking-widest group-hover/btn:text-brand-indigo">{{ __('messages.sync_secrets') }}</span>
                     </x-enterprise.button>
                 </div>
             </div>
@@ -192,6 +200,23 @@
                     <x-enterprise.input type="password" name="password" icon="key" required placeholder="••••••••" />
                 </x-enterprise.form-group>
             </div>
+            <div class="col-span-2 sm:col-span-1">
+                <x-enterprise.form-group label="OS Version">
+                    <select name="ros_version" class="w-full bg-slate-50 border-slate-200 rounded-xl text-[12px] font-bold p-3">
+                        <option value="v6">RouterOS v6 (SSTP)</option>
+                        <option value="v7">RouterOS v7 (WireGuard)</option>
+                    </select>
+                </x-enterprise.form-group>
+            </div>
+            <div class="col-span-2 sm:col-span-1">
+                <x-enterprise.form-group label="Network Topology">
+                     <x-enterprise.toggle 
+                        name="has_public_ip" 
+                        label="Public IP Available" 
+                        checked 
+                    />
+                </x-enterprise.form-group>
+            </div>
             <div class="col-span-2">
                 <x-enterprise.toggle 
                     name="is_active" 
@@ -211,39 +236,81 @@
 </x-enterprise.tactical-modal>
 
 {{-- Modal Sync RADIUS --}}
-<x-enterprise.tactical-modal id="modal_sync_radius" :title="__('messages.sync_radius')" subtitle="Authorize NAS to Cloud Radius" icon="zap" maxWidth="md">
-    <form id="formSyncRadius" method="POST" class="space-y-6" onsubmit="console.log('Sync RADIUS submitted');">
-        @csrf
-        
-        <div class="p-6 bg-purple-50/50 border border-purple-100 rounded-[1.5rem] flex gap-5">
-            <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-purple-600 shadow-sm border border-purple-100 shrink-0">
-                <i data-lucide="info" class="w-5 h-5"></i>
+...
+</x-enterprise.tactical-modal>
+
+{{-- Modal VPN Script --}}
+<x-enterprise.tactical-modal id="modal_vpn_script" title="VPN Bootstrap Script" subtitle="Copy-Paste to Mikrotik Terminal" icon="code" maxWidth="md">
+    <div class="space-y-6">
+        <div class="p-6 bg-brand-indigo/5 border border-brand-indigo/10 rounded-[1.5rem] flex gap-5">
+            <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-brand-indigo shadow-sm border border-brand-indigo/10 shrink-0">
+                <i data-lucide="terminal" class="w-5 h-5"></i>
             </div>
-            <p class="text-[10px] font-bold text-purple-700/80 leading-relaxed uppercase tracking-tight italic">
-                Pushing Radius IP <strong class="text-purple-600">to Winbox Engine</strong> and authorizing for remote edge authentication.
+            <p class="text-[10px] font-bold text-brand-indigo/80 leading-relaxed uppercase tracking-tight italic">
+                Router Anda berada di belakang NAT. Gunakan script ini untuk menginisialisasi tunnel dari sisi Mikrotik.
             </p>
         </div>
 
-        <x-enterprise.form-group :label="__('messages.radius_server_ip')">
-            <x-enterprise.input name="radius_ip" icon="shield" required value="46.250.230.102" placeholder="46.250.230.102" class="font-geist-mono" />
-        </x-enterprise.form-group>
-
-        <x-slot name="footer">
-            <x-enterprise.button form="formSyncRadius" type="submit" variant="primary" size="lg" class="w-full shadow-glow-purple !bg-purple-600 hover:!bg-purple-700">
-                <i data-lucide="send" class="w-4 h-4 mr-2"></i> {{ __('messages.start_sync') }}
+        <div class="relative group">
+            <textarea id="vpn_script_area" readonly class="w-full h-32 bg-slate-900 text-brand-indigo-bright font-geist-mono text-[11px] p-5 rounded-2xl border-none shadow-inner-lg focus:ring-0 resize-none"></textarea>
+            <x-enterprise.button onclick="copyVpnScript()" variant="secondary" size="sm" class="absolute top-4 right-4 bg-white/10 hover:bg-white/20 border-white/10 text-white gap-2 backdrop-blur-md">
+                <i data-lucide="copy" class="w-3 h-3"></i> <span class="text-[9px] font-black uppercase">Copy</span>
             </x-enterprise.button>
-        </x-slot>
-    </form>
+        </div>
+    </div>
 </x-enterprise.tactical-modal>
 @endpush
 
 @push('scripts')
 <script>
-    window.openSyncRadiusModal = function(routerId, routerName) {
-        const form = document.getElementById('formSyncRadius');
-        form.action = `/admin/settings/mikrotik/routers/${routerId}/sync-radius`;
-        window.dispatchEvent(new CustomEvent('open-modal-modal-sync-radius'));
+    window.provisionRouter = async function(id) {
+        if(!confirm('Start Provisioning VPN for this router?')) return;
+        
+        try {
+            const res = await fetch(`/admin/settings/mikrotik/routers/${id}/provision`, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
+            });
+            const data = await res.json();
+            
+            if(data.success) {
+                alert(data.message);
+                if(data.script) {
+                    document.getElementById('vpn_script_area').value = data.script;
+                    window.dispatchEvent(new CustomEvent('open-modal-modal-vpn-script'));
+                } else {
+                    window.location.reload();
+                }
+            } else {
+                alert('Error: ' + data.message);
+            }
+        } catch (e) { alert('Critical: ' + e.message); }
     }
+
+    window.copyVpnScript = function() {
+        const area = document.getElementById('vpn_script_area');
+        area.select();
+        document.execCommand('copy');
+        alert('Script copied to clipboard!');
+    }
+
+    // Heartbeat Polling
+    const pollSignals = async () => {
+        const signals = document.querySelectorAll('[id^="signal-"]');
+        for(let s of signals) {
+            const id = s.id.replace('signal-', '');
+            try {
+                const res = await fetch(`/admin/settings/mikrotik/routers/${id}/ping`);
+                const data = await res.json();
+                s.className = `w-2.5 h-2.5 rounded-full shadow-sm ${data.status === 'online' ? 'bg-success-emerald animate-pulse' : 'bg-rose-400 opacity-50'}`;
+            } catch (e) {}
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        pollSignals();
+        setInterval(pollSignals, 30000);
+    });
 </script>
 @endpush
 @endsection

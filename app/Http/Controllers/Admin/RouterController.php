@@ -7,6 +7,7 @@ use App\Models\Router;
 use Illuminate\Http\Request;
 use App\Services\MikrotikService;
 use App\Services\RadiusService;
+use Illuminate\Support\Facades\Log;
 
 class RouterController extends Controller
 {
@@ -26,15 +27,17 @@ class RouterController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'host' => 'required|string|max:255',
-            'vpn_ip' => 'nullable|string|max:255',
             'username' => 'required|string|max:255',
             'password' => 'required|string|max:255',
             'port' => 'required|numeric',
+            'ros_version' => 'required|in:v6,v7',
+            'has_public_ip' => 'boolean',
         ]);
 
         $validated['is_active'] = $request->has('is_active');
+        $validated['has_public_ip'] = $request->has('has_public_ip');
 
-        Router::create($validated);
+        $router = Router::create($validated);
 
         // 🔑 Auto-register NAS ke RADIUS database (tabel `nas`)
         // Sehingga FreeRADIUS mengenali Mikrotik ini tanpa edit clients.conf manual!
@@ -62,13 +65,15 @@ class RouterController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'host' => 'required|string|max:255',
-            'vpn_ip' => 'nullable|string|max:255',
             'username' => 'required|string|max:255',
             'password' => 'nullable|string|max:255',
             'port' => 'required|numeric',
+            'ros_version' => 'required|in:v6,v7',
+            'has_public_ip' => 'boolean',
         ]);
 
         $validated['is_active'] = $request->has('is_active');
+        $validated['has_public_ip'] = $request->has('has_public_ip');
 
         if (empty($validated['password'])) {
             unset($validated['password']);
@@ -169,7 +174,7 @@ class RouterController extends Controller
         }
     }
 
-    public function testConnection(Request $request, Router $router = null)
+    public function testConnection(Request $request, ?Router $router = null)
     {
         $validated = $request->validate([
             'host' => 'required|string',
@@ -232,81 +237,48 @@ class RouterController extends Controller
      */
     public function provision(Router $router)
     {
-        $router->update(['vpn_status' => 'provisioning']);
-        
         try {
-            $mikrotik = new MikrotikService();
-            $mikrotik->setRouter($router);
-
-            if (!$mikrotik->connect()) {
-                throw new \Exception("Could not connect to Mikrotik API to start provisioning.");
-            }
-
-            $hardware = $mikrotik->detectHardware();
-            $protocol = $hardware['is_v7'] ? 'wireguard' : 'sstp';
-            
-            // Intelligence: Get VPS Public IP
-            $vpsPublicIp = env('VPN_PUBLIC_IP') ?: request()->server('SERVER_ADDR');
-            if (!$vpsPublicIp || $vpsPublicIp === '127.0.0.1') {
-                $vpsPublicIp = request()->getHttpHost(); // Domain fallback
-            }
-
-            if ($protocol === 'wireguard') {
-                // Generasi Key & Assign IP Tunnel (contoh 10.200.0.x)
-                $tunnelIp = "10.200.0.2"; # TODO: IP Pool management
-                $vpsPublicKey = "VPS_PUBLIC_KEY_PLACEHOLDER"; # Should be from local storage
-                
-                $result = $mikrotik->setupWireGuard($vpsPublicIp, $vpsPublicKey, $tunnelIp);
-                if ($result) {
-                    $router->update([
-                        'vpn_protocol' => 'wireguard',
-                        'vpn_status' => 'linked',
-                        'vpn_ip' => $tunnelIp,
-                        'vpn_details' => [
-                            'mikrotik_pubkey' => $result['public_key'],
-                            'vps_pubkey' => $vpsPublicKey,
-                            'endpoint' => $vpsPublicIp
-                        ]
-                    ]);
-                }
-            } else {
-                // SSTP Provisioning
-                $vpnUser = "eb_" . strtolower(str_replace(' ', '_', $router->name));
-                $vpnPass = \Illuminate\Support\Str::random(12);
-                
-                $result = $mikrotik->setupSSTP($vpsPublicIp, $vpnUser, $vpnPass);
-                if ($result) {
-                    $router->update([
-                        'vpn_protocol' => 'sstp',
-                        'vpn_status' => 'linked',
-                        'vpn_ip' => '192.168.100.x', # Will be assigned by local pool
-                        'vpn_details' => [
-                            'user' => $vpnUser,
-                            'pass' => $vpnPass
-                        ]
-                    ]);
-                }
-            }
-
-            // Finally, setup RADIUS if enabled
-            $radius = new RadiusService();
-            if ($radius->isEnabled()) {
-                $mikrotik->configureRadius('192.168.100.1'); # Tunnel Gateway
-            }
+            $vpn = new \App\Services\VpnService();
+            $vpn->provision($router);
 
             return response()->json([
                 'success' => true,
-                'message' => "Provisioning successful! Router is now linked via {$protocol}.",
-                'protocol' => $protocol
+                'message' => "Provisioning successful! Router is now linked via {$router->vpn_protocol}.",
+                'protocol' => $router->vpn_protocol,
+                'script' => ($router->vpn_protocol === 'sstp' && !$router->has_public_ip) ? $vpn->generateMikrotikScript($router) : null
             ]);
 
         } catch (\Exception $e) {
             $router->update(['vpn_status' => 'error']);
+            Log::error('Provisioning Error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'Provisioning failed: ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    /**
+     * SIGNAL HEARTBEAT: Ping test
+     */
+    public function ping(Router $router)
+    {
+        if (!$router->vpn_ip) return response()->json(['status' => 'offline']);
+        
+        $output = [];
+        $result = -1;
+        
+        // Execute system ping
+        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+            exec("ping -n 1 -w 1000 {$router->vpn_ip}", $output, $result);
+        } else {
+            exec("ping -c 1 -W 1 {$router->vpn_ip}", $output, $result);
+        }
+
+        return response()->json([
+            'status' => $result === 0 ? 'online' : 'offline',
+            'latency' => $result === 0 ? 'OK' : 'TIMEOUT'
+        ]);
     }
 
     /**

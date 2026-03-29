@@ -9,7 +9,8 @@ class Router extends Model
     protected $fillable = [
         'name',
         'host',
-        'os_version',
+        'ros_version',
+        'has_public_ip',
         'vpn_ip',
         'vpn_protocol',
         'vpn_status',
@@ -22,6 +23,7 @@ class Router extends Model
 
     protected $casts = [
         'is_active' => 'boolean',
+        'has_public_ip' => 'boolean',
         'port' => 'integer',
         'password' => 'encrypted',
         'vpn_details' => 'array',
