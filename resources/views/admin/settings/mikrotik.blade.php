@@ -148,10 +148,10 @@
 
 @push('modals')
     {{-- Modal Tambah Router --}}
-    <x-enterprise.tactical-modal id="modal-tambah" :title="__('messages.add_router')" subtitle="New Infrastructure Node" icon="server" maxWidth="md">
+    <x-enterprise.tactical-modal id="modal-tambah" :title="__('messages.add_router')" subtitle="New Infrastructure Node" icon="server" maxWidth="lg">
         <form action="{{ route('admin.settings.mikrotik.routers.store') }}" method="POST" class="space-y-4 p-0">
             @csrf
-            <div class="grid grid-cols-2 gap-x-5 gap-y-3">
+            <div class="grid grid-cols-2 gap-x-6 gap-y-3">
                 <div class="col-span-2">
                     <x-enterprise.form-group :label="__('messages.nas_identity')">
                         <x-enterprise.input name="name" icon="tag" required placeholder="Router Name" />
@@ -213,11 +213,11 @@
     </x-enterprise.tactical-modal>
 
     {{-- Modal Edit Router --}}
-    <x-enterprise.tactical-modal id="modal-edit" :title="__('messages.edit_router')" subtitle="Update Node Parameters" icon="settings-2" maxWidth="md">
+    <x-enterprise.tactical-modal id="modal-edit" :title="__('messages.edit_router')" subtitle="Update Node Parameters" icon="settings-2" maxWidth="lg">
         <form id="form_edit_router" method="POST" class="space-y-3 p-0">
             @csrf
             @method('PUT')
-            <div class="grid grid-cols-2 gap-x-4 gap-y-2">
+            <div class="grid grid-cols-2 gap-x-6 gap-y-2">
                 <div class="col-span-2">
                     <x-enterprise.form-group :label="__('messages.nas_identity')" class="mb-0">
                         <x-enterprise.input name="name" id="edit_name" icon="tag" required class="h-11" />
