@@ -187,15 +187,21 @@
                 </div>
                 <div class="col-span-2 sm:col-span-1">
                     <x-enterprise.form-group label="Network Topology" class="mb-0">
-                         <div class="flex items-center justify-between bg-slate-50/50 p-2 rounded-xl border border-slate-100 h-11">
-                             <span class="text-[9px] font-black uppercase text-slate-400 leading-none">Public IP</span>
-                             <x-enterprise.toggle name="has_public_ip" checked />
-                         </div>
+                         <x-enterprise.toggle 
+                            name="has_public_ip" 
+                            label="Public IP" 
+                            checked 
+                            class="!p-2.5 !bg-slate-50 !border-slate-200 !rounded-xl !shadow-none h-11 w-full justify-between !gap-2" 
+                         />
                     </x-enterprise.form-group>
                 </div>
-                <div class="col-span-2 bg-brand-indigo/[0.03] p-3 rounded-2xl border border-dashed border-brand-indigo/10 flex items-center justify-between">
-                    <span class="text-[10px] font-black uppercase text-brand-indigo tracking-widest">{{ __('messages.router_active_start') }}</span>
-                    <x-enterprise.toggle name="is_active" checked />
+                <div class="col-span-2 bg-slate-50 border border-slate-200 p-3 rounded-2xl flex items-center justify-between">
+                    <span class="text-[10px] font-black uppercase text-saas-text-heading tracking-widest">{{ __('messages.router_active_start') }}</span>
+                    <x-enterprise.toggle 
+                        name="is_active" 
+                        checked 
+                        class="!p-0 !bg-transparent !border-none !shadow-none !rounded-none" 
+                    />
                 </div>
                 <div class="col-span-2 pt-1">
                     <x-enterprise.button type="submit" variant="primary" size="lg" class="w-full shadow-glow-indigo h-12">
@@ -247,15 +253,21 @@
                 </div>
                 <div class="col-span-2 sm:col-span-1">
                     <x-enterprise.form-group label="Network Topology" class="mb-0">
-                         <div class="flex items-center justify-between bg-slate-50/50 p-2 rounded-xl border border-slate-100 h-11">
-                             <span class="text-[9px] font-black uppercase text-slate-400 leading-none">Public IP</span>
-                             <x-enterprise.toggle name="has_public_ip" id="edit_has_public_ip" />
-                         </div>
+                         <x-enterprise.toggle 
+                            name="has_public_ip" 
+                            id="edit_has_public_ip" 
+                            label="Public IP" 
+                            class="!p-2.5 !bg-slate-50 !border-slate-200 !rounded-xl !shadow-none h-11 w-full justify-between !gap-2" 
+                         />
                     </x-enterprise.form-group>
                 </div>
-                <div class="col-span-2 bg-brand-indigo/[0.03] p-3 rounded-2xl border border-dashed border-brand-indigo/10 flex items-center justify-between">
-                    <span class="text-[10px] font-black uppercase text-brand-indigo tracking-widest">{{ __('messages.router_active_start') }}</span>
-                    <x-enterprise.toggle name="is_active" id="edit_is_active" />
+                <div class="col-span-2 bg-slate-50 border border-slate-200 p-3 rounded-2xl flex items-center justify-between">
+                    <span class="text-[10px] font-black uppercase text-saas-text-heading tracking-widest">{{ __('messages.router_active_start') }}</span>
+                    <x-enterprise.toggle 
+                        name="is_active" 
+                        id="edit_is_active" 
+                        class="!p-0 !bg-transparent !border-none !shadow-none !rounded-none" 
+                    />
                 </div>
                 <div class="col-span-2 pt-1">
                     <x-enterprise.button type="submit" variant="primary" size="lg" class="w-full shadow-glow-indigo h-12">
