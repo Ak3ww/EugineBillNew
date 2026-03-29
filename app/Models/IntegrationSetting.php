@@ -62,6 +62,14 @@ class IntegrationSetting extends Model
         return $this;
     }
 
+    // Persist a single config key
+    public function updateConfig(string $key, $value): bool
+    {
+        $config = $this->config ?? [];
+        $config[$key] = $value;
+        return $this->update(['config' => $config]);
+    }
+
     // Get Mikrotik settings
     public static function mikrotik(): ?self
     {

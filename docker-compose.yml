@@ -74,6 +74,29 @@ services:
     depends_on:
       - db
 
+  radius:
+    image: freeradius/freeradius-server:latest
+    container_name: euginebill-radius
+    restart: unless-stopped
+    ports:
+      - "1812:1812/udp"
+      - "1813:1813/udp"
+    environment:
+      - DB_TYPE=mysql
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=euginebill
+      - DB_PASS=secret
+      - DB_NAME=radius
+    volumes:
+      - ./docker/radius/mods-enabled/sql:/etc/raddb/mods-enabled/sql
+      - ./docker/radius/clients.conf:/etc/raddb/clients.conf
+      - ./docker/radius/queries.conf:/etc/raddb/mods-config/sql/main/mysql/queries.conf
+    depends_on:
+      - db
+    networks:
+      - euginebill-network
+
 networks:
   euginebill-network:
     driver: bridge

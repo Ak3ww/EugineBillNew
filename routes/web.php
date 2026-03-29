@@ -20,6 +20,7 @@ Route::get('/fix-mikrotik', function () {
     
     $results = [];
     foreach ($routers as $router) {
+        /** @var \App\Models\Router $router */
         $svc = new \App\Services\MikrotikService();
         $svc->setRouter($router);
         if (!$svc->isConnected()) {
@@ -247,6 +248,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/radius', [\App\Http\Controllers\Admin\IntegrationSettingController::class, 'radius'])->name('radius');
             Route::post('/radius', [\App\Http\Controllers\Admin\IntegrationSettingController::class, 'saveRadius'])->name('radius.save');
             Route::post('/radius/test', [\App\Http\Controllers\Admin\IntegrationSettingController::class, 'testRadius'])->name('radius.test');
+            Route::post('/radius/update-driver', [\App\Http\Controllers\Admin\IntegrationSettingController::class, 'updateAuthDriver'])->name('radius.update-driver');
 
             Route::get('/genieacs', [\App\Http\Controllers\Admin\IntegrationSettingController::class, 'genieacs'])->name('genieacs');
             Route::post('/genieacs', [\App\Http\Controllers\Admin\IntegrationSettingController::class, 'saveGenieacs'])->name('genieacs.save');

@@ -171,6 +171,10 @@ class CustomerController extends Controller
                     $routerName = $router->name;
                     $c = $mikrotik->getClient();
                     
+                    $radiusSetting = \App\Models\IntegrationSetting::radius();
+                    $primaryDriver = $radiusSetting ? $radiusSetting->getConfig('primary_driver', 'mikrotik') : 'mikrotik';
+                    $isDisabled = ($primaryDriver === 'radius') ? 'yes' : 'no';
+
                     $qAdd = new \RouterOS\Query('/ppp/secret/add');
                     $qAdd->equal('name', $customer->pppoe_username);
                     $qAdd->equal('password', $customer->pppoe_password);
@@ -178,7 +182,7 @@ class CustomerController extends Controller
                     $qAdd->equal('profile', $validated['mikrotik_profile']);
                     if (!empty($validated['local_address'])) $qAdd->equal('local-address', $validated['local_address']);
                     if (!empty($validated['remote_address'])) $qAdd->equal('remote-address', $validated['remote_address']);
-                    $qAdd->equal('disabled', 'no');
+                    $qAdd->equal('disabled', $isDisabled);
                     $qAdd->equal('comment', "{$customer->name} [UID: {$customer->username}] [NAS: {$routerName}] [RADIUS-FALLBACK]");
                     
                     $res = $c->query($qAdd)->read();
@@ -378,23 +382,27 @@ class CustomerController extends Controller
                     $routerName = $customer->router ? $customer->router->name : 'Unknown';
                     $commentStr = "{$customer->name} [UID: {$customer->username}] [NAS: {$routerName}] [RADIUS-FALLBACK]";
                     
+                    $radiusSetting = \App\Models\IntegrationSetting::radius();
+                    $primaryDriver = $radiusSetting ? $radiusSetting->getConfig('primary_driver', 'mikrotik') : 'mikrotik';
+                    $isDisabled = ($primaryDriver === 'radius');
+
                     $existing = $mikrotik->getSinglePPPoESecret($customer->pppoe_username);
                     if ($existing) {
                         $mikrotik->updatePPPoESecret($customer->pppoe_username, [
                             'password' => $customer->pppoe_password,
                             'profile' => $customer->package->mikrotik_profile ?? 'default',
                             'comment' => $commentStr,
-                            'disabled' => true,
+                            'disabled' => $isDisabled,
                         ]);
                     } else {
-                        // Jika karena alasan tertentu belum ada, buat baru (dengan sedikit hack untuk add disabled query langsung via service)
+                        // Jika karena alasan tertentu belum ada, buat baru
                         $c = $mikrotik->getClient();
                         $qAdd = new \RouterOS\Query('/ppp/secret/add');
                         $qAdd->equal('name', $customer->pppoe_username);
                         $qAdd->equal('password', $customer->pppoe_password);
                         $qAdd->equal('service', 'pppoe');
                         $qAdd->equal('profile', $customer->package->mikrotik_profile ?? 'default');
-                        $qAdd->equal('disabled', 'yes');
+                        $qAdd->equal('disabled', $isDisabled ? 'yes' : 'no');
                         $qAdd->equal('comment', $commentStr);
                         $c->query($qAdd)->read();
                     }

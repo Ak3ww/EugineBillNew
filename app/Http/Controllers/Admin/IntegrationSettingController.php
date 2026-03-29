@@ -255,6 +255,29 @@ class IntegrationSettingController extends Controller
         }
     }
 
+    public function updateAuthDriver(Request $request)
+    {
+        $request->validate([
+            'driver' => 'required|in:radius,mikrotik',
+        ]);
+
+        try {
+            $setting = IntegrationSetting::where('type', 'radius')->first();
+            if (!$setting) {
+                return response()->json(['success' => false, 'message' => 'RADIUS configuration not found. Please configure RADIUS first.']);
+            }
+
+            $setting->updateConfig('primary_driver', $request->driver);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Primary Protocol updated to: ' . strtoupper($request->driver)
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()]);
+        }
+    }
+
     // GenieACS Settings
     public function genieacs()
     {

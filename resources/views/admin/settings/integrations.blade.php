@@ -51,7 +51,7 @@
                 <h3 class="text-[14px] font-montserrat font-black text-saas-text-heading uppercase tracking-tight mb-2">RADIUS Authorization</h3>
                 <p class="text-[11px] font-montserrat font-bold text-saas-text-muted tracking-wide">FreeRADIUS Database Engine</p>
             </div>
-            <div class="space-y-4 mb-10 text-[11px] font-montserrat font-bold text-slate-400">
+            <div class="space-y-4 mb-4 text-[11px] font-montserrat font-bold text-slate-400">
                 @if($integrations['radius'])
                     <p class="flex items-center gap-2 font-plus-jakarta font-black text-purple-500/70 tabular-nums"><i data-lucide="link" class="w-3.5 h-3.5"></i> {{ $integrations['radius']->getConfig('host', '0.0.0.0') }}</p>
                     @if($integrations['radius']->last_tested_at)
@@ -60,6 +60,22 @@
                 @else
                     <p class="opacity-60">Configuration void</p>
                 @endif
+            </div>
+
+            <!-- Primary Auth Source Toggle -->
+            <div class="mb-10 p-4 bg-purple-500/5 border border-purple-500/10 rounded-2xl">
+                <p class="text-[9px] font-montserrat font-black text-purple-500 uppercase tracking-widest mb-3">Primary_Auth_Driver</p>
+                <div class="flex gap-2">
+                    @php 
+                        $currentDriver = $integrations['radius'] ? $integrations['radius']->getConfig('primary_driver', 'mikrotik') : 'mikrotik';
+                    @endphp
+                    <button onclick="updateAuthDriver('radius')" class="flex-1 py-2 text-[8px] font-black uppercase tracking-widest rounded-lg transition-all {{ $currentDriver == 'radius' ? 'bg-purple-500 text-white shadow-glow-purple' : 'bg-white text-slate-400 border border-slate-100 hover:border-purple-300' }}">
+                        RADIUS_DB
+                    </button>
+                    <button onclick="updateAuthDriver('mikrotik')" class="flex-1 py-2 text-[8px] font-black uppercase tracking-widest rounded-lg transition-all {{ $currentDriver == 'mikrotik' ? 'bg-orange-500 text-white shadow-glow-orange' : 'bg-white text-slate-400 border border-slate-100 hover:border-orange-300' }}">
+                        MIKROTIK
+                    </button>
+                </div>
             </div>
             <a href="{{ route('admin.settings.radius') }}" class="flex items-center justify-center gap-2 w-full py-4 bg-purple-500 text-white font-montserrat font-black text-[10px] uppercase tracking-widest rounded-2xl shadow-layered-purple hover:shadow-glow-purple hover:scale-[1.02] active:scale-95 transition-all">
                 <i data-lucide="command" class="w-4 h-4"></i> CONFIGURE_RADIUS
@@ -225,3 +241,45 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+function updateAuthDriver(driver) {
+    // Premium SaaS Feedback: Loading logic
+    const buttons = document.querySelectorAll('button[onclick^="updateAuthDriver"]');
+    buttons.forEach(btn => {
+        btn.disabled = true;
+        btn.style.opacity = '0.5';
+    });
+
+    fetch("{{ route('admin.settings.radius.update-driver') }}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": "{{ csrf_token() }}"
+        },
+        body: JSON.stringify({ driver: driver })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Hot reload approach for premium feel
+            window.location.reload();
+        } else {
+            alert("Protocol Error: " + data.message);
+            buttons.forEach(btn => {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            });
+        }
+    })
+    .catch(error => {
+        console.error("Transmission Error:", error);
+        buttons.forEach(btn => {
+            btn.disabled = false;
+            btn.style.opacity = '1';
+        });
+    });
+}
+</script>
+@endpush
