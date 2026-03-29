@@ -1,0 +1,115 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800&family=Geist+Mono:wght@300;400;500;600;700;800&display=swap');
+
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    /* Color Palette: Eugine SaaS System (Premium Light) */
+    --color-obsidian: #020617;
+    --color-surface-base: #ffffff;
+    --color-surface-muted: #f8fafc;
+    --color-surface-border: #e2e8f0;
+    
+    --color-brand-indigo: #4f46e5;
+    --color-brand-blue: #0ea5e9;
+    
+    --color-signal-blue: #3b82f6;
+    --color-signal-deep: #1d4ed8;
+    
+    --color-saas-text-heading: #0f172a;
+    --color-saas-text-body: #475569;
+    --color-saas-text-muted: #94a3b8;
+
+    --color-success-emerald: #059669;
+    --color-warning-amber: #d97706;
+    --color-danger-rose: #e11d48;
+
+    /* REVERTED Typography Stack (Mapping modern tokens back to selection era) */
+    --font-outfit: "Plus Jakarta Sans", sans-serif;
+    --font-geist: "Plus Jakarta Sans", sans-serif;
+    --font-sora: "Plus Jakarta Sans", sans-serif;
+    --font-jakarta: "Plus Jakarta Sans", sans-serif;
+    --font-montserrat: "Montserrat", sans-serif;
+
+    /* Design Tokens */
+    --radius-premium: 16px;
+    --shadow-soft: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    --shadow-layered: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --shadow-premium: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    --shadow-glow-indigo: 0 0 20px -5px rgba(79, 70, 229, 0.3);
+}
+
+@layer base {
+    html {
+        @apply scroll-smooth;
+    }
+
+    body {
+        @apply bg-surface-muted text-saas-text-body font-geist antialiased selection:bg-brand-indigo/10 selection:text-brand-indigo;
+        line-height: 1.6;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        @apply font-outfit font-bold tracking-tight text-saas-text-heading;
+    }
+
+    /* Tabular Numbers for Technical/Financial Consistency */
+    .font-tabular {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+@layer utilities {
+    .text-gradient-indigo {
+        @apply bg-clip-text text-transparent bg-gradient-to-r from-brand-indigo to-brand-blue font-bold;
+    }
+
+    .glass-premium {
+        @apply bg-white/70 backdrop-blur-md border border-white/20;
+    }
+
+    .premium-focus {
+        @apply outline-none ring-4 ring-brand-indigo/5 border-brand-indigo/40 transition-all duration-300;
+    }
+}
+
+@layer utilities {
+    .text-gradient {
+        @apply bg-clip-text text-transparent bg-gradient-to-r from-signal-blue to-signal-deep font-bold;
+    }
+
+    .animate-in {
+        animation: fade-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+}
+
+@layer components {
+    .glass {
+        @apply bg-white/5 backdrop-blur-md border border-white/10;
+        box-shadow: var(--shadow-layered);
+    }
+
+    .premium-card {
+        @apply bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:border-white/20 hover:bg-white/10;
+        box-shadow: var(--shadow-layered);
+    }
+
+    /* SaaS Specific Animations */
+    @keyframes fade-in {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+}
+
+/* NProgress Customization (Eugine Standard) */
+#nprogress .bar {
+    @apply bg-brand-indigo !h-1;
+}
+
+#nprogress .peg {
+    @apply !shadow-none;
+}
