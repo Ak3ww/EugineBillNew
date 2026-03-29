@@ -9,7 +9,7 @@
 @endsection
 
 @section('topbar-actions')
-    <x-enterprise.button onclick="window.dispatchEvent(new CustomEvent('open-modal-modal_tambah'))" variant="primary" size="sm" class="shadow-glow-indigo px-6">
+    <x-enterprise.button onclick="window.dispatchEvent(new CustomEvent('open-modal-modal-tambah'))" variant="primary" size="sm" class="shadow-glow-indigo px-6">
         <i data-lucide="plus" class="w-4 h-4 mr-2"></i> {{ __('messages.add_router') }}
     </x-enterprise.button>
 @endsection
@@ -103,7 +103,7 @@
                 :title="__('messages.no_data')" 
                 :subtitle="__('messages.no_routers')" 
                 icon="server-off"
-                :action="['label' => __('messages.add_router'), 'onclick' => 'window.dispatchEvent(new CustomEvent(\'open-modal-modal_tambah\'))', 'icon' => 'plus']"
+                :action="['label' => __('messages.add_router'), 'onclick' => 'window.dispatchEvent(new CustomEvent(\'open-modal-modal-tambah\'))', 'icon' => 'plus']"
              />
         </div>
         @endforelse
@@ -317,14 +317,14 @@
         const form = document.getElementById('form_edit_router');
         form.action = `/admin/settings/mikrotik/routers/${router.id}`;
 
-        window.dispatchEvent(new CustomEvent('open-modal-modal_edit'));
+        window.dispatchEvent(new CustomEvent('open-modal-modal-edit'));
     }
 
     // PROVISION VPN
     function provisionRouter(routerId) {
         if (!confirm('Deploy VPN Tunnel to this infrastructure?')) return;
 
-        window.dispatchEvent(new CustomEvent('open-modal-modal_provision'));
+        window.dispatchEvent(new CustomEvent('open-modal-modal-provision'));
 
         fetch(`/admin/settings/mikrotik/routers/${routerId}/provision`, {
             method: 'POST',
@@ -335,12 +335,12 @@
         })
         .then(response => response.json())
         .then(data => {
-            window.dispatchEvent(new CustomEvent('close-modal-modal_provision'));
+            window.dispatchEvent(new CustomEvent('close-modal-modal-provision'));
             
             if (data.status === 'success') {
                 if (data.script) {
                     document.getElementById('vpn_script_content').innerText = data.script;
-                    window.dispatchEvent(new CustomEvent('open-modal-modal_vpn_script'));
+                    window.dispatchEvent(new CustomEvent('open-modal-modal-vpn-script'));
                 } else {
                     alert('VPN Provisioned successfully! Interface established on Mikrotik.');
                     location.reload();
@@ -350,7 +350,7 @@
             }
         })
         .catch(err => {
-            window.dispatchEvent(new CustomEvent('close-modal-modal_provision'));
+            window.dispatchEvent(new CustomEvent('close-modal-modal-provision'));
             alert('A system error occurred during provisioning.');
         });
     }
@@ -361,6 +361,10 @@
             alert('Script copied to clipboard!');
         });
     }
+
+    window.addEventListener('close-modal-modal-vpn-script', () => {
+        location.reload();
+    });
 
     // SIGNAL HEARTBEAT
     function refreshSignals() {
