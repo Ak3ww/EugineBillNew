@@ -200,39 +200,43 @@ class IntegrationSettingController extends Controller
         ]);
 
         try {
-            // Proactive Check: Ensure mysqli extension is available
-            if (!function_exists('mysqli_connect')) {
-                throw new \Exception('PHP_MODULE_MISSING: The "mysqli" extension is not enabled in your PHP environment. Please install it on your VPS (apt install php-mysql).');
-            }
+            // Configure a temporary connection on the fly
+            config(['database.connections.radius_pulse' => [
+                'driver' => 'mysql',
+                'host' => trim($request->host),
+                'port' => (int) $request->port,
+                'database' => $request->database,
+                'username' => $request->username,
+                'password' => $request->password,
+                'charset' => 'utf8mb4',
+                'collation' => 'utf8mb4_unicode_ci',
+                'prefix' => '',
+                'options' => [
+                    \PDO::ATTR_TIMEOUT => 3,
+                ],
+            ]]);
 
-            // Test database connection with a strict timeout
-            mysqli_report(MYSQLI_REPORT_OFF); // Prevent automatic throwing for custom handling
-            $connection = @mysqli_connect(
-                trim($request->host),
-                $request->username,
-                $request->password,
-                $request->database,
-                (int) $request->port
-            );
+            // Clear connection cache and test PDO link
+            \Illuminate\Support\Facades\DB::purge('radius_pulse');
+            $pdo = \Illuminate\Support\Facades\DB::connection('radius_pulse')->getPdo();
 
-            if (!$connection) {
-                $error = mysqli_connect_error() ?: 'PROTOCOL_ERROR: Unknown connection failure.';
-                throw new \Exception("LINK_REFUSED: " . $error);
+            if (!$pdo) {
+                throw new \Exception('LINK_REFUSED: Could not establish a data link.');
             }
 
             // Check if radcheck table exists
-            $result = mysqli_query($connection, "SHOW TABLES LIKE 'radcheck'");
-            $hasRadcheck = $result && mysqli_num_rows($result) > 0;
+            $tables = \Illuminate\Support\Facades\DB::connection('radius_pulse')->select("SHOW TABLES LIKE 'radcheck'");
+            $hasRadcheck = !empty($tables);
 
             // Count users
             $userCount = 0;
             if ($hasRadcheck) {
-                $result = mysqli_query($connection, "SELECT COUNT(DISTINCT username) as count FROM radcheck");
-                $row = $result ? mysqli_fetch_assoc($result) : null;
-                $userCount = $row['count'] ?? 0;
+                $countResult = \Illuminate\Support\Facades\DB::connection('radius_pulse')
+                    ->table('radcheck')
+                    ->selectRaw('COUNT(DISTINCT username) as count')
+                    ->first();
+                $userCount = $countResult->count ?? 0;
             }
-
-            mysqli_close($connection);
 
             // Update persistent test result
             $setting = IntegrationSetting::getByType('radius');
@@ -262,7 +266,7 @@ class IntegrationSettingController extends Controller
                     'error_code' => $e->getCode(),
                     'trace' => 'Node_Trace_Active'
                 ]
-            ], 200); // Return 200 to prevent JS Catch-All crash, but send success:false
+            ], 200); // Return 200 to prevent JS Catch-All crash
         }
     }
 

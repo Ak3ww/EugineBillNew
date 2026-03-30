@@ -23,7 +23,7 @@ RUN apk add --no-cache \
 
 # Ekstensi PHP (gd butuh path include di Alpine)
 RUN docker-php-ext-configure gd --with-freetype=/usr/include/ --with-jpeg=/usr/include/ \
-    && docker-php-ext-install pdo_mysql mysqli mbstring exif pcntl bcmath zip sockets gd
+    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath zip sockets gd
 
 # Redis (pecl) - harus sebelum apk del (butuh autoconf)
 RUN pecl install redis && docker-php-ext-enable redis
