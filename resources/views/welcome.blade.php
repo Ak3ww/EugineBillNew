@@ -14,248 +14,267 @@
         body { font-family: 'Geist', sans-serif !important; }
         .font-headings { font-family: 'Outfit', sans-serif !important; }
         
-        .hero-title {
-            font-size: clamp(3rem, 10vw, 8rem);
-            line-height: 0.85;
-            letter-spacing: -0.05em;
+        .nano-glass {
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
         }
 
-        .ultimate-glass {
-            background: rgba(15, 23, 42, 0.4);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+        .nano-glass:hover {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(99, 102, 241, 0.1);
         }
 
-        .neon-accent {
-            background: linear-gradient(90deg, #4f46e5, #818cf8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .hero-title-nano {
+            font-size: clamp(3.5rem, 12vw, 9rem);
+            line-height: 0.8;
+            letter-spacing: -0.06em;
+            font-weight: 900;
         }
 
-        .btn-elite {
-            background: #4f46e5;
-            box-shadow: 0 0 30px rgba(79, 70, 229, 0.3);
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        .btn-elite:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 0 50px rgba(79, 70, 229, 0.5);
-        }
-
-        .hero-bg-visual {
-            background-image: linear-gradient(to bottom, rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0.95)), url('{{ asset('assets/images/hero/elite_v3.png') }}');
+        .nano-bg-visual {
+            background-image: linear-gradient(to bottom, rgba(15, 23, 42, 0.4), rgba(15, 23, 42, 0.98)), url('{{ asset('assets/images/hero/nano_v4.png') }}');
             background-size: cover;
             background-position: center;
+        }
+
+        .pricing-card-equal {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .pricing-card-equal > .content {
+            flex-grow: 1;
         }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-300 selection:bg-brand-indigo selection:text-white overflow-x-hidden">
     
-    <!-- Ultimate Sticky Header -->
-    <nav class="fixed top-0 w-full z-[1000] border-b border-white/5 bg-slate-950/80 backdrop-blur-2xl px-8 h-20 flex items-center justify-between">
+    <!-- Nano Sticky Header -->
+    <nav class="fixed top-0 w-full z-[2000] border-b border-white/[0.05] bg-slate-950/85 backdrop-blur-3xl px-12 h-20 flex items-center justify-between">
         <div class="flex items-center gap-4">
-            <div class="w-10 h-10 rounded-xl bg-brand-indigo flex items-center justify-center shadow-lg shadow-brand-indigo/20">
-                <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+            <div class="w-11 h-11 rounded-xl bg-brand-indigo flex items-center justify-center shadow-xl shadow-brand-indigo/10 border border-white/10">
+                <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
             </div>
             <div class="flex flex-col">
                 <span class="text-xl font-headings font-black text-white tracking-tighter uppercase leading-none">Eugine Media Group</span>
-                <span class="text-[9px] font-black text-brand-indigo uppercase tracking-[0.4em] mt-1">{{ $homepage['homepage_tagline'] ?? 'IT and Network Solution' }}</span>
+                <span class="text-[9px] font-black text-brand-indigo uppercase tracking-[0.4em] mt-1.5">{{ $homepage['homepage_tagline'] ?? 'IT and Network Solution' }}</span>
             </div>
         </div>
 
-        <div class="hidden lg:flex items-center gap-10">
-            <a href="#layanan" class="text-[10px] font-black uppercase tracking-[0.2em] hover:text-brand-indigo transition-all">Layanan</a>
-            <a href="#paket" class="text-[10px] font-black uppercase tracking-[0.2em] hover:text-brand-indigo transition-all">Paket</a>
-            <a href="#testimoni" class="text-[10px] font-black uppercase tracking-[0.2em] hover:text-brand-indigo transition-all">Apa Kata Mereka</a>
-            <div class="h-4 w-px bg-white/10"></div>
-            <a href="{{ route('customer.login') }}" class="px-7 py-3 rounded-2xl bg-white text-slate-950 hover:bg-brand-indigo hover:text-white transition-all font-headings font-black uppercase text-[10px] tracking-widest shadow-xl">
-                 Portal Pelanggan
+        <div class="hidden lg:flex items-center gap-12">
+            <a href="#layanan" class="text-[10px] font-black uppercase tracking-[0.2em] hover:text-white transition-all">Teknologi</a>
+            <a href="#paket" class="text-[10px] font-black uppercase tracking-[0.2em] hover:text-white transition-all">Akses</a>
+            <a href="#testimoni" class="text-[10px] font-black uppercase tracking-[0.2em] hover:text-white transition-all">Relasi</a>
+            <div class="h-5 w-px bg-white/15"></div>
+            <a href="{{ route('customer.login') }}" class="px-8 py-3.5 rounded-2xl bg-white text-slate-950 hover:bg-brand-indigo hover:text-white transition-all font-headings font-black uppercase text-[10px] tracking-widest shadow-2xl">
+                 Portal Akses
             </a>
         </div>
     </nav>
 
-    <!-- Cinematic Hero Section -->
-    <section class="relative min-h-screen flex items-center justify-center pt-20 hero-bg-visual group overflow-hidden">
-        <div class="absolute inset-0 bg-gradient-to-b from-brand-indigo/[0.03] to-transparent"></div>
-        <div class="relative z-10 max-w-7xl mx-auto px-8 text-center space-y-12">
-            <div data-aos="fade-down" class="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-brand-indigo/10 border border-brand-indigo/20 backdrop-blur-xl">
-                <span class="w-1.5 h-1.5 rounded-full bg-brand-indigo animate-pulse"></span>
-                <span class="text-[10px] font-black text-brand-indigo uppercase tracking-[0.4em]">Infrastruktur Jaringan Masa Depan</span>
+    <!-- Nano Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center pt-20 nano-bg-visual overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-12 text-center space-y-14">
+            <div data-aos="fade-down" class="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-white/[0.03] border border-white/[0.08] backdrop-blur-xl">
+                <div class="w-2 h-2 rounded-full bg-brand-indigo animate-ping"></div>
+                <span class="text-[10px] font-black text-slate-400 uppercase tracking-[0.5em]">Precision Infrastructure Protocol</span>
             </div>
             
-            <h1 data-aos="zoom-out" data-aos-delay="200" class="hero-title font-headings font-black text-white italic">
-                <span class="block opacity-90">{{ $homepage['homepage_hero_h1'] ?? 'KONEKTIVITAS' }}</span>
-                <span class="block text-brand-indigo shadow-glow-indigo">TANPA BATAS</span>
+            <h1 data-aos="zoom-out-up" data-aos-duration="1500" class="hero-title-nano font-headings italic text-white">
+                <span class="block opacity-90 leading-[0.8] mb-4">{{ $homepage['homepage_hero_h1'] ?? 'KONEKTIVITAS' }}</span>
+                <span class="block text-brand-indigo leading-[0.8]">TANPA BATAS</span>
             </h1>
             
-            <p data-aos="fade-up" data-aos-delay="400" class="text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed font-medium">
+            <p data-aos="fade-up" data-aos-delay="400" class="text-xl md:text-2xl text-slate-400 max-w-3xl mx-auto leading-relaxed font-medium">
                 {{ $homepage['homepage_hero_desc'] ?? 'Eugine Media Group menyediakan infrastruktur fiber optik berkecepatan tinggi dengan keandalan mission-critical.' }}
             </p>
             
-            <div data-aos="fade-up" data-aos-delay="600" class="flex flex-wrap gap-6 justify-center pt-8">
-                <a href="#paket" class="px-12 py-6 rounded-2xl btn-elite text-white font-headings font-black uppercase tracking-widest text-[11px]">
+            <div data-aos="fade-up" data-aos-delay="600" class="flex flex-wrap gap-8 justify-center pt-10">
+                <a href="#paket" class="px-14 py-7 rounded-2xl bg-brand-indigo text-white font-headings font-black uppercase tracking-widest text-[11px] shadow-2xl shadow-brand-indigo/30 hover:shadow-brand-indigo/60 transition-all hover:scale-105">
                     {{ $homepage['homepage_cta_primary'] ?? 'Lihat Paket Internet' }}
                 </a>
-                <a href="{{ route('order.track') }}" class="px-12 py-6 rounded-2xl bg-white/5 border border-white/10 text-white font-headings font-black uppercase tracking-widest text-[11px] hover:bg-white/10 transition-all">
+                <a href="{{ route('order.track') }}" class="px-14 py-7 rounded-2xl bg-white/[0.05] border border-white/10 text-white font-headings font-black uppercase tracking-widest text-[11px] hover:bg-white/15 transition-all">
                     {{ $homepage['homepage_cta_secondary'] ?? 'Lacak Pesanan' }}
                 </a>
             </div>
         </div>
 
-        <!-- Dynamic Indicator -->
-        <div class="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4 opacity-30">
-            <span class="text-[8px] font-black text-white uppercase tracking-[0.5em] rotate-90 mb-8 mt-12">Scroll Explore</span>
-            <div class="w-px h-12 bg-gradient-to-b from-brand-indigo back-to-transparent"></div>
+        <!-- Geometric Perfection Indicator -->
+        <div class="absolute bottom-16 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4 opacity-40">
+            <div class="w-[1px] h-20 bg-gradient-to-b from-brand-indigo to-transparent"></div>
         </div>
     </section>
 
-    <!-- Professional Grid Section -->
-    <section id="layanan" class="py-40 relative bg-slate-950">
-        <div class="max-w-7xl mx-auto px-8">
+    <!-- Professional Nano Grid -->
+    <section id="layanan" class="py-48 bg-slate-950 relative">
+        <div class="absolute inset-0 bg-grid-white/[0.01] pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-12 relative z-10">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-16">
-                <div data-aos="fade-right" data-aos-delay="100" class="space-y-6">
-                    <div class="w-16 h-16 rounded-2xl bg-brand-indigo/[0.05] border border-brand-indigo/10 flex items-center justify-center">
+                <div data-aos="fade-up" data-aos-delay="100" class="p-10 rounded-[2.5rem] bg-white/[0.02] border border-white/[0.05] space-y-8 h-full">
+                    <div class="w-16 h-16 rounded-2xl bg-brand-indigo/[0.03] border border-brand-indigo/10 flex items-center justify-center">
                         <i data-lucide="zap" class="w-8 h-8 text-brand-indigo"></i>
                     </div>
-                    <h3 class="text-2xl font-headings font-black text-white uppercase italic tracking-tighter">Kecepatan Hyper-Scale</h3>
-                    <p class="text-slate-500 leading-relaxed font-medium">Backbone fiber optik dengan latensi ultra-rendah untuk kebutuhan streaming dan operasional real-time skala besar.</p>
-                </div>
-
-                <div data-aos="fade-up" data-aos-delay="200" class="space-y-6">
-                    <div class="w-16 h-16 rounded-2xl bg-brand-indigo/[0.05] border border-brand-indigo/10 flex items-center justify-center">
-                        <i data-lucide="activity" class="w-8 h-8 text-brand-indigo"></i>
+                    <div class="space-y-4">
+                        <h3 class="text-2xl font-headings font-black text-white uppercase italic tracking-tighter">Hyper-Scale Speed</h3>
+                        <p class="text-sm text-slate-500 leading-relaxed font-medium">Latensi ultra-rendah untuk kebutuhan streaming dan operasional real-time skala besar.</p>
                     </div>
-                    <h3 class="text-2xl font-headings font-black text-white uppercase italic tracking-tighter">Keandalan Puncak</h3>
-                    <p class="text-slate-500 leading-relaxed font-medium">Topologi jaringan redundant dengan pemantauan proaktif 24/7 untuk menjamin uptime maksimal tanpa kompromi.</p>
                 </div>
 
-                <div data-aos="fade-left" data-aos-delay="300" class="space-y-6">
-                    <div class="w-16 h-16 rounded-2xl bg-brand-indigo/[0.05] border border-brand-indigo/10 flex items-center justify-center">
+                <div data-aos="fade-up" data-aos-delay="200" class="p-10 rounded-[2.5rem] bg-white/[0.02] border border-brand-indigo/10 space-y-8 h-full shadow-2xl shadow-brand-indigo/5">
+                    <div class="w-16 h-16 rounded-2xl bg-brand-indigo flex items-center justify-center shadow-lg shadow-brand-indigo/20">
+                        <i data-lucide="activity" class="w-8 h-8 text-white"></i>
+                    </div>
+                    <div class="space-y-4">
+                        <h3 class="text-2xl font-headings font-black text-white uppercase italic tracking-tighter">Unmatched Uptime</h3>
+                        <p class="text-sm text-slate-500 leading-relaxed font-medium">Jaringan redundant dengan pemantauan proaktif 24/7 untuk menjamin stabilitas tanpa batas.</p>
+                    </div>
+                </div>
+
+                <div data-aos="fade-up" data-aos-delay="300" class="p-10 rounded-[2.5rem] bg-white/[0.02] border border-white/[0.05] space-y-8 h-full">
+                    <div class="w-16 h-16 rounded-2xl bg-brand-indigo/[0.03] border border-brand-indigo/10 flex items-center justify-center">
                         <i data-lucide="shield-check" class="w-8 h-8 text-brand-indigo"></i>
                     </div>
-                    <h3 class="text-2xl font-headings font-black text-white uppercase italic tracking-tighter">Ekosistem Aman</h3>
-                    <p class="text-slate-500 leading-relaxed font-medium">Perlindungan berlapis untuk menjaga aset digital Anda tetap aman di tengah ancaman siber yang dinamis.</p>
+                    <div class="space-y-4">
+                        <h3 class="text-2xl font-headings font-black text-white uppercase italic tracking-tighter">Elite Security</h3>
+                        <p class="text-sm text-slate-500 leading-relaxed font-medium">Perlindungan berlapis untuk menjaga aset digital Anda tetap aman di tengah ancaman siber.</p>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Neon Pricing Matrix -->
-    <section id="paket" class="py-40 relative overflow-hidden">
-        <div class="absolute -right-40 top-40 w-96 h-96 bg-brand-indigo/[0.03] blur-[120px] rounded-full"></div>
-        <div class="max-w-7xl mx-auto px-8 relative z-10">
-            <div class="flex flex-col md:flex-row md:items-end justify-between mb-24 gap-12" data-aos="fade-up">
+    <!-- Geometric Pricing Matrix (Absolute Alignment) -->
+    <section id="paket" class="py-48 relative border-t border-white/[0.03]">
+        <div class="max-w-7xl mx-auto px-12">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-32 gap-12" data-aos="fade-right">
                 <div class="space-y-6">
-                    <span class="text-[10px] font-black text-brand-indigo uppercase tracking-[0.6em] block">Velocity Tiers</span>
-                    <h2 class="text-5xl md:text-7xl font-headings font-black text-white tracking-tighter italic uppercase underline decoration-brand-indigo/30 underline-offset-[20px]">Pilih Kecepatan Anda</h2>
+                    <span class="text-[10px] font-black text-brand-indigo uppercase tracking-[0.8em] block">Velocity Protocols</span>
+                    <h2 class="hero-title-nano text-white !text-6xl md:!text-8xl italic uppercase">MATRIX LAYANAN</h2>
                 </div>
-                <p class="text-slate-500 max-w-sm font-bold uppercase text-[10px] tracking-widest leading-loose">Pilih paket presisi yang dirancang khusus untuk performa konektivitas tanpa batas.</p>
+                <p class="text-slate-500 max-w-sm font-bold uppercase text-[11px] tracking-[0.2em] leading-relaxed">Arsitektur paket internet presisi yang dirancang untuk performa konektivitas tanpa kompromi.</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 items-stretch">
                 @forelse($packages ?? [] as $index => $package)
                 @php $isPopular = $index === 1; @endphp
-                <div data-aos="fade-up" data-aos-delay="{{ $index * 100 }}" class="ultimate-glass rounded-[2.5rem] p-10 group transition-all duration-500 hover:scale-[1.02] {{ $isPopular ? 'border-brand-indigo/30 bg-indigo-500/5' : '' }}">
-                    <div class="flex justify-between items-start mb-12">
-                        <div>
-                            <h3 class="text-3xl font-headings font-black text-white uppercase italic tracking-tighter leading-none mb-3">{{ $package->name }}</h3>
-                            <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">{{ $package->description ?? 'Premium Solution' }}</span>
+                <div data-aos="fade-up" data-aos-delay="{{ $index * 150 }}" class="nano-glass rounded-[3rem] p-12 pricing-card-equal {{ $isPopular ? 'border-brand-indigo/40 bg-brand-indigo/[0.03]' : '' }}">
+                    <div class="flex-grow space-y-12">
+                        <div class="flex justify-between items-start">
+                            <div class="space-y-3">
+                                <h3 class="text-3xl font-headings font-black text-white uppercase italic tracking-tighter leading-none">{{ $package->name }}</h3>
+                                <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest tracking-[0.3em] block">{{ $package->description ?? 'Elite Connectivity' }}</span>
+                            </div>
+                            @if($isPopular)
+                            <div class="w-8 h-8 rounded-full bg-brand-indigo flex items-center justify-center shadow-glow-indigo">
+                                <i data-lucide="zap" class="w-4 h-4 text-white"></i>
+                            </div>
+                            @endif
                         </div>
-                        @if($isPopular)
-                        <span class="px-5 py-2 rounded-full bg-brand-indigo text-[10px] font-black text-white uppercase tracking-widest shadow-glow-indigo">TOP TIER</span>
-                        @endif
+
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-7xl font-headings font-black text-white tracking-tighter italic">Rp {{ number_format($package->price / 1000, 0) }}K</span>
+                            <span class="text-[12px] font-black text-slate-600 uppercase tracking-widest">/ BLN</span>
+                        </div>
+
+                        <ul class="space-y-7">
+                            <li class="flex items-center gap-5 group/item">
+                                <div class="w-2 h-2 rounded-full bg-brand-indigo group-hover/item:scale-150 transition-transform"></div>
+                                <span class="text-[13px] font-black text-slate-400 uppercase tracking-wide">MAX SPEED {{ $package->speed }}</span>
+                            </li>
+                            <li class="flex items-center gap-5 group/item">
+                                <div class="w-2 h-2 rounded-full bg-slate-800 group-hover/item:bg-brand-indigo transition-all"></div>
+                                <span class="text-[13px] font-black text-slate-400 uppercase tracking-wide">UNLIMITED CAPACITY</span>
+                            </li>
+                            <li class="flex items-center gap-5 group/item">
+                                <div class="w-2 h-2 rounded-full bg-slate-800 group-hover/item:bg-brand-indigo transition-all"></div>
+                                <span class="text-[13px] font-black text-slate-400 uppercase tracking-wide">PRORATA BILLING ACTIVE</span>
+                            </li>
+                        </ul>
                     </div>
 
-                    <div class="mb-12 flex items-baseline gap-2">
-                        <span class="text-6xl font-headings font-black text-white tracking-tighter italic">Rp {{ number_format($package->price / 1000, 0) }}K</span>
-                        <span class="text-[12px] font-black text-slate-500 uppercase tracking-widest">/ Bulan</span>
+                    <div class="mt-14">
+                        <a href="{{ route('order.create', $package) }}" class="block w-full py-7 rounded-3xl text-center font-headings font-black uppercase tracking-[0.3em] text-[10px] transition-all duration-500 {{ $isPopular ? 'bg-brand-indigo text-white shadow-2xl shadow-brand-indigo/30' : 'bg-white/[0.03] border border-white/[0.08] text-white hover:bg-brand-indigo hover:border-brand-indigo' }}">
+                            {{ __('Otorisasi Pesanan') }}
+                        </a>
                     </div>
-
-                    <ul class="space-y-6 mb-12">
-                        <li class="flex items-start gap-4">
-                            <i data-lucide="arrow-right-circle" class="w-5 h-5 text-brand-indigo shrink-0"></i>
-                            <span class="text-xs font-black text-slate-400 uppercase tracking-wide">Up to {{ $package->speed }} Performance</span>
-                        </li>
-                        <li class="flex items-start gap-4">
-                            <i data-lucide="arrow-right-circle" class="w-5 h-5 text-brand-indigo shrink-0"></i>
-                            <span class="text-xs font-black text-slate-400 uppercase tracking-wide">Prorata Active Sync</span>
-                        </li>
-                        <li class="flex items-start gap-4">
-                            <i data-lucide="arrow-right-circle" class="w-5 h-5 text-brand-indigo shrink-0"></i>
-                            <span class="text-xs font-black text-slate-400 uppercase tracking-wide">Professional Grade CPE</span>
-                        </li>
-                    </ul>
-
-                    <a href="{{ route('order.create', $package) }}" class="block w-full py-6 rounded-2xl text-center font-headings font-black uppercase tracking-widest text-[11px] transition-all duration-500 {{ $isPopular ? 'bg-brand-indigo text-white shadow-xl shadow-brand-indigo/30' : 'bg-white/5 border border-white/10 text-white hover:bg-brand-indigo hover:border-brand-indigo' }}">
-                        Inisiasi Pemasangan
-                    </a>
                 </div>
                 @empty
-                <div class="col-span-3 text-center py-24 ultimate-glass rounded-[2.5rem]">
-                    <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Tidak ada paket teridentifikasi dalam node database.</p>
+                <div class="col-span-3 text-center py-32 nano-glass rounded-[3rem]">
+                    <p class="text-[11px] font-black text-slate-600 uppercase tracking-[0.8em]">NODE DATABASE TIDAK TERDETEKSI.</p>
                 </div>
                 @endforelse
             </div>
         </div>
     </section>
 
-    <!-- Testimonials Section -->
-    <section id="testimoni" class="py-40 bg-slate-950 border-t border-white/5">
-        <div class="max-w-7xl mx-auto px-8">
-            <div class="text-center mb-24 space-y-6" data-aos="fade-up">
-                <span class="text-[10px] font-black text-brand-indigo uppercase tracking-[0.6em]">Trust Matrix</span>
-                <h2 class="text-4xl md:text-6xl font-headings font-black text-white tracking-tighter uppercase italic">APA KATA <span class="text-brand-indigo">MEREKA?</span></h2>
+    <!-- Impact Testimonials (Nano-Precision Layout) -->
+    <section id="testimoni" class="py-48 bg-slate-950/50 border-y border-white/[0.03]">
+        <div class="max-w-7xl mx-auto px-12">
+            <div class="text-center mb-32 space-y-6" data-aos="fade-down">
+                <span class="text-[10px] font-black text-brand-indigo uppercase tracking-[1em] block mb-4">Trust Infrastructure</span>
+                <h2 class="hero-title-nano text-white !text-5xl md:!text-7xl italic uppercase">HUBUNGAN TERPERCAYA</h2>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 items-stretch">
                 <!-- Testimoni 1 -->
-                <div data-aos="fade-up" data-aos-delay="100" class="ultimate-glass p-12 rounded-[3rem] relative space-y-8">
-                    <i data-lucide="quote" class="w-10 h-10 text-brand-indigo opacity-20 absolute top-12 left-12"></i>
-                    <p class="text-lg font-medium text-slate-300 italic leading-relaxed pt-8 relative z-10">
-                        "{{ $homepage['homepage_testimony_text_1'] ?? 'Internet paling stabil yang pernah saya gunakan.' }}"
-                    </p>
-                    <div class="flex items-center gap-4 border-t border-white/5 pt-8">
-                        <div class="w-12 h-12 rounded-full bg-brand-indigo/20 flex items-center justify-center font-black text-brand-indigo uppercase">
+                <div data-aos="fade-up" data-aos-delay="100" class="nano-glass p-14 rounded-[3.5rem] flex flex-col justify-between h-full group">
+                    <div class="space-y-10">
+                        <i data-lucide="quote" class="w-12 h-12 text-brand-indigo opacity-30 group-hover:opacity-100 transition-opacity"></i>
+                        <p class="text-xl font-bold text-white italic leading-relaxed tracking-tight">
+                            "{{ $homepage['homepage_testimony_text_1'] ?? 'Internet paling stabil yang pernah saya gunakan.' }}"
+                        </p>
+                    </div>
+                    <div class="mt-14 flex items-center gap-6 pt-10 border-t border-white/[0.05]">
+                        <div class="w-14 h-14 rounded-2xl bg-brand-indigo/10 flex items-center justify-center font-black text-brand-indigo text-lg shadow-inner">
                             {{ substr($homepage['homepage_testimony_name_1'] ?? 'A', 0, 1) }}
                         </div>
                         <div>
-                            <p class="text-xs font-black text-white uppercase tracking-widest">{{ $homepage['homepage_testimony_name_1'] ?? 'Bapak Andi' }}</p>
-                            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Verified Customer</p>
+                            <p class="text-sm font-black text-white uppercase tracking-widest leading-none mb-2">{{ $homepage['homepage_testimony_name_1'] ?? 'Andi Wijaya' }}</p>
+                            <span class="text-[10px] font-black text-slate-600 uppercase tracking-[0.2em]">Verified Partner</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Testimoni 2 -->
-                <div data-aos="fade-up" data-aos-delay="200" class="ultimate-glass p-12 rounded-[3rem] relative space-y-8 lg:scale-105 border-brand-indigo/20">
-                    <i data-lucide="quote" class="w-10 h-10 text-brand-indigo opacity-20 absolute top-12 left-12"></i>
-                    <p class="text-lg font-medium text-slate-300 italic leading-relaxed pt-8 relative z-10">
-                        "{{ $homepage['homepage_testimony_text_2'] ?? 'Sangat membantu bisnis cafe saya.' }}"
-                    </p>
-                    <div class="flex items-center gap-4 border-t border-white/5 pt-8">
-                        <div class="w-12 h-12 rounded-full bg-brand-indigo/20 flex items-center justify-center font-black text-brand-indigo uppercase">
+                <div data-aos="fade-up" data-aos-delay="200" class="nano-glass p-14 rounded-[3.5rem] flex flex-col justify-between h-full bg-brand-indigo/[0.04] border-brand-indigo/20 group">
+                    <div class="space-y-10">
+                        <i data-lucide="quote" class="w-12 h-12 text-brand-indigo opacity-50 group-hover:opacity-100 transition-opacity"></i>
+                        <p class="text-xl font-bold text-white italic leading-relaxed tracking-tight">
+                            "{{ $homepage['homepage_testimony_text_2'] ?? 'Sangat membantu operasional bisnis cafe saya.' }}"
+                        </p>
+                    </div>
+                    <div class="mt-14 flex items-center gap-6 pt-10 border-t border-white/[0.05]">
+                        <div class="w-14 h-14 rounded-2xl bg-brand-indigo flex items-center justify-center font-black text-white text-lg shadow-glow-indigo">
                             {{ substr($homepage['homepage_testimony_name_2'] ?? 'S', 0, 1) }}
                         </div>
                         <div>
-                            <p class="text-xs font-black text-white uppercase tracking-widest">{{ $homepage['homepage_testimony_name_2'] ?? 'Ibu Siska' }}</p>
-                            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Business Partner</p>
+                            <p class="text-sm font-black text-white uppercase tracking-widest leading-none mb-2">{{ $homepage['homepage_testimony_name_2'] ?? 'Siska Pratama' }}</p>
+                            <span class="text-[10px] font-black text-brand-indigo uppercase tracking-[0.2em]">Strategic Client</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Testimoni 3 -->
-                <div data-aos="fade-up" data-aos-delay="300" class="ultimate-glass p-12 rounded-[3rem] relative space-y-8">
-                    <i data-lucide="quote" class="w-10 h-10 text-brand-indigo opacity-20 absolute top-12 left-12"></i>
-                    <p class="text-lg font-medium text-slate-300 italic leading-relaxed pt-8 relative z-10">
-                        "{{ $homepage['homepage_testimony_text_3'] ?? 'Pemasangannya rapi dan profesional.' }}"
-                    </p>
-                    <div class="flex items-center gap-4 border-t border-white/5 pt-8">
-                        <div class="w-12 h-12 rounded-full bg-brand-indigo/20 flex items-center justify-center font-black text-brand-indigo uppercase">
+                <div data-aos="fade-up" data-aos-delay="300" class="nano-glass p-14 rounded-[3.5rem] flex flex-col justify-between h-full group">
+                    <div class="space-y-10">
+                        <i data-lucide="quote" class="w-12 h-12 text-brand-indigo opacity-30 group-hover:opacity-100 transition-opacity"></i>
+                        <p class="text-xl font-bold text-white italic leading-relaxed tracking-tight">
+                            "{{ $homepage['homepage_testimony_text_3'] ?? 'Koneksi tanpa hambatan untuk gaming dan streaming.' }}"
+                        </p>
+                    </div>
+                    <div class="mt-14 flex items-center gap-6 pt-10 border-t border-white/[0.05]">
+                        <div class="w-14 h-14 rounded-2xl bg-brand-indigo/10 flex items-center justify-center font-black text-brand-indigo text-lg shadow-inner">
                             {{ substr($homepage['homepage_testimony_name_3'] ?? 'R', 0, 1) }}
                         </div>
                         <div>
-                            <p class="text-xs font-black text-white uppercase tracking-widest">{{ $homepage['homepage_testimony_name_3'] ?? 'Mas Rizky' }}</p>
-                            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Home User</p>
+                            <p class="text-sm font-black text-white uppercase tracking-widest leading-none mb-2">{{ $homepage['homepage_testimony_name_3'] ?? 'Rizky Ramadhan' }}</p>
+                            <span class="text-[10px] font-black text-slate-600 uppercase tracking-[0.2em]">Home Enterprise</span>
                         </div>
                     </div>
                 </div>
@@ -263,44 +282,45 @@
         </div>
     </section>
 
-    <!-- Ultimate Minimalism Footer -->
-    <footer class="bg-slate-950 py-32 border-t border-white/5 relative overflow-hidden">
-        <div class="absolute -left-20 bottom-0 w-80 h-80 bg-brand-indigo/5 blur-[100px] rounded-full"></div>
-        <div class="max-w-7xl mx-auto px-8 relative z-10">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-20">
-                <div class="col-span-1 md:col-span-2 space-y-10">
-                    <div class="flex items-center gap-4">
-                        <div class="w-12 h-12 rounded-xl bg-brand-indigo flex items-center justify-center">
-                            <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
-                        </div>
-                        <span class="text-2xl font-headings font-black text-white uppercase italic tracking-tighter">Eugine Media Group</span>
+    <!-- Professional Nano Footer -->
+    <footer class="bg-slate-950 py-40 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-12 relative z-10 flex flex-col md:flex-row justify-between items-start gap-24">
+            <div class="space-y-12 max-w-sm">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-brand-indigo flex items-center justify-center shadow-2xl">
+                        <i data-lucide="shield-check" class="w-7 h-7 text-white"></i>
                     </div>
-                    <p class="text-sm text-slate-500 max-w-sm font-medium leading-relaxed">
-                        Redefining the boundaries of digital connectivity with mission-critical infrastructure for the modern era.
-                    </p>
+                    <span class="text-3xl font-headings font-black text-white uppercase italic tracking-tighter">Eugine Media Group</span>
                 </div>
-                
+                <p class="text-sm text-slate-600 font-bold uppercase tracking-[0.1em] leading-loose">
+                    Arsitektur konektivitas mutakhir untuk era digital. Redefining the infrastructure of IT and Network solutions.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-24">
                 <div>
-                    <h4 class="text-[10px] font-black text-white uppercase tracking-[0.5em] mb-12">Akses Cepat</h4>
-                    <ul class="space-y-6 text-[11px] font-bold text-slate-500 uppercase tracking-widest">
-                        <li><a href="{{ route('admin.login') }}" class="hover:text-brand-indigo transition-colors italic">NOC Hub</a></li>
-                        <li><a href="{{ route('customer.login') }}" class="hover:text-brand-indigo transition-colors italic">Vault Pelanggan</a></li>
-                        <li><a href="{{ route('agent.login') }}" class="hover:text-brand-indigo transition-colors italic">Partner Access</a></li>
+                    <h4 class="text-[10px] font-black text-white uppercase tracking-[0.8em] mb-12">Portal</h4>
+                    <ul class="space-y-6 text-[11px] font-black text-slate-600 uppercase tracking-[0.3em]">
+                        <li><a href="{{ route('admin.login') }}" class="hover:text-brand-indigo transition-colors">NOC Terminal</a></li>
+                        <li><a href="{{ route('customer.login') }}" class="hover:text-brand-indigo transition-colors">Vault Client</a></li>
                     </ul>
                 </div>
 
                 <div>
-                    <h4 class="text-[10px] font-black text-white uppercase tracking-[0.5em] mb-12">Kontak Hub</h4>
-                    <ul class="space-y-6 text-[11px] font-bold text-slate-500 uppercase tracking-widest">
-                        <li><a href="https://wa.me/{{ companyPhone() }}" class="hover:text-white transition-colors italic">WhatsApp Comms</a></li>
-                        <li><a href="mailto:{{ companyEmail() }}" class="hover:text-white transition-colors italic">Official Mail</a></li>
+                    <h4 class="text-[10px] font-black text-white uppercase tracking-[0.8em] mb-12">Comms</h4>
+                    <ul class="space-y-6 text-[11px] font-black text-slate-600 uppercase tracking-[0.3em]">
+                        <li><a href="https://wa.me/{{ companyPhone() }}" class="hover:text-white">WA Terminal</a></li>
+                        <li><a href="mailto:{{ companyEmail() }}" class="hover:text-white">Secure Mail</a></li>
                     </ul>
                 </div>
             </div>
+        </div>
 
-            <div class="mt-32 pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-8 opacity-40">
-                <span class="text-[9px] font-black text-slate-600 uppercase tracking-widest">&copy; {{ date('Y') }} Eugine Media Group. Integrated Infrastructure Protocol.</span>
-                <span class="text-[9px] font-black text-emerald-500 uppercase tracking-[0.5em]">Global Status: Optimal</span>
+        <div class="max-w-7xl mx-auto px-12 mt-40 flex flex-col md:flex-row justify-between items-center pt-16 border-t border-white/[0.03] gap-10">
+            <span class="text-[9px] font-black text-slate-700 uppercase tracking-[0.5em]">&copy; {{ date('Y') }} EUGINE MEDIA GROUP. PRECISION PROTOCOL READY.</span>
+            <div class="flex items-center gap-3">
+                <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                <span class="text-[9px] font-black text-emerald-600 uppercase tracking-[0.8em]">SYSTEMS OPTIMAL</span>
             </div>
         </div>
     </footer>
@@ -311,9 +331,9 @@
     <script>
         lucide.createIcons();
         AOS.init({
-            duration: 1000,
+            duration: 1200,
             once: true,
-            easing: 'ease-out-cubic'
+            easing: 'ease-out-quint'
         });
     </script>
 </body>
