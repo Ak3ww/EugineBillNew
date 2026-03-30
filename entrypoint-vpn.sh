@@ -11,7 +11,13 @@ sysctl -w net.ipv4.ip_forward=1
 # 2. Persiapan Folder
 mkdir -p /var/log/accel-ppp /etc/ppp
 
-# 3. Generate Konfigurasi accel-ppp (SSTP)
+# 3. Regenerate server.pem dengan urutan benar (key dulu, cert kemudian)
+if [ -f /etc/sstp/server.key ] && [ -f /etc/sstp/server.crt ]; then
+    cat /etc/sstp/server.key /etc/sstp/server.crt > /etc/sstp/server.pem
+    echo "✅ server.pem regenerated (key first, cert second)"
+fi
+
+# 4. Generate Konfigurasi accel-ppp (SSTP)
 cat > /etc/accel-ppp.conf <<EOF
 [modules]
 log_file
@@ -19,7 +25,6 @@ sstp
 auth_mschap_v2
 ippool
 chap-secrets
-iprange
 
 [log]
 log-file=/var/log/accel-ppp/accel-ppp.log
@@ -31,6 +36,7 @@ level=3
 bind=0.0.0.0
 port=443
 ssl-pemfile=/etc/sstp/server.pem
+ssl-ca-file=/etc/sstp/ca.crt
 verbose=1
 
 [ppp]
@@ -50,9 +56,6 @@ range=${REMOTE_IP_RANGE:-192.168.100.2-100}
 
 [chap-secrets]
 gw-ip-address=${LOCAL_IP:-192.168.100.1}
-
-[client-ip-range]
-0.0.0.0/0
 EOF
 
 # 4. Tambahkan User Default ke chap-secrets
