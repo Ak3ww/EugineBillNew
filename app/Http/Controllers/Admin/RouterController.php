@@ -35,7 +35,7 @@ class RouterController extends Controller
         ]);
 
         $validated['is_active'] = $request->has('is_active');
-        $validated['has_public_ip'] = $request->has('has_public_ip');
+        $validated['has_public_ip'] = (int) $request->input('has_public_ip');
 
         $router = Router::create($validated);
 
@@ -73,7 +73,7 @@ class RouterController extends Controller
         ]);
 
         $validated['is_active'] = $request->has('is_active');
-        $validated['has_public_ip'] = $request->has('has_public_ip');
+        $validated['has_public_ip'] = (int) $request->input('has_public_ip');
 
         if (empty($validated['password'])) {
             unset($validated['password']);
