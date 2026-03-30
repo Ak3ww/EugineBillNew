@@ -956,4 +956,49 @@ class MikrotikService
         
         return (float) $speed / 1048576; // bytes to Mbps
     }
+
+    /**
+     * DEPLOY NETWATCH FALLBACK
+     * Monitors Radius IP and toggles PPP AAA 'use-radius' automatically.
+     */
+    public function deployNetwatchFallback(string $radiusIp): bool
+    {
+        if (!$this->connected) return false;
+
+        try {
+            // 1. Remove existing Netwatch if any
+            $query = new Query('/tool/netwatch/print');
+            $query->where('comment', 'EugineBill-Radius-Watchdog');
+            $existing = $this->client->query($query)->read();
+
+            if (!empty($existing)) {
+                $remQuery = new Query('/tool/netwatch/remove');
+                $remQuery->equal('.id', $existing[0]['.id']);
+                $this->client->query($remQuery)->read();
+            }
+
+            // 2. Add fresh Netwatch with Up/Down scripts
+            $addQuery = new Query('/tool/netwatch/add');
+            $addQuery->equal('host', $radiusIp);
+            $addQuery->equal('interval', '30s');
+            $addQuery->equal('timeout', '2s');
+            $addQuery->equal('comment', 'EugineBill-Radius-Watchdog');
+
+            // ON DOWN: Switch to Local Auth (use-radius=no)
+            $downScript = "/log warning \"RADIUS_NODE_DOWN: Switching to LOCAL-AUTH Fallback\"; /ppp aaa set use-radius=no";
+            $addQuery->equal('down-script', $downScript);
+
+            // ON UP: Switch back to Radius Auth (use-radius=yes)
+            $upScript = "/log info \"RADIUS_NODE_UP: Restoring REMOTE-AUTH Protocol\"; /ppp aaa set use-radius=yes";
+            $addQuery->equal('up-script', $upScript);
+
+            $this->client->query($addQuery)->read();
+            
+            Log::info("Netwatch Fallback deployed to Mikrotik for IP: {$radiusIp}");
+            return true;
+        } catch (\Exception $e) {
+            Log::error('Netwatch Deployment Failed: ' . $e->getMessage());
+            return false;
+        }
+    }
 }
