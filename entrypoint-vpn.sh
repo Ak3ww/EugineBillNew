@@ -36,6 +36,7 @@ cat > /etc/accel-ppp.conf <<EOF
 [modules]
 log_file
 iprange
+l2tp
 sstp
 auth_mschap_v2
 ippool
@@ -51,6 +52,11 @@ level=3
 [sstp]
 bind=127.0.0.1
 port=8443
+verbose=1
+
+[l2tp]
+bind=0.0.0.0
+port=1701
 verbose=1
 
 [ppp]
@@ -102,6 +108,6 @@ fi
 echo "🔐 Starting stunnel (SSL termination on :443 → :8443)..."
 stunnel /etc/stunnel/stunnel.conf
 
-# 9. Jalankan SSTP Server (Foreground)
-echo "🚀 Starting SSTP Server (accel-pppd on :8443)..."
+# 9. Jalankan SSTP & L2TP Server (Foreground)
+echo "🚀 Starting SSTP & L2TP Server (accel-pppd)..."
 exec /usr/sbin/accel-pppd -c /etc/accel-ppp.conf

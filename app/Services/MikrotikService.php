@@ -190,31 +190,37 @@ class MikrotikService
     }
 
     /**
-     * PROVISION SSTP (For ROS v6/Legacy)
+     * PROVISION L2TP (For ROS v6/Legacy)
      */
-    public function setupSSTP(string $vpsPublicIp, string $vpnUser, string $vpnPass)
+    public function setupL2TP(string $vpsPublicIp, string $vpnUser, string $vpnPass)
     {
         if (!$this->connected) return false;
 
         try {
-            // 1. Create SSTP Client
-            $query = new Query('/interface/sstp-client/add');
-            $query->equal('name', 'sstp-euginebill');
+            // 1. Create L2TP Client
+            $query = new Query('/interface/l2tp-client/add');
+            $query->equal('name', 'l2tp-euginebill');
             $query->equal('connect-to', $vpsPublicIp);
-            $query->equal('port', '444');
             $query->equal('user', $vpnUser);
             $query->equal('password', $vpnPass);
             $query->equal('profile', 'default-encryption');
             $query->equal('add-default-route', 'no');
-            $query->equal('verify-server-certificate', 'no'); # Can be improved by importing CA
             $query->equal('comment', 'Managed by EugineBill Central');
             $this->client->query($query)->read();
 
             return true;
         } catch (\Exception $e) {
-            Log::error('SSTP Provisioning Failed: ' . $e->getMessage());
+            Log::error('L2TP Provisioning Failed: ' . $e->getMessage());
             return false;
         }
+    }
+
+    /**
+     * PROVISION SSTP (For ROS v6/Legacy) - DEPRECATED
+     */
+    public function setupSSTP(string $vpsPublicIp, string $vpnUser, string $vpnPass)
+    {
+        return $this->setupL2TP($vpsPublicIp, $vpnUser, $vpnPass);
     }
 
     /**

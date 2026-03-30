@@ -49,7 +49,7 @@
                             </div>
                             <div class="flex justify-between items-center text-[11px]">
                                 <span class="text-slate-400 font-bold uppercase tracking-tighter italic">{{ __('messages.protocol') }}</span>
-                                <span class="text-brand-indigo font-black font-mono uppercase">{{ __('messages.sstp_tunnel') }}</span>
+                                <span class="text-brand-indigo font-black font-mono uppercase">{{ __('messages.' . ($router->vpn_protocol ?? 'sstp') . '_tunnel') }}</span>
                             </div>
                         </div>
                     </div>

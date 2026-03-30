@@ -25,13 +25,13 @@ class VpnService
      */
     public function provision(Router $router)
     {
-        $protocol = ($router->ros_version === 'v7') ? 'wireguard' : 'sstp';
+        $protocol = ($router->ros_version === 'v7') ? 'wireguard' : 'l2tp';
         $tunnelIp = $this->assignTunnelIp($router);
 
         if ($protocol === 'wireguard') {
             return $this->provisionWireGuard($router, $tunnelIp);
         } else {
-            return $this->provisionSstp($router, $tunnelIp);
+            return $this->provisionL2tp($router, $tunnelIp);
         }
     }
 
@@ -74,9 +74,9 @@ class VpnService
     }
 
     /**
-     * SSTP PROVISIONING
+     * L2TP PROVISIONING (For ROS v6)
      */
-    protected function provisionSstp(Router $router, $tunnelIp)
+    protected function provisionL2tp(Router $router, $tunnelIp)
     {
         $username = "node_" . $router->id;
         $password = Str::random(16);
@@ -87,13 +87,13 @@ class VpnService
             $mikrotik->setRouter($router);
             
             if ($mikrotik->connect()) {
-                $mikrotik->setupSSTP($this->vpsPublicIp, $username, $password);
+                $mikrotik->setupL2TP($this->vpsPublicIp, $username, $password);
             }
         }
 
         // Update Router Model
         $router->update([
-            'vpn_protocol' => 'sstp',
+            'vpn_protocol' => 'l2tp',
             'vpn_ip' => $tunnelIp,
             'vpn_status' => $router->has_public_ip ? 'linked' : 'pending',
             'vpn_details' => [
@@ -104,17 +104,25 @@ class VpnService
         ]);
 
         // Sync to Host Filesystem (chap-secrets)
-        $this->syncSstpSecrets();
+        $this->syncVpnSecrets();
 
         return true;
     }
 
     /**
+     * @deprecated Use provisionL2tp
+     */
+    protected function provisionSstp(Router $router, $tunnelIp)
+    {
+        return $this->provisionL2tp($router, $tunnelIp);
+    }
+
+    /**
      * SYNC: Write chap-secrets from all linked routers
      */
-    public function syncSstpSecrets()
+    public function syncVpnSecrets()
     {
-        $routers = Router::where('vpn_protocol', 'sstp')->where('vpn_status', 'linked')->get();
+        $routers = Router::whereIn('vpn_protocol', ['sstp', 'l2tp'])->where('vpn_status', 'linked')->get();
         $content = "# Managed by EugineBill Central\n";
         
         // Add default admin from .env
@@ -171,7 +179,7 @@ class VpnService
      */
     public function generateMikrotikScript(Router $router)
     {
-        if ($router->vpn_protocol !== 'sstp') return [];
+        if ($router->vpn_protocol !== 'l2tp' && $router->vpn_protocol !== 'sstp') return [];
 
         $details = $router->vpn_details;
         $user = $details['username'] ?? 'temp';
@@ -191,7 +199,7 @@ class VpnService
             ],
             [
                 'tip' => __('messages.vpn_step_2_tip'),
-                'cmd' => "/interface sstp-client add name=sstp-euginebill connect-to=$vps user=$user password=$pass profile=default-encryption add-default-route=no verify-server-certificate=no comment=\"$comment\""
+                'cmd' => "/interface l2tp-client add name=l2tp-euginebill connect-to=$vps user=$user password=$pass profile=default-encryption add-default-route=no comment=\"$comment\""
             ],
             [
                 'tip' => __('messages.vpn_step_3_tip'),
