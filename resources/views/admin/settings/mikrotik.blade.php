@@ -168,7 +168,7 @@
     {{-- Modal VPN Script --}}
     <x-enterprise.tactical-modal id="modal-vpn-script" title="VPN Bootstrap Script" subtitle="Manual NAT Traversal" icon="code" maxWidth="lg">
         <div class="p-8 space-y-6">
-            <div id="vpn_script_container" class="space-y-4 max-h-[55vh] overflow-y-auto pr-2 custom-scrollbar">
+            <div id="vpn_script_container" class="space-y-4 max-h-[40vh] overflow-y-auto pr-2 custom-scrollbar border-b border-slate-50 pb-4">
                 <!-- Dynamic Script Cards will be injected here -->
             </div>
 
@@ -223,14 +223,14 @@
                                     <div class="w-6 h-6 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-[10px] font-black text-slate-400 group-hover:text-brand-indigo group-hover:border-brand-indigo/20 transition-colors italic">${stepNum}</div>
                                     <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-slate-600 transition-colors italic">Instruction_Node</span>
                                 </div>
-                                <button onclick="copySingleCommand(this, '${btoa(item.cmd)}')" class="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-brand-indigo hover:text-brand-indigo-dark transition-all group/copy">
+                                <button onclick="copySingleCommand(this)" class="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-brand-indigo hover:text-brand-indigo-dark transition-all group/copy">
                                     <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                                     <span>COPY CMD</span>
                                 </button>
                             </div>
                             <p class="text-[11px] font-bold text-slate-700 leading-relaxed font-outfit italic px-1">${item.tip}</p>
                             <div class="relative">
-                                <pre class="bg-gray-900 text-white p-5 rounded-xl text-[10px] font-mono leading-relaxed break-all whitespace-pre-wrap border border-white/5 shadow-inner">${item.cmd}</pre>
+                                <pre class="cmd-text bg-gray-900 text-white p-5 rounded-xl text-[10px] font-mono leading-relaxed break-all whitespace-pre-wrap border border-white/5 shadow-inner">${item.cmd}</pre>
                             </div>
                         `;
                         container.appendChild(card);
@@ -262,8 +262,11 @@
         });
     }
 
-    function copySingleCommand(btn, base64Cmd) {
-        const cmd = atob(base64Cmd);
+    function copySingleCommand(btn) {
+        // Find the command text in the same card
+        const card = btn.closest('.group');
+        const cmd = card.querySelector('.cmd-text').innerText;
+        
         const icon = btn.querySelector('i');
         const span = btn.querySelector('span');
         
@@ -286,7 +289,7 @@
     }
 
     function copyVpnScript() {
-        // Not used anymore in granular mode, but keeping as fallback if needed
+        // Legacy
     }
 
     window.addEventListener('close-modal-modal-vpn-script', () => {

@@ -289,4 +289,8 @@ return [
     'alignment_status' => 'STATUS_PENYELARASAN',
     'alignment_desc' => 'Petakan semua profil NAS kritis sebelum menyelesaikan Fase 01.',
     'phase_04_title' => '04 :: Finalisasi',
+    'vpn_step_1_tip' => 'Tetapkan identitas unik untuk node NAS ini agar mudah dibedakan dalam jaringan.',
+    'vpn_step_2_tip' => 'Bangun tunnel SSTP aman ke backbone VPN pusat.',
+    'vpn_step_3_tip' => 'Definisikan infrastruktur RADIUS pusat sebagai otoritas autentikasi.',
+    'vpn_step_4_tip' => 'Aktifkan autentikasi RADIUS untuk semua pelanggan PPP (PPPoE/L2TP).',
 ];

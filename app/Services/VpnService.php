@@ -186,19 +186,19 @@ class VpnService
 
         return [
             [
-                'tip' => 'Set a unique identity for this NAS node to differentiate it in the network.',
+                'tip' => __('messages.vpn_step_1_tip'),
                 'cmd' => "/system identity set name=\"$identity\""
             ],
             [
-                'tip' => 'Establish a secure SSTP tunnel to the central VPN backbone.',
+                'tip' => __('messages.vpn_step_2_tip'),
                 'cmd' => "/interface sstp-client add name=sstp-euginebill connect-to=$vps user=$user password=$pass profile=default-encryption add-default-route=no verify-server-certificate=no comment=\"$comment\""
             ],
             [
-                'tip' => 'Define the central RADIUS infrastructure as the authentication authority.',
+                'tip' => __('messages.vpn_step_3_tip'),
                 'cmd' => "/radius add address=$radiusIp secret=\"$radiusSecret\" service=ppp,hotspot timeout=2s comment=\"EugineBill-Radius\""
             ],
             [
-                'tip' => 'Enable RADIUS authentication for all PPP (PPPoE/L2TP) subscribers.',
+                'tip' => __('messages.vpn_step_4_tip'),
                 'cmd' => "/ppp aaa set use-radius=yes interim-update=2m"
             ]
         ];
