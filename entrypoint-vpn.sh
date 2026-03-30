@@ -70,7 +70,7 @@ range=${REMOTE_IP_RANGE:-192.168.100.2-100}
 [chap-secrets]
 gw-ip-address=${LOCAL_IP:-192.168.100.1}
 
-[client-ip-range]
+[iprange]
 0.0.0.0/0
 127.0.0.1
 EOF
