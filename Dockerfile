@@ -45,7 +45,7 @@ COPY . /var/www
 RUN mkdir -p /var/www/vendor /var/www/storage /var/www/bootstrap/cache \
     && chown -R $user:www-data /var/www
 
-USER $user
+
 RUN composer install --no-interaction --prefer-dist --optimize-autoloader
 
 EXPOSE 9000
