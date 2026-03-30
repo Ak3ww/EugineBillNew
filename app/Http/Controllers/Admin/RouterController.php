@@ -271,6 +271,17 @@ class RouterController extends Controller
     }
 
     /**
+     * Display the provisioning hub for manual setup.
+     */
+    public function provisioningHub(Router $router)
+    {
+        $vpnService = app(\App\Services\VpnService::class);
+        $script = $vpnService->generateMikrotikScript($router);
+        
+        return view('admin.routers.provisioning-hub', compact('router', 'script'));
+    }
+
+    /**
      * SIGNAL HEARTBEAT: Ping test
      */
     public function ping(Router $router)

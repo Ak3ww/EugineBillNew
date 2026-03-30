@@ -208,36 +208,9 @@
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                if (data.is_manual && data.script) {
-                    // Manual Case: Render Granular Cards
-                    const container = document.getElementById('vpn_script_container');
-                    container.innerHTML = ''; // Clear previous
-
-                    data.script.forEach((item, index) => {
-                        const stepNum = (index + 1).toString().padStart(2, '0');
-                        const card = document.createElement('div');
-                        card.className = 'space-y-3 bg-slate-50 border border-slate-100 p-5 rounded-2xl group transition-all duration-300 hover:border-brand-indigo/30 shadow-sm';
-                        card.innerHTML = `
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-6 h-6 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-[10px] font-black text-slate-400 group-hover:text-brand-indigo group-hover:border-brand-indigo/20 transition-colors italic">${stepNum}</div>
-                                    <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-slate-600 transition-colors italic">Instruction_Node</span>
-                                </div>
-                                <button onclick="copySingleCommand(this)" class="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-brand-indigo hover:text-brand-indigo-dark transition-all group/copy">
-                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                    <span>COPY CMD</span>
-                                </button>
-                            </div>
-                            <p class="text-[11px] font-bold text-slate-700 leading-relaxed font-outfit italic px-1">${item.tip}</p>
-                            <div class="relative">
-                                <pre class="cmd-text bg-gray-900 text-white p-5 rounded-xl text-[10px] font-mono leading-relaxed break-all whitespace-pre-wrap border border-white/5 shadow-inner">${item.cmd}</pre>
-                            </div>
-                        `;
-                        container.appendChild(card);
-                    });
-                    
-                    lucide.createIcons();
-                    window.dispatchEvent(new CustomEvent('open-modal-modal-vpn-script'));
+                if (data.is_manual) {
+                    // Redirect to the dedicated Provisioning Hub
+                    window.location.href = `/admin/settings/mikrotik/routers/${routerId}/provisioning-hub`;
                 } else {
                     // Auto Case: Show Provisioning Hub and then success
                     window.dispatchEvent(new CustomEvent('open-modal-modal-provision'));

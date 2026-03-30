@@ -152,6 +152,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         
         // Restore Zero-Touch Infrastructure Routes
         Route::post('settings/mikrotik/routers/{router}/provision', [\App\Http\Controllers\Admin\RouterController::class, 'provision'])->name('settings.mikrotik.routers.provision');
+        Route::get('settings/mikrotik/routers/{router}/provisioning-hub', [\App\Http\Controllers\Admin\RouterController::class, 'provisioningHub'])->name('settings.mikrotik.routers.provisioning_hub');
         Route::get('settings/mikrotik/routers/{router}/ping', [\App\Http\Controllers\Admin\RouterController::class, 'ping'])->name('settings.mikrotik.routers.ping');
         Route::post('settings/mikrotik/routers/{router}/sync-radius', [\App\Http\Controllers\Admin\RouterController::class, 'syncRadius'])->name('settings.mikrotik.sync_radius');
         
