@@ -1,5 +1,7 @@
-@extends('layouts.admin')
+@extends('layouts.enterprise.admin')
 
+@section('page-title-prefix', 'Infrastructure')
+@section('page-title-suffix', 'Deployment Hub')
 @section('title', 'NAS Provisioning Hub')
 
 @section('content')
