@@ -97,9 +97,37 @@ services:
     networks:
       - euginebill-network
 
+  vpn:
+    build:
+      context: .
+      dockerfile: Dockerfile.vpn
+    container_name: euginebill-vpn
+    restart: unless-stopped
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "444:443"      # SSTP Port
+      - "51820:51820/udp" # WireGuard Port
+    environment:
+      - USERNAME=${VPN_USER:-admin}
+      - PASSWORD=${VPN_PASS:-admin_pass}
+      - LOCAL_IP=192.168.100.1
+      - REMOTE_IP_RANGE=192.168.100.2-100
+    volumes:
+      - ./vpn/sstp/certs:/etc/sstp
+      - ./vpn/sstp/chap-secrets:/etc/ppp/chap-secrets
+      - ./vpn/wireguard:/etc/wireguard
+      - /lib/modules:/lib/modules:ro
+    depends_on:
+      - db
+    networks:
+      - euginebill-network
+
 networks:
   euginebill-network:
     driver: bridge
+    name: euginebill-network
 
 volumes:
   euginebill-db-data:
