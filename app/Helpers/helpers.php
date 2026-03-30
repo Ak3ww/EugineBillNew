@@ -27,7 +27,7 @@ if (!function_exists('companyName')) {
      */
     function companyName()
     {
-        return appSetting('company_name', 'EUGINEBILL LARA');
+        return appSetting('company_name', 'EUGINE MEDIA GROUP');
     }
 }
 
