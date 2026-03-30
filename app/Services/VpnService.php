@@ -40,35 +40,35 @@ class VpnService
      */
     protected function provisionWireGuard(Router $router, $tunnelIp)
     {
-        // 1. Connect to Mikrotik to get its Public Key
-        $mikrotik = new MikrotikService();
-        $mikrotik->setRouter($router);
-        
-        if (!$mikrotik->connect()) {
-            throw new \Exception("Could not connect to Mikrotik API to provision WireGuard.");
+        $mikrotikPubKey = null;
+
+        // 1. If Public IP is present, try auto-push
+        if ($router->has_public_ip) {
+            $mikrotik = new MikrotikService();
+            $mikrotik->setRouter($router);
+            
+            if ($mikrotik->connect()) {
+                $result = $mikrotik->setupWireGuard($this->vpsPublicIp, $this->vpsWgPublicKey, $tunnelIp);
+                $mikrotikPubKey = $result['public_key'] ?? null;
+            }
         }
 
-        // 2. Push WG Config to Mikrotik
-        $result = $mikrotik->setupWireGuard($this->vpsPublicIp, $this->vpsWgPublicKey, $tunnelIp);
-        
-        if (!$result || !isset($result['public_key'])) {
-            throw new \Exception("Failed to setup WireGuard on Mikrotik.");
-        }
-
-        // 3. Update Router Model
+        // 2. Update Router Model
         $router->update([
             'vpn_protocol' => 'wireguard',
             'vpn_ip' => $tunnelIp,
-            'vpn_status' => 'linked',
+            'vpn_status' => $mikrotikPubKey ? 'linked' : 'pending',
             'vpn_details' => [
-                'mikrotik_pubkey' => $result['public_key'],
+                'mikrotik_pubkey' => $mikrotikPubKey,
                 'vps_pubkey' => $this->vpsWgPublicKey,
                 'endpoint' => $this->vpsPublicIp . ':51820'
             ]
         ]);
 
-        // 4. Sync to Host Filesystem (wg0.conf)
-        $this->syncWgConfig();
+        // 3. Sync to Host Filesystem (wg0.conf) only if we have the key
+        if ($mikrotikPubKey) {
+            $this->syncWgConfig();
+        }
 
         return true;
     }
@@ -179,6 +179,10 @@ class VpnService
      */
     public function generateMikrotikScript(Router $router)
     {
+        if ($router->vpn_protocol === 'wireguard') {
+            return $this->generateWireGuardScript($router);
+        }
+
         if ($router->vpn_protocol !== 'l2tp' && $router->vpn_protocol !== 'sstp') return [];
 
         $details = $router->vpn_details;
@@ -208,6 +212,44 @@ class VpnService
             [
                 'tip' => __('messages.vpn_step_4_tip'),
                 'cmd' => "/ppp aaa set use-radius=yes interim-update=2m"
+            ]
+        ];
+    }
+
+    /**
+     * GENERATE WIRE GUARD SCRIPT (For ROS v7)
+     */
+    protected function generateWireGuardScript(Router $router)
+    {
+        $details = $router->vpn_details;
+        $vps = $this->vpsPublicIp;
+        $vpsPubKey = $this->vpsWgPublicKey;
+        $tunnelIp = $router->vpn_ip;
+
+        $nasUid = "NAS-" . str_pad($router->id, 3, '0', STR_PAD_LEFT);
+        $identity = "EB-" . strtoupper(Str::slug($router->name));
+        $comment = "Managed by EugineBill [$nasUid] - $router->name";
+
+        return [
+            [
+                'tip' => __('messages.vpn_step_1_tip'),
+                'cmd' => "/system identity set name=\"$identity\""
+            ],
+            [
+                'tip' => "Buat interface WireGuard lokal.",
+                'cmd' => "/interface wireguard add name=wg-euginebill listen-port=13231 comment=\"$comment\""
+            ],
+            [
+                'tip' => "Pasang IP Address pada tunnel.",
+                'cmd' => "/ip address add address=$tunnelIp/30 interface=wg-euginebill comment=\"Tunnel IP\""
+            ],
+            [
+                'tip' => "Tambahkan VPS sebagai Peer (Gerbang Utama).",
+                'cmd' => "/interface wireguard peers add interface=wg-euginebill public-key=\"$vpsPubKey\" endpoint-address=$vps endpoint-port=51820 allowed-address=0.0.0.0/0 persistent-keepalive=25s comment=\"EugineBill VPS\""
+            ],
+            [
+                'tip' => "Ambil Public Key MikroTik Anda untuk dimasukkan ke Dashboard (PENTING!).",
+                'cmd' => "/interface wireguard print"
             ]
         ];
     }

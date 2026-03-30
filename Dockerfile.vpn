@@ -29,7 +29,7 @@ RUN git clone https://github.com/accel-ppp/accel-ppp.git .
 RUN echo "Busting cache for iprange build..."
 RUN mkdir build && cd build && \
     cmake -DBUILD_IPOE_DRIVER=FALSE -DCMAKE_INSTALL_PREFIX=/usr \
-    -DLUA=TRUE -DSSTP=TRUE -DRADIUS=TRUE \
+    -DLUA=TRUE -DSSTP=FALSE -DRADIUS=TRUE \
     -DIPRANGE=ON -DWITH_IPRANGE=ON .. && \
     make -j$(nproc) && \
     make DESTDIR=/opt/install install
@@ -48,7 +48,6 @@ RUN apt-get update && apt-get install -y \
     libpcre3 \
     openssl \
     ca-certificates \
-    stunnel4 \
     libnetfilter-conntrack3 \
     libnfnetlink0 \
     procps \
