@@ -35,11 +35,11 @@ EOF
 cat > /etc/accel-ppp.conf <<EOF
 [modules]
 log_file
+iprange
 sstp
 auth_mschap_v2
 ippool
 chap-secrets
-iprange
 radius
 
 [log]
@@ -71,12 +71,12 @@ range=${REMOTE_IP_RANGE:-192.168.100.2-100}
 [chap-secrets]
 gw-ip-address=${LOCAL_IP:-192.168.100.1}
 
-[iprange]
+[client-ip-range]
 0.0.0.0/0
 127.0.0.1
 
 [radius]
-server=euginebill-radius,testing123,auth-port=1812,acct-port=1813
+server=172.20.0.7,testing123,1812,1813
 dae-server=0.0.0.0:1700,testing123
 verbose=1
 timeout=5
