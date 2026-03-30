@@ -107,7 +107,8 @@ Route::get('/fix-mikrotik', function () {
 // Public Routes
 Route::get('/', function () {
     $packages = \App\Models\Package::where('is_active', true)->orderBy('price')->get();
-    return view('welcome', compact('packages'));
+    $homepage = \App\Models\AppSetting::getByGroup('homepage');
+    return view('welcome', compact('packages', 'homepage'));
 })->name('home');
 
 // Checkout Tagihan URL
@@ -273,6 +274,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Settings
         Route::get('/settings/general', [SettingController::class, 'index'])->name('settings');
         Route::post('/settings/general', [SettingController::class, 'update'])->name('settings.update');
+        
+        // Homepage / Landing Page Editor (Hybrid CMS)
+        Route::get('/settings/homepage', [\App\Http\Controllers\Admin\HomepageSettingController::class, 'index'])->name('settings.homepage');
+        Route::post('/settings/homepage', [\App\Http\Controllers\Admin\HomepageSettingController::class, 'update'])->name('settings.homepage.update');
         
         // API Documentation
         Route::get('/api-docs', function () {

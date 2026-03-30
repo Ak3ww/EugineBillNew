@@ -96,6 +96,7 @@
             <!-- Group: System -->
             <div class="space-y-1">
                 <p x-cloak x-show="!sidebarCollapsed" class="px-4 text-[10px] font-bold text-saas-text-muted uppercase tracking-[0.2em] mb-3 opacity-60">{{ __('messages.nav_system') }}</p>
+                <x-enterprise.nav-item icon="layout-template" label="Konten Beranda" route="admin.settings.homepage" :active="request()->routeIs('admin.settings.homepage')" collapsed="sidebarCollapsed" />
                 <x-enterprise.nav-item icon="settings-2" label="{{ __('messages.nav_integrations') }}" route="admin.settings.integrations" :active="request()->routeIs('admin.settings.integrations')" collapsed="sidebarCollapsed" />
                 <x-enterprise.nav-item icon="shield-alert" label="{{ __('messages.nav_security') }}" route="admin.settings" :active="request()->routeIs('admin.settings')" collapsed="sidebarCollapsed" />
             </div>
