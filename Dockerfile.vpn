@@ -9,6 +9,7 @@ RUN apt-get update && apt-get install -y \
     pkg-config \
     libssl-dev \
     libpcre3-dev \
+    libpcre2-dev \
     liblua5.1-0-dev \
     libreadline-dev \
     zlib1g-dev \
