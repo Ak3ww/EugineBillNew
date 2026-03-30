@@ -167,48 +167,19 @@
 
     {{-- Modal VPN Script --}}
     <x-enterprise.tactical-modal id="modal-vpn-script" title="VPN Bootstrap Script" subtitle="Manual NAT Traversal" icon="code" maxWidth="lg">
-        <div class="p-8 space-y-8">
-            <!-- Instruction Steps -->
-            <div class="space-y-4">
-                <h4 class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 italic">Quick Deployment Guide</h4>
-                <div class="grid grid-cols-1 gap-3">
-                    <div class="flex items-center gap-4 bg-slate-50 border border-slate-100 p-4 rounded-2xl group hover:border-brand-indigo/30 transition-all duration-300">
-                        <div class="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-xs font-black text-slate-400 group-hover:text-brand-indigo group-hover:border-brand-indigo/20 transition-colors">01</div>
-                        <p class="text-[11px] font-medium text-slate-600 font-outfit">Open <span class="font-bold text-slate-900 underline decoration-brand-indigo/30">Winbox</span> and access your Mikrotik terminal.</p>
-                    </div>
-                    <div class="flex items-center gap-4 bg-slate-50 border border-slate-100 p-4 rounded-2xl group hover:border-brand-indigo/30 transition-all duration-300">
-                        <div class="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-xs font-black text-slate-400 group-hover:text-brand-indigo group-hover:border-brand-indigo/20 transition-colors">02</div>
-                        <p class="text-[11px] font-medium text-slate-600 font-outfit">Click the <span class="font-bold text-brand-indigo italic">COPY</span> button below to grab the unique bootstrap script.</p>
-                    </div>
-                    <div class="flex items-center gap-4 bg-slate-50 border border-slate-100 p-4 rounded-2xl group hover:border-brand-indigo/30 transition-all duration-300">
-                        <div class="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-xs font-black text-slate-400 group-hover:text-brand-indigo group-hover:border-brand-indigo/20 transition-colors">03</div>
-                        <p class="text-[11px] font-medium text-slate-600 font-outfit"><span class="font-bold text-success-emerald">PASTE</span> (Right Click) in the terminal and hit Enter to establish the link.</p>
-                    </div>
-                </div>
+        <div class="p-8 space-y-6">
+            <div id="vpn_script_container" class="space-y-4 max-h-[55vh] overflow-y-auto pr-2 custom-scrollbar">
+                <!-- Dynamic Script Cards will be injected here -->
             </div>
 
-            <!-- Script Area -->
-            <div class="space-y-3">
-                <div class="flex items-center justify-between px-1">
-                    <span class="text-[10px] font-black uppercase tracking-[0.2em] text-brand-indigo italic">Unique Bootstrap Script</span>
-                    <button id="copy_btn" onclick="copyVpnScript()" class="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-brand-indigo hover:text-brand-indigo-dark transition-all group/copy">
-                        <i id="copy_icon" data-lucide="copy" class="w-3.5 h-3.5 group-hover/copy:scale-110 transition-transform"></i>
-                        <span id="copy_text">COPY SCRIPT</span>
-                    </button>
-                </div>
-                <div class="relative group">
-                    <pre id="vpn_script_content" class="bg-gray-900 text-white p-8 rounded-3xl text-[11px] font-mono leading-relaxed break-all whitespace-pre-wrap selection:bg-brand-indigo selection:text-white border border-white/5 shadow-2xl"></pre>
-                </div>
-            </div>
-
-            <div class="bg-warning-amber/5 border border-warning-amber/10 p-5 rounded-2xl flex items-start gap-4">
+            <div class="bg-warning-amber/5 border border-warning-amber/10 p-5 rounded-2xl flex items-start gap-4 shadow-sm">
                 <i data-lucide="info" class="w-5 h-5 text-warning-amber shrink-0"></i>
                 <p class="text-[11px] font-medium text-warning-amber/80 leading-relaxed italic font-outfit">
-                    Note: Once the script is executed, the dashboard will automatically detect the connection and turn <span class="text-success-emerald font-black underline decoration-success-emerald/30">Active</span>.
+                    Note: Once all commands are executed, the dashboard will automatically detect the link and turn <span class="text-success-emerald font-black underline decoration-success-emerald/30">Active</span>.
                 </p>
             </div>
             
-            <x-enterprise.button onclick="window.dispatchEvent(new CustomEvent('close-modal-modal-vpn-script'))" variant="ghost" class="w-full">
+            <x-enterprise.button onclick="window.dispatchEvent(new CustomEvent('close-modal-modal-vpn-script'))" variant="secondary" class="w-full bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200 rounded-2xl py-4 font-black uppercase text-[10px] tracking-widest">
                 {{ __('messages.close') }}
             </x-enterprise.button>
         </div>
@@ -238,8 +209,34 @@
         .then(data => {
             if (data.success) {
                 if (data.is_manual && data.script) {
-                    // Manual Case: Just show script modal
-                    document.getElementById('vpn_script_content').innerText = data.script;
+                    // Manual Case: Render Granular Cards
+                    const container = document.getElementById('vpn_script_container');
+                    container.innerHTML = ''; // Clear previous
+
+                    data.script.forEach((item, index) => {
+                        const stepNum = (index + 1).toString().padStart(2, '0');
+                        const card = document.createElement('div');
+                        card.className = 'space-y-3 bg-slate-50 border border-slate-100 p-5 rounded-2xl group transition-all duration-300 hover:border-brand-indigo/30 shadow-sm';
+                        card.innerHTML = `
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-6 h-6 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-[10px] font-black text-slate-400 group-hover:text-brand-indigo group-hover:border-brand-indigo/20 transition-colors italic">${stepNum}</div>
+                                    <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-slate-600 transition-colors italic">Instruction_Node</span>
+                                </div>
+                                <button onclick="copySingleCommand(this, '${btoa(item.cmd)}')" class="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-brand-indigo hover:text-brand-indigo-dark transition-all group/copy">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span>COPY CMD</span>
+                                </button>
+                            </div>
+                            <p class="text-[11px] font-bold text-slate-700 leading-relaxed font-outfit italic px-1">${item.tip}</p>
+                            <div class="relative">
+                                <pre class="bg-gray-900 text-white p-5 rounded-xl text-[10px] font-mono leading-relaxed break-all whitespace-pre-wrap border border-white/5 shadow-inner">${item.cmd}</pre>
+                            </div>
+                        `;
+                        container.appendChild(card);
+                    });
+                    
+                    lucide.createIcons();
                     window.dispatchEvent(new CustomEvent('open-modal-modal-vpn-script'));
                 } else {
                     // Auto Case: Show Provisioning Hub and then success
@@ -253,35 +250,32 @@
                     }, 1500);
                 }
             } else {
-                alert('Provisioning Failed: ' + data.message);
+                window.dispatchEvent(new CustomEvent('toast', {
+                    detail: { message: 'Provisioning Failed: ' + data.message, type: 'danger' }
+                }));
             }
         })
         .catch(err => {
-            alert('A system error occurred during provisioning.');
+            window.dispatchEvent(new CustomEvent('toast', {
+                detail: { message: 'Critical Handshake Error during provisioning.', type: 'danger' }
+            }));
         });
     }
 
-    function copyVpnScript() {
-        const text = document.getElementById('vpn_script_content').innerText;
-        const btn = document.getElementById('copy_btn');
-        const icon = document.getElementById('copy_icon');
-        const span = document.getElementById('copy_text');
+    function copySingleCommand(btn, base64Cmd) {
+        const cmd = atob(base64Cmd);
+        const icon = btn.querySelector('i');
+        const span = btn.querySelector('span');
         
-        navigator.clipboard.writeText(text).then(() => {
+        navigator.clipboard.writeText(cmd).then(() => {
             const originalIcon = icon.getAttribute('data-lucide');
             const originalText = span.innerText;
             
-            // Success State
             span.innerText = 'COPIED!';
             span.classList.add('text-success-emerald');
             icon.setAttribute('data-lucide', 'check');
             lucide.createIcons();
             
-            window.dispatchEvent(new CustomEvent('toast', {
-                detail: { message: 'Script copied to clipboard!', type: 'success' }
-            }));
-            
-            // Reset State after 2s
             setTimeout(() => {
                 span.innerText = originalText;
                 span.classList.remove('text-success-emerald');
@@ -289,6 +283,10 @@
                 lucide.createIcons();
             }, 2000);
         });
+    }
+
+    function copyVpnScript() {
+        // Not used anymore in granular mode, but keeping as fallback if needed
     }
 
     window.addEventListener('close-modal-modal-vpn-script', () => {
