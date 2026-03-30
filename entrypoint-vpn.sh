@@ -49,6 +49,9 @@ range=${REMOTE_IP_RANGE:-192.168.100.2-100}
 
 [chap-secrets]
 gw-ip-address=${LOCAL_IP:-192.168.100.1}
+
+[client-ip-range]
+0.0.0.0/0
 EOF
 
 # 4. Tambahkan User Default ke chap-secrets
