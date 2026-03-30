@@ -38,7 +38,7 @@
                         <div>
                             <div class="flex items-center gap-2">
                                 <h3 class="text-lg font-headings font-black text-saas-text-heading tracking-tight uppercase italic leading-none group-hover:text-brand-indigo transition-colors">{{ $r->name }}</h3>
-                                <div id="signal-{{ $r->id }}" class="w-2.5 h-2.5 rounded-full bg-slate-200 shadow-sm" title="Checking Signal..."></div>
+                                <div id="signal-{{ $r->id }}" class="w-2.5 h-2.5 rounded-full bg-slate-200 shadow-sm" title="{{ __('messages.checking_signal') }}"></div>
                             </div>
                             <p class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest mt-2 flex items-center gap-1.5">
                                 <i data-lucide="globe" class="w-3 h-3 text-slate-300"></i>
@@ -54,7 +54,7 @@
                         
                         <form action="{{ route('admin.settings.mikrotik.destroy', $r) }}" method="POST" onsubmit="return confirm('{{ __('messages.confirm_delete_router', ['name' => $r->name]) }}')">
                             @csrf @method('DELETE')
-                            <x-enterprise.button type="submit" variant="ghost" size="sm" class="w-9 h-9 !p-0 rounded-xl hover:bg-rose-50 hover:text-rose-600 transition-all text-slate-300" :disabled="$r->customers()->count() > 0">
+                            <x-enterprise.button type="submit" variant="ghost" size="sm" class="w-9 h-9 !p-0 rounded-xl hover:bg-rose-50 hover:text-rose-600 transition-all text-slate-300" :disabled="$r->customers_count > 0">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </x-enterprise.button>
                         </form>
@@ -72,7 +72,7 @@
                     <div class="bg-white p-4 space-y-1 border-l border-slate-100">
                         <span class="text-[8px] font-headings font-black text-slate-400 uppercase tracking-[0.2em] block">{{ __('messages.active_subscribers') }}</span>
                         <div class="flex items-center gap-2">
-                             <span class="text-[12px] font-black text-brand-indigo">{{ $r->customers()->count() }}</span>
+                             <span class="text-[12px] font-black text-brand-indigo">{{ $r->customers_count }}</span>
                         </div>
                     </div>
                 </div>
@@ -84,7 +84,7 @@
                             <i data-lucide="{{ $r->vpn_status === 'pending' ? 'clock' : 'shield' }}" class="w-4 h-4"></i>
                          </div>
                          <div>
-                            <span class="text-[8px] font-black text-slate-400 uppercase tracking-widest block">{{ $r->vpn_status === 'pending' ? 'Awaiting Connection' : 'VPN Tunnel Active' }}</span>
+                            <span class="text-[8px] font-black text-slate-400 uppercase tracking-widest block">{{ $r->vpn_status === 'pending' ? __('messages.awaiting_connection') : __('messages.vpn_tunnel_active') }}</span>
                             <span class="text-[11px] font-mono font-bold {{ $r->vpn_status === 'pending' ? 'text-amber-600' : 'text-brand-indigo' }}">{{ $r->vpn_ip }}</span>
                          </div>
                     </div>
@@ -96,7 +96,7 @@
                 <div class="pt-2 flex flex-col gap-2.5">
                     <x-enterprise.button onclick="provisionRouter('{{ $r->id }}', '{{ $r->ros_version }}', {{ $r->has_public_ip ? 1 : 0 }})" variant="secondary" size="sm" class="w-full justify-center gap-3 px-5 font-headings py-3 bg-brand-indigo/5 hover:bg-brand-indigo/10 border-brand-indigo/20 group/btn shadow-sm transition-all duration-300 text-brand-indigo">
                         <i data-lucide="zap" class="w-4 h-4 text-brand-indigo animate-pulse"></i>
-                        <span class="text-[10px] font-black uppercase tracking-widest">Provision VPN ⚡</span>
+                        <span class="text-[10px] font-black uppercase tracking-widest">{{ __('messages.provision_vpn') }} ⚡</span>
                     </x-enterprise.button>
 
                     <x-enterprise.button :route="route('admin.mikrotik.sync.index', ['router_id' => $r->id])" variant="secondary" size="sm" 
@@ -159,8 +159,8 @@
                 </div>
             </div>
             <div>
-                <h4 class="text-lg font-headings font-black text-saas-text-heading tracking-tight uppercase italic leading-none">Deploying Tunnel...</h4>
-                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-3">Establishing encrypted connection to Edge Infrastructure</p>
+                <h4 class="text-lg font-headings font-black text-saas-text-heading tracking-tight uppercase italic leading-none">{{ __('messages.deploying_tunnel') }}</h4>
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-3">{{ __('messages.establishing_connection') }}</p>
             </div>
         </div>
     </x-enterprise.tactical-modal>
@@ -194,7 +194,7 @@
         const isManual = (version === 'v6' && hasPublic === 0);
         
         if (!isManual) {
-            if (!confirm('Deploy VPN Tunnel to this infrastructure?')) return;
+            if (!confirm('{{ __('messages.confirm_provision') }}')) return;
         }
 
         // Perform fetch first
@@ -217,20 +217,20 @@
                     setTimeout(() => {
                         window.dispatchEvent(new CustomEvent('close-modal-modal-provision'));
                         window.dispatchEvent(new CustomEvent('toast', {
-                            detail: { message: data.message || 'Provisioned successfully!', type: 'success' }
+                            detail: { message: data.message || '{{ __('messages.provision_success') }}', type: 'success' }
                         }));
                         setTimeout(() => location.reload(), 2000);
                     }, 1500);
                 }
             } else {
                 window.dispatchEvent(new CustomEvent('toast', {
-                    detail: { message: 'Provisioning Failed: ' + data.message, type: 'danger' }
+                    detail: { message: '{{ __('messages.provision_failed') }} ' + data.message, type: 'danger' }
                 }));
             }
         })
         .catch(err => {
             window.dispatchEvent(new CustomEvent('toast', {
-                detail: { message: 'Critical Handshake Error during provisioning.', type: 'danger' }
+                detail: { message: '{{ __('messages.critical_handshake_error') }}', type: 'danger' }
             }));
         });
     }
@@ -247,7 +247,7 @@
             const originalIcon = icon.getAttribute('data-lucide');
             const originalText = span.innerText;
             
-            span.innerText = 'COPIED!';
+            span.innerText = '{{ __('messages.copied') }}';
             span.classList.add('text-success-emerald');
             icon.setAttribute('data-lucide', 'check');
             lucide.createIcons();
@@ -279,11 +279,11 @@
                     if (data.status === 'online') {
                         el.classList.remove('bg-slate-200', 'bg-rose-500');
                         el.classList.add('bg-success-emerald', 'animate-pulse');
-                        el.title = 'Signal Stable (' + data.latency + 'ms)';
+                        el.title = '{{ __('messages.signal_stable') }} (' + data.latency + 'ms)';
                     } else {
                         el.classList.remove('bg-success-emerald', 'animate-pulse');
                         el.classList.add('bg-rose-500');
-                        el.title = 'Signal Lost';
+                        el.title = '{{ __('messages.signal_lost') }}';
                     }
                 })
                 .catch(() => {

@@ -31,7 +31,7 @@ class IntegrationSettingController extends Controller
     public function mikrotik()
     {
         $setting = IntegrationSetting::getByType('mikrotik') ?? new IntegrationSetting(['type' => 'mikrotik']);
-        $routers = \App\Models\Router::all();
+        $routers = \App\Models\Router::withCount('customers')->get();
         return view('admin.settings.mikrotik', compact('setting', 'routers'));
     }
 
