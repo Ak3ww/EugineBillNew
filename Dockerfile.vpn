@@ -22,7 +22,7 @@ RUN echo "Busting cache for iprange build..."
 RUN mkdir build && cd build && cmake -DBUILD_IPOE_DRIVER=FALSE -B . -S .. -DCMAKE_INSTALL_PREFIX=/usr -DLUA=TRUE -DSSTP=TRUE -DIPRANGE=TRUE && make -j$(nproc) && make install && ls -l /usr/sbin/accel-pppd
 
 # STAGE 2: Final Image
-FROM debian:bookworm-slim
+FROM debian:bullseye-slim
 
 RUN apt-get update && apt-get install -y \
     iptables \
