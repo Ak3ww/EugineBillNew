@@ -31,6 +31,7 @@ RUN apt-get update && apt-get install -y \
     libpcre2-8-0 \
     openssl \
     ca-certificates \
+    stunnel4 \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy accel-ppp binaries from builder

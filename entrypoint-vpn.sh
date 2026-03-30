@@ -5,19 +5,33 @@ set -e
 # 🛡️ EUGINEBILL VPN ORCHESTRATOR (SSTP & WIREGUARD)
 # =================================================================
 
-# 1. Aktifkan IP Forwarding agar traffic bisa mengalir
+# 1. Aktifkan IP Forwarding
 sysctl -w net.ipv4.ip_forward=1
 
 # 2. Persiapan Folder
-mkdir -p /var/log/accel-ppp /etc/ppp
+mkdir -p /var/log/accel-ppp /etc/ppp /etc/stunnel
 
-# 3. Regenerate server.pem dengan urutan benar (key dulu, cert kemudian)
+# 3. Regenerate server.pem (key dulu, cert kemudian)
 if [ -f /etc/sstp/server.key ] && [ -f /etc/sstp/server.crt ]; then
     cat /etc/sstp/server.key /etc/sstp/server.crt > /etc/sstp/server.pem
-    echo "✅ server.pem regenerated (key first, cert second)"
 fi
 
-# 4. Generate Konfigurasi accel-ppp (SSTP)
+# 4. Buat konfigurasi stunnel (SSL wrapper port 443 → accel-ppp port 8443)
+cat > /etc/stunnel/stunnel.conf <<EOF
+pid = /var/run/stunnel.pid
+foreground = no
+debug = 5
+output = /var/log/accel-ppp/stunnel.log
+
+[sstp]
+accept  = 443
+connect = 127.0.0.1:8443
+cert    = /etc/sstp/server.crt
+key     = /etc/sstp/server.key
+CAfile  = /etc/sstp/ca.crt
+EOF
+
+# 5. Generate Konfigurasi accel-ppp (plain, tanpa SSL — stunnel yg handle)
 cat > /etc/accel-ppp.conf <<EOF
 [modules]
 log_file
@@ -33,10 +47,8 @@ log-fail-file=/var/log/accel-ppp/accel-ppp.log
 level=3
 
 [sstp]
-bind=0.0.0.0
-port=443
-ssl-pemfile=/etc/sstp/server.pem
-ssl-ca-file=/etc/sstp/ca.crt
+bind=127.0.0.1
+port=8443
 verbose=1
 
 [ppp]
@@ -58,17 +70,21 @@ range=${REMOTE_IP_RANGE:-192.168.100.2-100}
 gw-ip-address=${LOCAL_IP:-192.168.100.1}
 EOF
 
-# 4. Tambahkan User Default ke chap-secrets
+# 6. Tambahkan User ke chap-secrets
 if [ ! -z "$USERNAME" ] && [ ! -z "$PASSWORD" ]; then
     echo "\"$USERNAME\" * \"$PASSWORD\" *" > /etc/ppp/chap-secrets
 fi
 
-# 5. Jalankan WireGuard jika file config ada (Optional)
+# 7. Jalankan WireGuard (opsional)
 if [ -f /etc/wireguard/wg0.conf ]; then
     echo "🚀 Starting WireGuard..."
     wg-quick up wg0 || true
 fi
 
-# 6. Jalankan SSTP Server (Foreground)
-echo "🚀 Starting SSTP Server (accel-pppd)..."
+# 8. Jalankan stunnel di background
+echo "🔐 Starting stunnel (SSL termination on :443 → :8443)..."
+stunnel /etc/stunnel/stunnel.conf
+
+# 9. Jalankan SSTP Server (Foreground)
+echo "🚀 Starting SSTP Server (accel-pppd on :8443)..."
 exec /usr/sbin/accel-pppd -c /etc/accel-ppp.conf
