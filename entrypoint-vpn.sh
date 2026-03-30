@@ -75,6 +75,10 @@ gw-ip-address=${LOCAL_IP:-192.168.100.1}
 0.0.0.0/0
 127.0.0.1
 
+[iprange]
+0.0.0.0/0
+127.0.0.1
+
 [radius]
 server=172.20.0.7,testing123,1812,1813
 dae-server=0.0.0.0:1700,testing123
