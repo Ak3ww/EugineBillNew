@@ -107,7 +107,6 @@ services:
     cap_add:
       - NET_ADMIN
     ports:
-      - "444:443"      # SSTP Port
       - "51820:51820/udp" # WireGuard Port
     environment:
       - USERNAME=${VPN_USER:-admin}
@@ -115,8 +114,6 @@ services:
       - LOCAL_IP=192.168.100.1
       - REMOTE_IP_RANGE=192.168.100.2-100
     volumes:
-      - ./vpn/sstp/certs:/etc/sstp
-      - ./vpn/sstp/chap-secrets:/etc/ppp/chap-secrets
       - ./vpn/wireguard:/etc/wireguard
       - /lib/modules:/lib/modules:ro
     depends_on:

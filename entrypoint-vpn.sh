@@ -6,12 +6,23 @@ set -e
 # =================================================================
 
 # 1. Aktifkan IP Forwarding
+echo "🌐 Enabling IP Forwarding..."
 sysctl -w net.ipv4.ip_forward=1
 
 # 2. Persiapan Folder
 mkdir -p /var/log/accel-ppp /etc/ppp /var/lib/accel-ppp
 
-# 3. Generate Konfigurasi accel-ppp (Murni L2TP)
+# 3. 🔥 EMERGENCY FIX: NAT MASQUERADE (Internet Pelanggan)
+echo "🔥 Setting up NAT Masquerade..."
+# Ambil interface utama (biasanya eth0 di docker)
+EXT_IF=$(ip route | grep default | awk '{print $5}' | head -n1)
+# Gunakan subnet /24 untuk rule NAT (Lebih aman dari range IP)
+VPN_SUBNET=$(echo ${LOCAL_IP:-192.168.100.1} | cut -d. -f1-3).0/24
+iptables -t nat -A POSTROUTING -s $VPN_SUBNET -o $EXT_IF -j MASQUERADE
+iptables -A FORWARD -i $EXT_IF -m state --state RELATED,ESTABLISHED -j ACCEPT
+iptables -A FORWARD -s $VPN_SUBNET -j ACCEPT
+
+# 4. Generate Konfigurasi accel-ppp (Murni L2TP)
 cat > /etc/accel-ppp.conf <<EOF
 [modules]
 log_file
@@ -67,17 +78,17 @@ timeout=5
 max-try=3
 EOF
 
-# 4. Tambahkan User ke chap-secrets (Legacy/Direct)
+# 5. Tambahkan User ke chap-secrets (Legacy/Direct)
 if [ ! -z "$USERNAME" ] && [ ! -z "$PASSWORD" ]; then
     echo "\"$USERNAME\" * \"$PASSWORD\" *" > /etc/ppp/chap-secrets
 fi
 
-# 5. Jalankan WireGuard (opsional)
+# 6. Jalankan WireGuard (opsional)
 if [ -f /etc/wireguard/wg0.conf ]; then
     echo "🚀 Starting WireGuard..."
     wg-quick up wg0 || true
 fi
 
-# 6. Jalankan L2TP Server (Foreground)
+# 7. Jalankan L2TP Server (Foreground)
 echo "🚀 Starting L2TP Server (accel-pppd)..."
 exec /usr/sbin/accel-pppd -c /etc/accel-ppp.conf
