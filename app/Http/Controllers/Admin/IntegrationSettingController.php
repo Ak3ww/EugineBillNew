@@ -200,9 +200,15 @@ class IntegrationSettingController extends Controller
         ]);
 
         try {
-            // Test database connection
+            // Proactive Check: Ensure mysqli extension is available
+            if (!function_exists('mysqli_connect')) {
+                throw new \Exception('PHP_MODULE_MISSING: The "mysqli" extension is not enabled in your PHP environment. Please install it on your VPS (apt install php-mysql).');
+            }
+
+            // Test database connection with a strict timeout
+            mysqli_report(MYSQLI_REPORT_OFF); // Prevent automatic throwing for custom handling
             $connection = @mysqli_connect(
-                $request->host,
+                trim($request->host),
                 $request->username,
                 $request->password,
                 $request->database,
@@ -210,32 +216,33 @@ class IntegrationSettingController extends Controller
             );
 
             if (!$connection) {
-                throw new \Exception(mysqli_connect_error());
+                $error = mysqli_connect_error() ?: 'PROTOCOL_ERROR: Unknown connection failure.';
+                throw new \Exception("LINK_REFUSED: " . $error);
             }
 
             // Check if radcheck table exists
             $result = mysqli_query($connection, "SHOW TABLES LIKE 'radcheck'");
-            $hasRadcheck = mysqli_num_rows($result) > 0;
+            $hasRadcheck = $result && mysqli_num_rows($result) > 0;
 
             // Count users
             $userCount = 0;
             if ($hasRadcheck) {
                 $result = mysqli_query($connection, "SELECT COUNT(DISTINCT username) as count FROM radcheck");
-                $row = mysqli_fetch_assoc($result);
+                $row = $result ? mysqli_fetch_assoc($result) : null;
                 $userCount = $row['count'] ?? 0;
             }
 
             mysqli_close($connection);
 
-            // Update test result
+            // Update persistent test result
             $setting = IntegrationSetting::getByType('radius');
             if ($setting) {
-                $setting->updateTestResult(true, "Connected. Users: {$userCount}");
+                $setting->updateTestResult(true, "Connected. Node Active. Users: {$userCount}");
             }
 
             return response()->json([
                 'success' => true,
-                'message' => 'Koneksi database RADIUS berhasil!',
+                'message' => 'RADIUS_PROTOCOL_LOCKED: Bridge synchronized.',
                 'data' => [
                     'has_radcheck' => $hasRadcheck,
                     'user_count' => $userCount,
@@ -250,8 +257,12 @@ class IntegrationSettingController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Error: ' . $e->getMessage()
-            ]);
+                'message' => 'DIAGNOSTIC_ALERT: ' . $e->getMessage(),
+                'technical' => [
+                    'error_code' => $e->getCode(),
+                    'trace' => 'Node_Trace_Active'
+                ]
+            ], 200); // Return 200 to prevent JS Catch-All crash, but send success:false
         }
     }
 

@@ -212,9 +212,16 @@ function testConnection() {
         if (typeof lucide !== 'undefined') lucide.createIcons();
     })
     .catch(e => {
+        const errorMsg = e.message || 'CORE_IO_EXCEPTION: Pulse signal interrupted.';
         window.dispatchEvent(new CustomEvent('toast', { 
-            detail: { title: 'System Error', message: 'CORE_IO_EXCEPTION', type: 'danger' } 
+            detail: { title: 'System Diagnostic', message: errorMsg.toUpperCase(), type: 'danger' } 
         }));
+        
+        // Also update the UI feed
+        const statusMessage = document.getElementById('statusMessage');
+        const statusTitle = document.getElementById('statusTitle');
+        if (statusMessage) statusMessage.textContent = 'TERMINAL_CRASH: ' + errorMsg;
+        if (statusTitle) statusTitle.textContent = 'NODE_FAILURE';
     })
     .finally(() => {
         btn.disabled = false;
