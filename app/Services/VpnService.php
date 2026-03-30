@@ -95,7 +95,7 @@ class VpnService
         $router->update([
             'vpn_protocol' => 'sstp',
             'vpn_ip' => $tunnelIp,
-            'vpn_status' => 'linked',
+            'vpn_status' => $router->has_public_ip ? 'linked' : 'pending',
             'vpn_details' => [
                 'username' => $username,
                 'password' => $password,

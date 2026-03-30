@@ -78,17 +78,17 @@
                 </div>
 
                 @if($r->vpn_ip)
-                <div class="bg-brand-indigo/[0.03] border border-dashed border-brand-indigo/20 rounded-2xl p-4 flex items-center justify-between">
+                <div class="{{ $r->vpn_status === 'pending' ? 'bg-amber-500/5 border-amber-500/20' : 'bg-brand-indigo/[0.03] border-brand-indigo/20' }} border border-dashed rounded-2xl p-4 flex items-center justify-between transition-colors duration-500">
                     <div class="flex items-center gap-3">
-                         <div class="w-8 h-8 rounded-xl bg-brand-indigo text-white flex items-center justify-center shadow-md shadow-brand-indigo/10">
-                            <i data-lucide="shield" class="w-4 h-4"></i>
+                         <div class="w-8 h-8 rounded-xl {{ $r->vpn_status === 'pending' ? 'bg-amber-500' : 'bg-brand-indigo' }} text-white flex items-center justify-center shadow-md">
+                            <i data-lucide="{{ $r->vpn_status === 'pending' ? 'clock' : 'shield' }}" class="w-4 h-4"></i>
                          </div>
                          <div>
-                            <span class="text-[8px] font-black text-slate-400 uppercase tracking-widest block">VPN Tunnel Active</span>
-                            <span class="text-[11px] font-mono font-bold text-brand-indigo">{{ $r->vpn_ip }}</span>
+                            <span class="text-[8px] font-black text-slate-400 uppercase tracking-widest block">{{ $r->vpn_status === 'pending' ? 'Awaiting Connection' : 'VPN Tunnel Active' }}</span>
+                            <span class="text-[11px] font-mono font-bold {{ $r->vpn_status === 'pending' ? 'text-amber-600' : 'text-brand-indigo' }}">{{ $r->vpn_ip }}</span>
                          </div>
                     </div>
-                    <span class="w-2 h-2 rounded-full bg-success-emerald animate-pulse"></span>
+                    <span class="w-2 h-2 rounded-full {{ $r->vpn_status === 'pending' ? 'bg-amber-400' : 'bg-success-emerald' }} animate-pulse"></span>
                 </div>
                 @endif
 
@@ -99,9 +99,11 @@
                         <span class="text-[10px] font-black uppercase tracking-widest">Provision VPN ⚡</span>
                     </x-enterprise.button>
 
-                    <x-enterprise.button :route="route('admin.mikrotik.sync.index', ['router_id' => $r->id])" variant="secondary" size="sm" class="w-full justify-center gap-3 px-5 font-headings py-3 bg-slate-100 hover:bg-slate-200 hover:border-brand-indigo/30 group/btn shadow-sm transition-all duration-300 text-slate-700">
-                        <i data-lucide="repeat" class="w-4 h-4 text-slate-500 group-hover/btn:text-brand-indigo transition-colors"></i>
-                        <span class="text-[10px] font-black uppercase tracking-widest group-hover/btn:text-brand-indigo">{{ __('messages.sync_secrets') }}</span>
+                    <x-enterprise.button :route="route('admin.mikrotik.sync.index', ['router_id' => $r->id])" variant="secondary" size="sm" 
+                        class="w-full justify-center gap-3 px-5 font-headings py-3 {{ $r->vpn_status === 'linked' ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-slate-50 opacity-40 cursor-not-allowed text-slate-400' }} group/btn shadow-sm transition-all duration-300"
+                        :disabled="$r->vpn_status !== 'linked'">
+                        <i data-lucide="repeat" class="w-4 h-4 {{ $r->vpn_status === 'linked' ? 'text-slate-500 group-hover/btn:text-brand-indigo' : 'text-slate-300' }} transition-colors"></i>
+                        <span class="text-[10px] font-black uppercase tracking-widest {{ $r->vpn_status === 'linked' ? 'group-hover/btn:text-brand-indigo' : '' }}">{{ __('messages.sync_secrets') }}</span>
                     </x-enterprise.button>
                 </div>
             </div>

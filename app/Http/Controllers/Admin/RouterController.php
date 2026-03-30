@@ -287,9 +287,16 @@ class RouterController extends Controller
             exec("ping -c 1 -W 1 {$router->vpn_ip}", $output, $result);
         }
 
+        // AUTO-ACTIVATION: If ping succeeds and it was pending, mark as linked!
+        if ($result === 0 && $router->vpn_status === 'pending') {
+            $router->update(['vpn_status' => 'linked']);
+            Log::info("NAS Node {$router->name} [{$router->vpn_ip}] ACTIVATED via Heartbeat.");
+        }
+
         return response()->json([
             'status' => $result === 0 ? 'online' : 'offline',
-            'latency' => $result === 0 ? 'OK' : 'TIMEOUT'
+            'latency' => $result === 0 ? 'OK' : 'TIMEOUT',
+            'vpn_status' => $router->fresh()->vpn_status
         ]);
     }
 
