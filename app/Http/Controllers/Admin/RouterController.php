@@ -200,12 +200,21 @@ class RouterController extends Controller
                 $hardware = $mikrotik->detectHardware();
                 $identity = $mikrotik->getSystemIdentity();
 
-                // Recommendation Logic
-                $recommendation = [
-                    'protocol' => $hardware['is_v7'] ? 'wireguard' : 'sstp',
-                    'reason' => $hardware['is_v7'] ? 'RouterOS v7 detected. WireGuard is highly recommended for speed and stability.' : 'RouterOS v6 detected. SSTP is the most stable link for legacy hardware.',
-                    'badge' => $hardware['is_v7'] ? 'MODERN_V7' : 'LEGACY_V6'
-                ];
+                // Recommendation Logic (Aligned with User Refinement)
+                if ($hardware['is_v7']) {
+                    $recommendation = [
+                        'protocol' => 'wireguard',
+                        'reason' => 'RouterOS v7 detected. System will auto-push WireGuard configuration.',
+                        'badge' => 'AUTO_V7'
+                    ];
+                } else {
+                    $hasPublic = $request->input('has_public_ip', '1') == '1';
+                    $recommendation = [
+                        'protocol' => 'sstp',
+                        'reason' => $hasPublic ? 'Public IP detected. System will auto-push SSTP configuration.' : 'Private IP/NAT detected. Manual Script (< 10 lines) will be provided on save.',
+                        'badge' => $hasPublic ? 'AUTO_V6' : 'MANUAL_V6'
+                    ];
+                }
 
                 return response()->json([
                     'success' => true,
@@ -241,11 +250,14 @@ class RouterController extends Controller
             $vpn = new \App\Services\VpnService();
             $vpn->provision($router);
 
+            $isManual = ($router->ros_version === 'v6' && !$router->has_public_ip);
+
             return response()->json([
                 'success' => true,
-                'message' => "Provisioning successful! Router is now linked via {$router->vpn_protocol}.",
+                'message' => $isManual ? "Manual Setup Script Generated!" : "Provisioning successful! Router is now linked via {$router->vpn_protocol}.",
                 'protocol' => $router->vpn_protocol,
-                'script' => ($router->vpn_protocol === 'sstp' && !$router->has_public_ip) ? $vpn->generateMikrotikScript($router) : null
+                'is_manual' => $isManual,
+                'script' => $isManual ? $vpn->generateMikrotikScript($router) : null
             ]);
 
         } catch (\Exception $e) {

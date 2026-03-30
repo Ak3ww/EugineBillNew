@@ -193,6 +193,43 @@
 
 @push('scripts')
 <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const rosToggles = document.querySelectorAll('input[name="ros_version"]');
+        const ipToggles = document.querySelectorAll('input[name="has_public_ip"]');
+        
+        const updateMode = () => {
+            const ros = document.querySelector('input[name="ros_version"]:checked').value;
+            const hasPublic = document.querySelector('input[name="has_public_ip"]:checked').value;
+            const pPreview = document.getElementById('protocol_preview');
+            const pText = document.getElementById('protocol_text');
+            const pIcon = document.getElementById('protocol_icon');
+
+            // Force ROS v7 to Public IP (Standard for WireGuard Auto)
+            if (ros === 'v7') {
+                document.querySelector('input[name="has_public_ip"][value="1"]').checked = true;
+                ipToggles.forEach(t => t.disabled = true);
+                pPreview.classList.remove('hidden');
+                pText.innerHTML = 'System will Auto-Link via <span class="text-brand-indigo underline">WIREGUARD</span>';
+                pIcon.innerHTML = '<i data-lucide="zap" class="w-5 h-5"></i>';
+            } else {
+                ipToggles.forEach(t => t.disabled = false);
+                pPreview.classList.remove('hidden');
+                if (hasPublic === '1') {
+                    pText.innerHTML = 'System will Auto-Link via <span class="text-emerald-500 underline">API_DIRECT</span>';
+                    pIcon.innerHTML = '<i data-lucide="zap" class="w-5 h-5"></i>';
+                } else {
+                    pText.innerHTML = 'Follow <span class="text-warning-amber underline">MANUAL_SCRIPT</span> on Save';
+                    pIcon.innerHTML = '<i data-lucide="terminal" class="w-5 h-5"></i>';
+                }
+            }
+            lucide.createIcons();
+        };
+
+        rosToggles.forEach(t => t.addEventListener('change', updateMode));
+        ipToggles.forEach(t => t.addEventListener('change', updateMode));
+        updateMode();
+    });
+
     function submitConfig(btn) {
         const originalContent = btn.innerHTML;
         btn.disabled = true;

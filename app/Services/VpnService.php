@@ -25,7 +25,7 @@ class VpnService
      */
     public function provision(Router $router)
     {
-        $protocol = ($router->ros_version === 'v7' && $router->has_public_ip) ? 'wireguard' : 'sstp';
+        $protocol = ($router->ros_version === 'v7') ? 'wireguard' : 'sstp';
         $tunnelIp = $this->assignTunnelIp($router);
 
         if ($protocol === 'wireguard') {
@@ -177,8 +177,24 @@ class VpnService
         $user = $details['username'] ?? 'temp';
         $pass = $details['password'] ?? 'temp';
         $vps = $this->vpsPublicIp;
+        $radiusIp = $this->baseSubnet . '.1'; // The VPN Gateway / Radius IP
+        $radiusSecret = env('RADIUS_NAS_SECRET', 'testing123');
+        $id = "EB-" . strtoupper(Str::slug($router->name));
 
-        return "/interface sstp-client add name=sstp-euginebill connect-to=$vps user=$user password=$pass profile=default-encryption add-default-route=no verify-server-certificate=no comment=\"Managed by EugineBill Central\"";
+        $cmds = [
+            "# 1. Setup VPN Node Identity",
+            "/system identity set name=\"$id\"",
+            "# 2. Establish Secure VPN Pulse Tunnel",
+            "/interface sstp-client add name=sstp-euginebill connect-to=$vps user=$user password=$pass profile=default-encryption add-default-route=no verify-server-certificate=no comment=\"Managed by EugineBill Central\"",
+            "# 3. Configure RADIUS Control Layer",
+            "/radius add address=$radiusIp secret=\"$radiusSecret\" service=ppp,hotspot timeout=2s comment=\"EugineBill-Radius\"",
+            "# 4. Link PPP Auth to RADIUS Infrastructure",
+            "/ppp aaa set use-radius=yes interim-update=2m",
+            "# 5. Deploy Real-time Pulse Watchdog (Failover)",
+            "/tool netwatch add host=$radiusIp interval=30s timeout=2s comment=\"EugineBill-Radius-Watchdog\" down-script=\"/log warning \\\"RADIUS_NODE_DOWN: Switching to LOCAL-AUTH\\\"; /ppp aaa set use-radius=no\" up-script=\"/log info \\\"RADIUS_NODE_UP: Restoring REMOTE-AUTH\\\"; /ppp aaa set use-radius=yes\""
+        ];
+
+        return implode("\n", $cmds);
     }
 
     /**
