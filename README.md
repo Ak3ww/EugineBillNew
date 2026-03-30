@@ -50,8 +50,8 @@ Re-design antarmuka spektakuler di kelas aplikasi Enterprise Saas.
 
 1. **Unduh Repositori & Masuk ke Folder Proyek**
    ```bash
-   git clone https://github.com/ORGANIZATION/EugineBill.git
-   cd EugineBill
+   git clone https://github.com/Ak3ww/EugineBillNew.git
+   cd EugineBillNew
    ```
 
 2. **Install Semua Dependencies**

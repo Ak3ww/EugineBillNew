@@ -1,13 +1,13 @@
-# Jalankan script ini SETELAH "docker compose up -d --build" selesai dan container gembok-app running.
+# Jalankan script ini SETELAH "docker compose up -d --build" selesai dan container euginebill-app running.
 # Usage: .\run-setup-after-docker.ps1
 
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
-Write-Host "Cek container gembok-app..." -ForegroundColor Cyan
-$running = docker ps -q -f "name=gembok-app" 2>$null
+Write-Host "Cek container euginebill-app..." -ForegroundColor Cyan
+$running = docker ps -q -f "name=euginebill-app" 2>$null
 if (-not $running) {
-    Write-Host "Container gembok-app belum ada atau belum running." -ForegroundColor Red
+    Write-Host "Container euginebill-app belum ada atau belum running." -ForegroundColor Red
     Write-Host "Jalankan dulu: docker compose up -d --build" -ForegroundColor Yellow
     Write-Host "Tunggu sampai build selesai (bisa 5-10 menit), lalu jalankan script ini lagi." -ForegroundColor Yellow
     exit 1
@@ -59,5 +59,5 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host ""
 Write-Host "Setup selesai." -ForegroundColor Green
 Write-Host "Buka browser: http://localhost:8080" -ForegroundColor Green
-Write-Host "Login admin: admin@gembok.com / admin123" -ForegroundColor Green
+Write-Host "Login admin: admin@euginebill.com / admin123" -ForegroundColor Green
 Write-Host "phpMyAdmin: http://localhost:8081" -ForegroundColor Gray

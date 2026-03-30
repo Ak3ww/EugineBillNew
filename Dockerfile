@@ -1,7 +1,7 @@
 # Base: Alpine + PHP 8.3 FPM (ringan, sering lebih cocok di Windows/ARM)
 FROM --platform=linux/amd64 php:8.3-fpm-alpine AS app
 
-ARG user=gembok
+ARG user=euginebill
 ARG uid=1000
 
 # Dependensi + ekstensi PHP (apk = Alpine package manager)
