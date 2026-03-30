@@ -40,6 +40,7 @@ auth_mschap_v2
 ippool
 chap-secrets
 iprange
+radius
 
 [log]
 log-file=/var/log/accel-ppp/accel-ppp.log
@@ -73,6 +74,13 @@ gw-ip-address=${LOCAL_IP:-192.168.100.1}
 [iprange]
 0.0.0.0/0
 127.0.0.1
+
+[radius]
+server=euginebill-radius,testing123,auth-port=1812,acct-port=1813
+dae-server=0.0.0.0:1700,testing123
+verbose=1
+timeout=5
+max-try=3
 EOF
 
 # 6. Tambahkan User ke chap-secrets
