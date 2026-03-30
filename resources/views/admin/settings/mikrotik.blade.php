@@ -190,8 +190,7 @@
     function provisionRouter(routerId) {
         if (!confirm('Deploy VPN Tunnel to this infrastructure?')) return;
 
-        window.dispatchEvent(new CustomEvent('open-modal-modal-provision'));
-
+        // Perform fetch first (for Manual it will be fast, for Auto it will start)
         fetch(`/admin/settings/mikrotik/routers/${routerId}/provision`, {
             method: 'POST',
             headers: {
@@ -201,22 +200,27 @@
         })
         .then(response => response.json())
         .then(data => {
-            window.dispatchEvent(new CustomEvent('close-modal-modal-provision'));
-            
-            if (data.status === 'success') {
-                if (data.script) {
+            if (data.success) {
+                if (data.is_manual && data.script) {
+                    // Manual Case: Just show script modal
                     document.getElementById('vpn_script_content').innerText = data.script;
                     window.dispatchEvent(new CustomEvent('open-modal-modal-vpn-script'));
                 } else {
-                    alert('VPN Provisioned successfully! Interface established on Mikrotik.');
-                    location.reload();
+                    // Auto Case: Show Provisioning Hub and then success
+                    window.dispatchEvent(new CustomEvent('open-modal-modal-provision'));
+                    setTimeout(() => {
+                        window.dispatchEvent(new CustomEvent('close-modal-modal-provision'));
+                        window.dispatchEvent(new CustomEvent('toast', {
+                            detail: { message: data.message || 'Provisioned successfully!', type: 'success' }
+                        }));
+                        setTimeout(() => location.reload(), 2000);
+                    }, 1500);
                 }
             } else {
                 alert('Provisioning Failed: ' + data.message);
             }
         })
         .catch(err => {
-            window.dispatchEvent(new CustomEvent('close-modal-modal-provision'));
             alert('A system error occurred during provisioning.');
         });
     }
