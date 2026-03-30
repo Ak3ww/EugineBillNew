@@ -94,7 +94,7 @@
 
                 <!-- Actions -->
                 <div class="pt-2 flex flex-col gap-2.5">
-                    <x-enterprise.button onclick="provisionRouter('{{ $r->id }}')" variant="secondary" size="sm" class="w-full justify-center gap-3 px-5 font-headings py-3 bg-brand-indigo/5 hover:bg-brand-indigo/10 border-brand-indigo/20 group/btn shadow-sm transition-all duration-300 text-brand-indigo">
+                    <x-enterprise.button onclick="provisionRouter('{{ $r->id }}', '{{ $r->ros_version }}', {{ $r->has_public_ip ? 1 : 0 }})" variant="secondary" size="sm" class="w-full justify-center gap-3 px-5 font-headings py-3 bg-brand-indigo/5 hover:bg-brand-indigo/10 border-brand-indigo/20 group/btn shadow-sm transition-all duration-300 text-brand-indigo">
                         <i data-lucide="zap" class="w-4 h-4 text-brand-indigo animate-pulse"></i>
                         <span class="text-[10px] font-black uppercase tracking-widest">Provision VPN ⚡</span>
                     </x-enterprise.button>
@@ -189,10 +189,15 @@
 @push('scripts')
 <script>
     // PROVISION VPN
-    function provisionRouter(routerId) {
-        if (!confirm('Deploy VPN Tunnel to this infrastructure?')) return;
+    function provisionRouter(routerId, version = null, hasPublic = null) {
+        // Skip confirmation ONLY for v6 NAT (Manual)
+        const isManual = (version === 'v6' && hasPublic === 0);
+        
+        if (!isManual) {
+            if (!confirm('Deploy VPN Tunnel to this infrastructure?')) return;
+        }
 
-        // Perform fetch first (for Manual it will be fast, for Auto it will start)
+        // Perform fetch first
         fetch(`/admin/settings/mikrotik/routers/${routerId}/provision`, {
             method: 'POST',
             headers: {
