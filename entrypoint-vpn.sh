@@ -19,6 +19,7 @@ sstp
 auth_mschap_v2
 ippool
 chap-secrets
+iprange
 
 [log]
 log-file=/var/log/accel-ppp/accel-ppp.log
