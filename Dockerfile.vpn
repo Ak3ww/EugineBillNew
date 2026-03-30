@@ -30,6 +30,7 @@ RUN apt-get update && apt-get install -y \
     wireguard-tools \
     liblua5.1-0 \
     libpcre2-8-0 \
+    libpcre3 \
     openssl \
     ca-certificates \
     stunnel4 \
