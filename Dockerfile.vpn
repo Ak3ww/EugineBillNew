@@ -12,11 +12,12 @@ RUN apt-get update && apt-get install -y \
     zlib1g-dev \
     libsnmp-dev \
     libreadline-dev \
+    libpcre3-dev \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /opt/accel-ppp-src
 RUN git clone https://github.com/accel-ppp/accel-ppp.git .
 
-RUN mkdir build && cd build && cmake -DBUILD_IPOE_DRIVER=FALSE -B . -S .. -DCMAKE_INSTALL_PREFIX=/usr -DLUA=TRUE -DSSTP=TRUE && make -j$(nproc) && make install && ls -l /usr/sbin/accel-pppd
+RUN mkdir build && cd build && cmake -DBUILD_IPOE_DRIVER=FALSE -B . -S .. -DCMAKE_INSTALL_PREFIX=/usr -DLUA=TRUE -DSSTP=TRUE -DIPRANGE=TRUE && make -j$(nproc) && make install && ls -l /usr/sbin/accel-pppd
 
 # STAGE 2: Final Image
 FROM debian:bookworm-slim
