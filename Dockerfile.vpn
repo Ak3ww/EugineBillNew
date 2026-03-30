@@ -6,9 +6,11 @@ RUN apt-get update && apt-get install -y \
     cmake \
     gcc \
     git \
-    libpcre2-dev \
+    pkg-config \
     libssl-dev \
+    libpcre3-dev \
     liblua5.1-0-dev \
+    libreadline-dev \
     zlib1g-dev \
     libsnmp-dev \
     libreadline-dev \
@@ -19,7 +21,9 @@ RUN git clone https://github.com/accel-ppp/accel-ppp.git .
 
 # Force rebuild to ensure iprange module is compiled
 RUN echo "Busting cache for iprange build..."
-RUN mkdir build && cd build && cmake -DBUILD_IPOE_DRIVER=FALSE -B . -S .. -DCMAKE_INSTALL_PREFIX=/usr -DLUA=TRUE -DSSTP=TRUE -DIPRANGE=TRUE && make -j$(nproc) && make install && ls -l /usr/sbin/accel-pppd
+RUN mkdir build && cd build && cmake -DBUILD_IPOE_DRIVER=FALSE -B . -S .. -DCMAKE_INSTALL_PREFIX=/usr -DLUA=TRUE -DSSTP=TRUE -DIPRANGE=TRUE && \
+    make -j$(nproc) && make install && \
+    find /usr -name "*iprange*"
 
 # STAGE 2: Final Image
 FROM debian:bullseye-slim
