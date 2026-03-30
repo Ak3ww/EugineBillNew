@@ -39,6 +39,7 @@ sstp
 auth_mschap_v2
 ippool
 chap-secrets
+iprange
 
 [log]
 log-file=/var/log/accel-ppp/accel-ppp.log
@@ -68,6 +69,10 @@ range=${REMOTE_IP_RANGE:-192.168.100.2-100}
 
 [chap-secrets]
 gw-ip-address=${LOCAL_IP:-192.168.100.1}
+
+[client-ip-range]
+0.0.0.0/0
+127.0.0.1
 EOF
 
 # 6. Tambahkan User ke chap-secrets
