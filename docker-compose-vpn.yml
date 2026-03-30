@@ -11,7 +11,7 @@ services:
     cap_add:
       - NET_ADMIN
     ports:
-      - "444:443"      # SSTP Port
+      - "443:443"      # SSTP Port
       - "51820:51820/udp" # WireGuard Port
     environment:
       - USERNAME=${VPN_USER:-mikrotik_node}

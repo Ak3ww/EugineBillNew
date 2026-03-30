@@ -64,4 +64,4 @@ fi
 
 # 6. Jalankan SSTP Server (Foreground)
 echo "🚀 Starting SSTP Server (accel-pppd)..."
-exec /usr/bin/accel-pppd -c /etc/accel-ppp.conf
+exec /usr/sbin/accel-pppd -c /etc/accel-ppp.conf
