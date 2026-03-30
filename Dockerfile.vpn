@@ -16,6 +16,9 @@ RUN apt-get update && apt-get install -y \
     libsnmp-dev \
     libnetfilter-conntrack-dev \
     libnfnetlink-dev \
+    libmnl-dev \
+    libnl-3-dev \
+    libnl-genl-3-dev \
     libcap-dev \
     && rm -rf /var/lib/apt/lists/*
 
