@@ -166,19 +166,48 @@
     </x-enterprise.tactical-modal>
 
     {{-- Modal VPN Script --}}
-    <x-enterprise.tactical-modal id="modal-vpn-script" title="VPN Bootstrap Script" subtitle="Manual NAT Traversal" icon="code" maxWidth="md">
-        <div class="p-8 space-y-6">
-            <div class="bg-brand-indigo/5 border border-brand-indigo/10 rounded-3xl p-6">
-                <p class="text-[11px] font-bold text-brand-indigo/80 uppercase tracking-tight leading-relaxed italic mb-4">
-                    Copy and execute this script in your Mikrotik terminal to establish the SSTP tunnel.
-                </p>
-                <div class="relative group">
-                    <pre id="vpn_script_content" class="bg-gray-900 text-white p-6 rounded-2xl text-[11px] font-mono leading-relaxed break-all whitespace-pre-wrap selection:bg-brand-indigo selection:text-white"></pre>
-                    <x-enterprise.button onclick="copyVpnScript()" variant="secondary" size="sm" class="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity bg-white/10 hover:bg-white/20 text-white border-white/10">
-                        <i data-lucide="copy" class="w-3 h-3"></i>
-                    </x-enterprise.button>
+    <x-enterprise.tactical-modal id="modal-vpn-script" title="VPN Bootstrap Script" subtitle="Manual NAT Traversal" icon="code" maxWidth="lg">
+        <div class="p-8 space-y-8">
+            <!-- Instruction Steps -->
+            <div class="space-y-4">
+                <h4 class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 italic">Quick Deployment Guide</h4>
+                <div class="grid grid-cols-1 gap-3">
+                    <div class="flex items-center gap-4 bg-slate-50 border border-slate-100 p-4 rounded-2xl group hover:border-brand-indigo/30 transition-all duration-300">
+                        <div class="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-xs font-black text-slate-400 group-hover:text-brand-indigo group-hover:border-brand-indigo/20 transition-colors">01</div>
+                        <p class="text-[11px] font-medium text-slate-600 font-outfit">Open <span class="font-bold text-slate-900 underline decoration-brand-indigo/30">Winbox</span> and access your Mikrotik terminal.</p>
+                    </div>
+                    <div class="flex items-center gap-4 bg-slate-50 border border-slate-100 p-4 rounded-2xl group hover:border-brand-indigo/30 transition-all duration-300">
+                        <div class="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-xs font-black text-slate-400 group-hover:text-brand-indigo group-hover:border-brand-indigo/20 transition-colors">02</div>
+                        <p class="text-[11px] font-medium text-slate-600 font-outfit">Click the <span class="font-bold text-brand-indigo italic">COPY</span> button below to grab the unique bootstrap script.</p>
+                    </div>
+                    <div class="flex items-center gap-4 bg-slate-50 border border-slate-100 p-4 rounded-2xl group hover:border-brand-indigo/30 transition-all duration-300">
+                        <div class="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-xs font-black text-slate-400 group-hover:text-brand-indigo group-hover:border-brand-indigo/20 transition-colors">03</div>
+                        <p class="text-[11px] font-medium text-slate-600 font-outfit"><span class="font-bold text-success-emerald">PASTE</span> (Right Click) in the terminal and hit Enter to establish the link.</p>
+                    </div>
                 </div>
             </div>
+
+            <!-- Script Area -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between px-1">
+                    <span class="text-[10px] font-black uppercase tracking-[0.2em] text-brand-indigo italic">Unique Bootstrap Script</span>
+                    <button id="copy_btn" onclick="copyVpnScript()" class="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-brand-indigo hover:text-brand-indigo-dark transition-all group/copy">
+                        <i id="copy_icon" data-lucide="copy" class="w-3.5 h-3.5 group-hover/copy:scale-110 transition-transform"></i>
+                        <span id="copy_text">COPY SCRIPT</span>
+                    </button>
+                </div>
+                <div class="relative group">
+                    <pre id="vpn_script_content" class="bg-gray-900 text-white p-8 rounded-3xl text-[11px] font-mono leading-relaxed break-all whitespace-pre-wrap selection:bg-brand-indigo selection:text-white border border-white/5 shadow-2xl"></pre>
+                </div>
+            </div>
+
+            <div class="bg-warning-amber/5 border border-warning-amber/10 p-5 rounded-2xl flex items-start gap-4">
+                <i data-lucide="info" class="w-5 h-5 text-warning-amber shrink-0"></i>
+                <p class="text-[11px] font-medium text-warning-amber/80 leading-relaxed italic font-outfit">
+                    Note: Once the script is executed, the dashboard will automatically detect the connection and turn <span class="text-success-emerald font-black underline decoration-success-emerald/30">Active</span>.
+                </p>
+            </div>
+            
             <x-enterprise.button onclick="window.dispatchEvent(new CustomEvent('close-modal-modal-vpn-script'))" variant="ghost" class="w-full">
                 {{ __('messages.close') }}
             </x-enterprise.button>
@@ -234,8 +263,31 @@
 
     function copyVpnScript() {
         const text = document.getElementById('vpn_script_content').innerText;
+        const btn = document.getElementById('copy_btn');
+        const icon = document.getElementById('copy_icon');
+        const span = document.getElementById('copy_text');
+        
         navigator.clipboard.writeText(text).then(() => {
-            alert('Script copied to clipboard!');
+            const originalIcon = icon.getAttribute('data-lucide');
+            const originalText = span.innerText;
+            
+            // Success State
+            span.innerText = 'COPIED!';
+            span.classList.add('text-success-emerald');
+            icon.setAttribute('data-lucide', 'check');
+            lucide.createIcons();
+            
+            window.dispatchEvent(new CustomEvent('toast', {
+                detail: { message: 'Script copied to clipboard!', type: 'success' }
+            }));
+            
+            // Reset State after 2s
+            setTimeout(() => {
+                span.innerText = originalText;
+                span.classList.remove('text-success-emerald');
+                icon.setAttribute('data-lucide', originalIcon);
+                lucide.createIcons();
+            }, 2000);
         });
     }
 
