@@ -51,10 +51,10 @@
     </style>
 </head>
 <body class="bg-[#f8fafc] text-saas-text-body antialiased selection:bg-brand-indigo/10 selection:text-brand-indigo overflow-x-hidden" 
-      x-data="{ sidebarCollapsed: false, mobileMenuOpen: false }">
+      x-data="{ sidebarCollapsed: window.innerWidth < 1280, mobileMenuOpen: false }">
     
     <!-- Navigation Sidebar (Desktop Rail) -->
-    <aside class="fixed inset-y-0 left-0 z-50 bg-white border-r border-slate-200 transition-all duration-500 ease-in-out flex flex-col group overflow-hidden shadow-layered"
+    <aside class="fixed inset-y-0 left-0 z-50 bg-white border-r border-slate-200 transition-all duration-500 ease-in-out hidden lg:flex flex-col group overflow-hidden shadow-layered"
            :class="sidebarCollapsed ? 'w-20' : 'w-72'">
         
         <!-- Brand Header -->
