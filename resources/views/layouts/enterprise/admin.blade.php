@@ -282,11 +282,11 @@
              </div>
 
              <div class="flex-1 space-y-2 overflow-y-auto no-scrollbar">
-                <x-enterprise.nav-item icon="layout-dashboard" label="Dashboard" route="admin.dashboard" :active="request()->routeIs('admin.dashboard')" />
-                <x-enterprise.nav-item icon="users" label="Subscribers" route="admin.customers.index" :active="request()->routeIs('admin.customers.*')" />
-                <x-enterprise.nav-item icon="file-text" label="Billing" route="admin.invoices.index" :active="request()->routeIs('admin.invoices.*')" />
-                <x-enterprise.nav-item icon="router" label="Infrastructure" route="admin.mikrotik.index" :active="request()->routeIs('admin.mikrotik.*')" />
-                <x-enterprise.nav-item icon="settings" label="System Control" route="admin.settings" :active="request()->routeIs('admin.settings')" />
+                <x-enterprise.nav-item icon="layout-dashboard" label="{{ __('messages.dashboard') }}" route="admin.dashboard" :active="request()->routeIs('admin.dashboard')" collapsed="false" />
+                <x-enterprise.nav-item icon="users" label="{{ __('messages.nav_subscribers') }}" route="admin.customers.index" :active="request()->routeIs('admin.customers.*')" collapsed="false" />
+                <x-enterprise.nav-item icon="file-text" label="{{ __('messages.nav_billing') }}" route="admin.invoices.index" :active="request()->routeIs('admin.invoices.*')" collapsed="false" />
+                <x-enterprise.nav-item icon="router" label="{{ __('messages.nav_mikrotik') }}" route="admin.mikrotik.index" :active="request()->routeIs('admin.mikrotik.*')" collapsed="false" />
+                <x-enterprise.nav-item icon="settings-2" label="{{ __('messages.nav_integrations') }}" route="admin.settings.integrations" :active="request()->routeIs('admin.settings.integrations')" collapsed="false" />
              </div>
 
              <div class="mt-auto pt-8 border-t border-slate-100">
