@@ -9,58 +9,71 @@ import { useState } from 'react'
 const plans = [
   {
     id: 1,
-    name: 'Home Basic',
-    description: 'Cocok untuk kebutuhan harian, browsing, dan media sosial.',
+    name: 'PAKET HEMAT',
+    description: 'Ideal untuk kebutuhan harian 1-4 device keluarga kecil.',
     monthlyPrice: '150.000',
     yearlyPrice: '1.500.000',
-    speed: '10 Mbps',
+    speed: '20 Mbps',
     features: [
-      'Unlimited Quota (FUP)',
-      'Stable Connection',
-      'Free Installation',
-      '24/7 Support Chat',
-      'Shared IP Address'
+      'Internet UNLIMITED',
+      'Termasuk ONT/Modem',
+      'Gratis Instalasi',
+      'Harga Flat & Net',
+      '24/7 Support Fast Respon'
     ],
     cta: 'Daftar Sekarang',
     popular: false
   },
   {
     id: 2,
-    name: 'Gamer Pro',
-    description: 'Optimasi latency rendah untuk gaming dan streaming 4K.',
-    monthlyPrice: '250.000',
-    yearlyPrice: '2.500.000',
+    name: 'PAKET SPESIAL',
+    description: 'Koneksi stabil mendasar untuk 1-6 device bersamaan.',
+    monthlyPrice: '180.000',
+    yearlyPrice: '1.800.000',
     speed: '30 Mbps',
     features: [
-      'Dedicated Game Priority',
-      'Low Latency Routing',
-      'Unlimited Quota',
-      'Priority Support',
-      'Public IP Dynamic',
-      'Free Router Upgrade'
+      'Interner UNLIMITED',
+      'Optimasi Latency',
+      'Gratis Instalasi & ONT',
+      'Ideal untuk 1-6 Device',
+      'Harga Termasuk PPN'
     ],
     cta: 'Daftar Sekarang',
-    popular: true,
-    includesPrevious: 'Semua fitur Basic, plus'
+    popular: true
   },
   {
     id: 3,
-    name: 'Business Elite',
-    description: 'Solusi korporat dengan uptime guarantee dan SLA tinggi.',
-    monthlyPrice: '450.000',
-    yearlyPrice: '4.500.000',
+    name: 'PAKET PREMIUM',
+    description: 'Performa tinggi untuk 1-7 device, streaming 4K & Zoom lancar.',
+    monthlyPrice: '200.000',
+    yearlyPrice: '2.000.000',
     speed: '50 Mbps',
     features: [
-      '99.9% Uptime SLA',
-      'Dedicated Bandwidth 1:1',
-      'Public IP Static /29',
-      'Managed Router Services',
-      'Dedicated Account Manager',
-      'On-site Technical Support'
+      'High Priority Bandwidth',
+      'Low Latency Routing',
+      'Gratis Instalasi & ONT',
+      'Ideal untuk 1-7 Device',
+      'Unlimited Quota (No FUP)'
     ],
-    cta: 'Hubungi Kami',
-    popular: false,
-    includesPrevious: 'Semua fitur Pro, plus'
+    cta: 'Daftar Sekarang',
+    popular: false
+  },
+  {
+    id: 4,
+    name: 'PAKET PLATINUM',
+    description: 'Kecepatan maksimal untuk 1-9+ device, gaming & heavy download.',
+    monthlyPrice: '250.000',
+    yearlyPrice: '2.500.000',
+    speed: '75 Mbps',
+    features: [
+      'Max Velocity 75 Mbps',
+      'Dedicated Routing Priority',
+      'Gratis Instalasi & ONT',
+      'Ideal untuk 1-9 Device',
+      'Layanan Support VIP'
+    ],
+    cta: 'Daftar Sekarang',
+    popular: false
   }
 ]
 
@@ -123,7 +136,7 @@ export function PricingSection() {
         {/* Pricing Cards */}
         <div className="mx-auto max-w-6xl">
           <div className="rounded-xl border">
-            <div className="grid lg:grid-cols-3">
+            <div className="grid lg:grid-cols-4">
               {plans.map((plan, index) => (
                 <div
                   key={index}
@@ -167,11 +180,6 @@ export function PricingSection() {
                   {/* Features */}
                   <div>
                     <ul role="list" className="space-y-3 text-sm">
-                      {plan.includesPrevious && (
-                        <li className="flex items-center gap-3 font-medium">
-                          {plan.includesPrevious}:
-                        </li>
-                      )}
                       {plan.features.map((feature, featureIndex) => (
                         <li key={featureIndex} className="flex items-center gap-3">
                           <Check className="text-muted-foreground size-4 flex-shrink-0" strokeWidth={2.5} />

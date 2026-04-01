@@ -1,8 +1,7 @@
 "use client"
 
-import { ArrowRight, Play, Star } from 'lucide-react'
+import { ArrowRight, Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { DotPattern } from '@/components/dot-pattern'
 import { assetUrl } from "@/lib/utils"
 
@@ -17,27 +16,23 @@ export function HeroSection() {
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
         <div className="mx-auto max-w-4xl text-center">
-          {/* Announcement Badge */}
+          {/* EMG Logo */}
           <div className="mb-8 flex justify-center">
-            <Badge variant="outline" className="px-4 py-2 border-foreground">
-              <Star className="w-3 h-3 mr-2 fill-current" />
-              High-Velocity Network Infrastructure
-              <ArrowRight className="w-3 h-3 ml-2" />
-            </Badge>
+            <img src="/images/landing/logo-em.png" alt="EMG Logo" className="h-16 w-auto rounded-lg shadow-sm border border-primary/20" />
           </div>
 
           {/* Main Headline */}
-          <h1 className="mb-6 text-4xl font-bold tracking-tight sm:text-6xl lg:text-7xl">
+          <h1 className="mb-6 text-4xl font-bold tracking-tight sm:text-6xl lg:text-7xl text-foreground">
             Konektivitas
             <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
               {" "}Tanpa Batas{" "}
             </span>
-            untuk Era Digital
+            Solusi IT & Media
           </h1>
 
           {/* Subheading */}
           <p className="mx-auto mb-10 max-w-2xl text-lg text-muted-foreground sm:text-xl">
-            EMG (Eugine Media Group) menyediakan infrastruktur fiber optik berkecepatan tinggi dengan keandalan mission-critical dan performa tanpa kompromi.
+            Eugine Media Group (EMG) menghadirkan infrastruktur digital masa depan dengan layanan IT & Media terintegrasi untuk mendukung pertumbuhan bisnis Anda.
           </p>
 
           {/* CTA Buttons */}

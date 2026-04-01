@@ -6,42 +6,64 @@ import { Badge } from '@/components/ui/badge'
 
 type Testimonial = {
   name: string
-  packageName: string
-  quote: string
+  role: string
+  content: string
+  avatar: string
 }
 
 const testimonials: Testimonial[] = [
   {
-    name: 'Andi Wijaya',
-    packageName: 'Paket Gamer 30 Mbps',
-    quote: 'Internet paling stabil untuk mabar Mobile Legends. Ping selalu hijau di bawah 20ms. Mantap Eugine Media!',
+    name: 'Ahmad',
+    role: 'Pelanggan Internet',
+    content: 'Pengiriman dan Pemasangan sangat efisien dan telaten, produk tidak ada gangguan. Layanan internetnya stabil untuk WFH.',
+    avatar: 'A'
   },
   {
-    name: 'Siska Pratama',
-    packageName: 'Paket Home 10 Mbps',
-    quote: 'Sangat terbantu untuk WFH dan sekolah daring anak-anak. Harganya terjangkau banget buat kantong keluarga.',
+    name: 'Iyan37',
+    role: 'Pelanggan Servis IT',
+    content: 'Malem" laptop rusak butuh buat kerja, pengerjaan cepat, ditingal malem paginya bisa diambil. Sangat membantu saat darurat.',
+    avatar: 'I'
   },
   {
-    name: 'Rizky Ramadhan',
-    packageName: 'Paket Business 50 Mbps',
-    quote: 'Uptime-nya luar biasa. Sejak pasang EGM, cafe saya gak pernah dapet komplain wifi lemot lagi dari pelanggan.',
+    name: 'Cintya Dewi',
+    role: 'Corporate Client',
+    content: 'Order PC buat kebutuhan kantor, pengiriman cepat dan instalasi gratis barang bagus. Rekomendasi untuk pengadaan IT.',
+    avatar: 'C'
   },
   {
-    name: 'Budi Santoso',
-    packageName: 'Paket Gamer 30 Mbps',
-    quote: 'Streaming 4K lancar jaya tanpa buffering. Teknisi pasangnya juga rapi dan ramah.',
+    name: 'Wijaya Kusuma',
+    role: 'BSI Bogor',
+    content: 'Pemasangan UPS di BSI cabang Bogor, pengerjaan cepat dan bekerja dengan baik dan lancar. Teknisi sangat profesional.',
+    avatar: 'W'
   },
   {
-    name: 'Dewi Lestari',
-    packageName: 'Paket Home 10 Mbps',
-    quote: 'Layanannya responsif. Pernah ada kendala router, langsung dikirim teknisi di hari yang sama.',
+    name: 'Roby Kusna',
+    role: 'Pelanggan Hardware',
+    content: 'COD PC selernya santai ngejelasinnya juga jelas, barang sesuai dengan deskripsi. Transaksi aman dan nyaman.',
+    avatar: 'R'
   },
   {
-    name: 'Agus Setiawan',
-    packageName: 'Paket Business 50 Mbps',
-    quote: 'Bandwidth simetris sangat ngebantu buat upload file kerjaan yang gede-gede ke cloud server.',
-  },
+    name: 'Hayati Nur',
+    role: 'User Home Fiber',
+    content: 'Kabel Wifi putus tengah malem, kontak Admin teknisinya langsung dateng pelayanannya cepat. Supportnya luar biasa.',
+    avatar: 'H'
+  }
 ]
+
+const UserIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="h-full w-full opacity-60"
+  >
+    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+    <circle cx="12" cy="7" r="4" />
+  </svg>
+)
 
 export function TestimonialsSection() {
   return (
@@ -66,25 +88,18 @@ export function TestimonialsSection() {
                 <div className="flex items-start gap-4">
                   <Avatar className="bg-primary/10 text-primary size-12 shrink-0 border border-primary/20">
                     <AvatarFallback className="font-bold">
-                      {testimonial.name
-                        .split(' ')
-                        .map(n => n[0])
-                        .join('')}
+                      <UserIcon />
                     </AvatarFallback>
                   </Avatar>
 
                   <div className="min-w-0 flex-1">
-                    <a href="#" onClick={e => e.preventDefault()} className="cursor-pointer">
-                      <h3 className="font-bold hover:text-primary transition-colors">{testimonial.name}</h3>
-                    </a>
-                    <Badge variant="secondary" className="mt-1 text-[10px] font-black uppercase tracking-wider">
-                      {testimonial.packageName}
-                    </Badge>
+                    <h3 className="font-bold">{testimonial.name}</h3>
+                    <div className="text-xs text-muted-foreground">{testimonial.role}</div>
                   </div>
                 </div>
 
-                <blockquote className="mt-4">
-                  <p className="text-sm leading-relaxed text-balance">{testimonial.quote}</p>
+                <blockquote className="mt-4 text-sm leading-relaxed text-muted-foreground italic">
+                  "{testimonial.content}"
                 </blockquote>
               </CardContent>
             </Card>

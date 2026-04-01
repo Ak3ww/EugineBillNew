@@ -13,7 +13,7 @@
     ]
   },
   "resources/js/Landing/main.tsx": {
-    "file": "assets/main-Bs8wcG6S.js",
+    "file": "assets/main-p_xoX17F.js",
     "name": "main",
     "src": "resources/js/Landing/main.tsx",
     "isEntry": true,
@@ -24,11 +24,11 @@
       "resources/js/Landing/page.tsx"
     ],
     "css": [
-      "assets/main-CovRAwTw.css"
+      "assets/main-CgQKTCbN.css"
     ]
   },
   "resources/js/Landing/page.tsx": {
-    "file": "assets/page-qjDE-WjB.js",
+    "file": "assets/page-DcpIjAAr.js",
     "name": "page",
     "src": "resources/js/Landing/page.tsx",
     "isDynamicEntry": true,

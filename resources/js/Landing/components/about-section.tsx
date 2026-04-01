@@ -9,23 +9,23 @@ import { Layout, Crown, Zap, Users } from 'lucide-react'
 const values = [
   {
     icon: Layout,
-    title: 'Reliability',
-    description: 'Kami menjamin uptime jaringan yang stabil dengan dukungan infrastruktur fiber optik modern.'
+    title: 'IT & Network Service',
+    description: 'Pengelolaan infrastruktur jaringan (kabel optik, router, akses poin) dan pemeliharaan berkala.'
   },
   {
     icon: Zap,
-    title: 'Innovation',
-    description: 'Selalu mengikuti perkembangan teknologi terbaru untuk memberikan solusi IT yang paling efisien.'
+    title: 'PC & Laptop Repair',
+    description: 'Servis ahli untuk komputer, laptop, dan perangkat pendukung lainnya dengan diagnosa tepat.'
   },
   {
     icon: Users,
-    title: 'Customer Centric',
-    description: 'Kepuasan pelanggan adalah prioritas utama kami dengan dukungan teknis yang responsif 24/7.'
+    title: '24/7 Support',
+    description: 'Layanan bantuan pelanggan 24 jam untuk identifikasi masalah dan solusi kebutuhan digital Anda.'
   },
   {
     icon: Crown,
-    title: 'Local Presence',
-    description: 'Hadir lebih dekat dengan masyarakat untuk memberikan layanan internet berkualitas bagi semua.'
+    title: 'Supplier Hardware',
+    description: 'Pengadaan berbagai macam perangkat keras IT berkualitas mulai dari PC hingga aksesoris.'
   }
 ]
 
