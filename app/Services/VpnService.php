@@ -110,19 +110,11 @@ class VpnService
     }
 
     /**
-     * @deprecated Use provisionL2tp
-     */
-    protected function provisionSstp(Router $router, $tunnelIp)
-    {
-        return $this->provisionL2tp($router, $tunnelIp);
-    }
-
-    /**
      * SYNC: Write chap-secrets from all linked routers
      */
     public function syncVpnSecrets()
     {
-        $routers = Router::whereIn('vpn_protocol', ['sstp', 'l2tp'])->where('vpn_status', 'linked')->get();
+        $routers = Router::where('vpn_protocol', 'l2tp')->where('vpn_status', 'linked')->get();
         $content = "# Managed by EugineBill Central\n";
         
         // Add default admin from .env
@@ -137,7 +129,7 @@ class VpnService
             }
         }
 
-        $path = base_path('vpn/sstp/chap-secrets');
+        $path = base_path('vpn/l2tp/chap-secrets');
         File::ensureDirectoryExists(dirname($path));
         File::put($path, $content);
         
@@ -183,7 +175,7 @@ class VpnService
             return $this->generateWireGuardScript($router);
         }
 
-        if ($router->vpn_protocol !== 'l2tp' && $router->vpn_protocol !== 'sstp') return [];
+        if ($router->vpn_protocol !== 'l2tp') return [];
 
         $details = $router->vpn_details;
         $user = $details['username'] ?? 'temp';

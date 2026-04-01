@@ -1,6 +1,6 @@
 #!/bin/bash
 # =================================================================
-# 🚨 EUGINEBILL EMERGENCY TERMINATOR (SSTP & WIREGUARD)
+# 🚨 EUGINEBILL EMERGENCY TERMINATOR (L2TP & WIREGUARD)
 # =================================================================
 
 echo "🚨 MEMULAI PROTOKOL DARURAT: MEMATIKAN VPN..."

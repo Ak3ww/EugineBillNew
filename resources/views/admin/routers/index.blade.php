@@ -124,7 +124,7 @@
                                 <span class="text-[9px] font-outfit font-black text-slate-900 uppercase tracking-widest italic">MODERN_WG_V7</span>
                             @else
                                 <span class="w-2 h-2 rounded-full bg-warning-amber shadow-glow-amber"></span>
-                                <span class="text-[9px] font-outfit font-black text-slate-900 uppercase tracking-widest italic">LEGACY_SSTP_V6</span>
+                                <span class="text-[9px] font-outfit font-black text-slate-900 uppercase tracking-widest italic">TUNNEL_L2TP_V6</span>
                             @endif
                         </div>
                     @else

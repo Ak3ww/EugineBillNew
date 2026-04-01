@@ -210,8 +210,8 @@ class RouterController extends Controller
                 } else {
                     $hasPublic = $request->input('has_public_ip', '1') == '1';
                     $recommendation = [
-                        'protocol' => 'sstp',
-                        'reason' => $hasPublic ? 'Public IP detected. System will auto-push SSTP configuration.' : 'Private IP/NAT detected. Manual Script (< 10 lines) will be provided on save.',
+                        'protocol' => 'l2tp',
+                        'reason' => $hasPublic ? 'Public IP detected. System will auto-push L2TP configuration.' : 'Private IP/NAT detected. Manual Script (< 10 lines) will be provided on save.',
                         'badge' => $hasPublic ? 'AUTO_V6' : 'MANUAL_V6'
                     ];
                 }

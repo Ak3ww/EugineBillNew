@@ -215,13 +215,7 @@ class MikrotikService
         }
     }
 
-    /**
-     * PROVISION SSTP (For ROS v6/Legacy) - DEPRECATED
-     */
-    public function setupSSTP(string $vpsPublicIp, string $vpnUser, string $vpnPass)
-    {
-        return $this->setupL2TP($vpsPublicIp, $vpnUser, $vpnPass);
-    }
+    // setupSSTP has been removed as part of the move to L2TP.
 
     /**
      * PING TARGET (For Signal Heartbeat)

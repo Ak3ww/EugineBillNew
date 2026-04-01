@@ -69,7 +69,7 @@
                                     <i data-lucide="shield-check" class="w-6 h-6"></i>
                                 </div>
                                 <div>
-                                    <h4 class="text-[11px] font-headings font-black text-brand-indigo uppercase tracking-widest leading-none mb-1.5">SSTP_GATEWAY_INTEGRITY</h4>
+                                    <h4 class="text-[11px] font-headings font-black text-brand-indigo uppercase tracking-widest leading-none mb-1.5">L2TP_GATEWAY_INTEGRITY</h4>
                                     <div class="flex items-center gap-2">
                                         <div class="w-1.5 h-1.5 rounded-full bg-success-emerald animate-pulse shadow-glow-emerald"></div>
                                         <span class="text-[13px] font-geist-mono font-black text-slate-900 tracking-tighter tabular-nums">192.168.100.1</span>

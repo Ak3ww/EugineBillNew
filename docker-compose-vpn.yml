@@ -19,8 +19,8 @@ services:
       - LOCAL_IP=192.168.100.1
       - REMOTE_IP_RANGE=192.168.100.2-100
     volumes:
-      - ./vpn/sstp/certs:/etc/sstp
-      - ./vpn/sstp/chap-secrets:/etc/ppp/chap-secrets
+      - ./vpn/l2tp/certs:/etc/sstp
+      - ./vpn/l2tp/chap-secrets:/etc/ppp/chap-secrets
       - ./vpn/wireguard:/etc/wireguard
       - /lib/modules:/lib/modules:ro
     networks:

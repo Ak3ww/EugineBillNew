@@ -209,7 +209,7 @@ return [
     'topo_public' => 'PUBLIC IP',
     'topo_static' => 'STATIC / NAT',
     'infra_discovery_title' => 'AGGREGATE INFRASTRUCTURE DISCOVERY',
-    'infra_discovery_desc' => 'THE SYSTEM WILL PROBE NODE ARCHITECTURE TO DETERMINE OPTIMAL TUNNEL PROTOCOL (WIREGUARD VS SSTP).',
+    'infra_discovery_desc' => 'THE SYSTEM WILL PROBE NODE ARCHITECTURE TO DETERMINE OPTIMAL TUNNEL PROTOCOL (WIREGUARD VS L2TP).',
 
     // Connection Status
     'conn_stable' => 'Connection Stable',
@@ -302,7 +302,6 @@ return [
     'nas_uid' => 'NAS UID',
     'protocol' => 'PROTOCOL',
     'l2tp_tunnel' => 'L2TP TUNNEL',
-    'sstp_tunnel' => 'SSTP TUNNEL',
     'wireguard_tunnel' => 'WIREGUARD TUNNEL',
     'abort_deployment' => 'ABORT DEPLOYMENT',
     'execution_step' => 'EXECUTION_STEP',

@@ -55,7 +55,7 @@
                 <div class="col-span-2 sm:col-span-1 border-t border-slate-100 pt-6">
                     <x-enterprise.form-group label="OS Version">
                         <select name="ros_version" class="w-full bg-slate-50 border-slate-200 rounded-xl text-[12px] font-bold p-3">
-                            <option value="v6" {{ $router->ros_version == 'v6' ? 'selected' : '' }}>RouterOS v6 (SSTP)</option>
+                            <option value="v6" {{ $router->ros_version == 'v6' ? 'selected' : '' }}>RouterOS v6 (L2TP)</option>
                             <option value="v7" {{ $router->ros_version == 'v7' ? 'selected' : '' }}>RouterOS v7 (WireGuard)</option>
                         </select>
                     </x-enterprise.form-group>
