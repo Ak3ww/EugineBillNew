@@ -4,7 +4,7 @@
     "name": "_commonjsHelpers"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BrTwwzUc.css",
+    "file": "assets/app-BacAAMMF.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -13,7 +13,7 @@
     ]
   },
   "resources/js/Landing/main.tsx": {
-    "file": "assets/main-CSiFWbfr.js",
+    "file": "assets/main-Bs8wcG6S.js",
     "name": "main",
     "src": "resources/js/Landing/main.tsx",
     "isEntry": true,
@@ -24,11 +24,11 @@
       "resources/js/Landing/page.tsx"
     ],
     "css": [
-      "assets/main-CDtFAjn5.css"
+      "assets/main-CovRAwTw.css"
     ]
   },
   "resources/js/Landing/page.tsx": {
-    "file": "assets/page-CDbTR9oU.js",
+    "file": "assets/page-qjDE-WjB.js",
     "name": "page",
     "src": "resources/js/Landing/page.tsx",
     "isDynamicEntry": true,
