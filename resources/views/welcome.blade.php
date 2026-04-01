@@ -26,7 +26,7 @@
             companyPhone: "{{ companyPhone() }}",
             routes: {
                 login: "{{ route('customer.login') }}",
-                order: "{{ route('order.create') }}",
+                order: "{{ route('order.create', ['package' => 'REPLACE_ME']) }}",
                 track: "{{ route('order.track') }}",
                 admin: "{{ route('admin.login') }}",
                 voucher: "{{ route('voucher.buy') }}"

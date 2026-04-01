@@ -112,6 +112,13 @@ export const PricingSection = () => {
             </ul>
 
             <Button
+              onClick={() => {
+                const config = (window as any).landingConfig || {};
+                const orderRoute = config.routes?.order || "#";
+                // Replace the placeholder with the actual package name (or ID if available)
+                const finalUrl = orderRoute.replace('REPLACE_ME', pkg.name.toLowerCase().replace(/\s+/g, '-'));
+                window.location.href = finalUrl;
+              }}
               className={`mt-10 rounded-2xl h-14 text-[11px] font-black tracking-widest uppercase transition-all shadow-md ${
                 pkg.popular 
                   ? "bg-primary hover:bg-primary/90 text-white" 
