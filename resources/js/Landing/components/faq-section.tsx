@@ -1,66 +1,107 @@
-import React from 'react'
-import { Badge } from './ui/badge'
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from './ui/accordion'
+"use client"
 
-const faqs = [
+import { CircleHelp } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
+import { Badge } from '@/components/ui/badge'
+
+type FaqItem = {
+  value: string
+  question: string
+  answer: string
+}
+
+const faqItems: FaqItem[] = [
   {
-    question: "Apa itu Eugine Media Group (EGM)?",
-    answer: "Eugine Media Group adalah penyedia layanan IT dan Jaringan Terintegrasi yang menyediakan solusi Internet Fiber Optik, Managed Service Jaringan, dan berbagai kebutuhan IT lainnya sejak 2014."
+    value: 'item-1',
+    question: 'Berapa lama proses pasang baru?',
+    answer:
+      'Proses aktivasi dan instalasi biasanya memakan waktu 1-3 hari kerja setelah survei lokasi dinyatakan lolos (tercover jaringan).',
   },
   {
-    question: "Bagaimana cara berlangganan paket internet?",
-    answer: "Sangat mudah! Anda dapat memilih paket di bagian 'Paket Internet', klik 'Pilih Paket', dan tim kami akan segera menghubungi Anda untuk proses instalasi yang cepat dan telaten."
+    value: 'item-2',
+    question: 'Apakah ada biaya instalasi?',
+    answer:
+      'Saat ini kami sedang mengadakan promo GRATIS biaya instalasi untuk semua paket Home dan Gamer di wilayah tertentu.',
   },
   {
-    question: "Apakah internet EGM benar-benar unlimited?",
-    answer: "Ya, layanan internet kami benar-benar unlimited tanpa FUP (Fair Usage Policy), sehingga Anda dapat menikmati koneksi stabil tanpa khwatir kecepatan menurun di akhir bulan."
+    value: 'item-3',
+    question: 'Apakah kuota internet benar-benar unlimited?',
+    answer:
+      'Ya! Semua paket internet Eugine Media Group benar-benar unlimited tanpa batas FUP (Fair Usage Policy). Anda bisa browsing sepuasnya tanpa takut kecepatan turun.',
   },
   {
-    question: "Berapa lama proses instalasi jaringan?",
-    answer: "Proses instalasi biasanya memakan waktu 1-2 hari kerja setelah pendaftaran, tergantung pada lokasi dan ketersediaan node infrastruktur di area Anda."
+    value: 'item-4',
+    question: 'Bagaimana jika terjadi gangguan jaringan?',
+    answer:
+      'Tim dukungan teknis kami siap membantu 24/7. Anda bisa menghubungi kami melalui WhatsApp Messenger atau Call Center untuk penanganan cepat.',
   },
   {
-    question: "Bagaimana jika terjadi gangguan jaringan?",
-    answer: "Kami memiliki tim Monitoring NOC 24/7. Anda dapat menghubungi WhatsApp Support kami langsung, dan teknisi kami akan segera merespon dengan cepat sesuai dengan Symmetry Support Protocol kami."
-  }
+    value: 'item-5',
+    question: 'Apakah bisa upgrade atau downgrade paket?',
+    answer:
+      'Tentu! Anda bisa mengubah paket layanan kapan saja melalui Portal Pelanggan atau menghubungi layanan pelanggan kami.',
+  },
+  {
+    value: 'item-6',
+    question: 'Metode pembayaran apa saja yang didukung?',
+    answer:
+      'Kami mendukung berbagai metode pembayaran mulai dari Transfer Bank, E-Wallet (OVO, GoPay, Dana), hingga pembayaran tunai di gerai retail mitra kami.',
+  },
 ]
 
-export const FaqSection = () => {
+const FaqSection = () => {
   return (
-    <section id="faq" className="container py-24 sm:py-32 relative overflow-hidden bg-muted/20">
-      <div className="max-w-4xl mx-auto space-y-16">
-        <div className="text-center space-y-6" data-aos="fade-up">
-          <Badge variant="outline" className="text-[11px] font-black uppercase tracking-[0.8em]">
-            Support Central
-          </Badge>
-          <h2 className="text-3xl md:text-5xl font-black italic uppercase tracking-tighter underline decoration-primary/5 underline-offset-[20px]">
-            Frequently Asked Questions
+    <section id="faq" className="py-24 sm:py-32">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Section Header */}
+        <div className="mx-auto max-w-2xl text-center mb-16">
+          <Badge variant="outline" className="mb-4">FAQ</Badge>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">
+            Pertanyaan Umum
           </h2>
-          <p className="text-muted-foreground font-bold uppercase text-[12px] tracking-[0.3em] opacity-80">
-            Segala Hal Yang Perlu Anda Ketahui Mengenai Layanan Kami
+          <p className="text-lg text-muted-foreground">
+            Segala hal yang perlu Anda ketahui tentang layanan internet dan solusi IT kami. Masih punya pertanyaan? Kami siap membantu!
           </p>
         </div>
 
-        <div className="rounded-[3rem] border border-border/50 bg-card p-8 md:p-14 shadow-2xl" data-aos="fade-up" data-aos-delay="200">
-          <Accordion type="single" collapsible className="w-full space-y-4">
-            {faqs.map((faq, index) => (
-              <AccordionItem key={index} value={`item-${index}`} className="border-none">
-                <AccordionTrigger className="text-lg font-black italic uppercase tracking-tighter hover:text-primary transition-all text-left py-6 px-4 hover:no-underline">
-                  {faq.question}
-                </AccordionTrigger>
-                <AccordionContent className="text-[15px] font-bold text-muted-foreground leading-relaxed italic px-4 pb-6 opacity-90">
-                  {faq.answer}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+        {/* FAQ Content */}
+        <div className="max-w-4xl mx-auto">
+          <div className='bg-transparent'>
+            <div className='p-0'>
+              <Accordion type='single' collapsible className='space-y-5'>
+                {faqItems.map(item => (
+                  <AccordionItem key={item.value} value={item.value} className='rounded-md !border bg-transparent'>
+                    <AccordionTrigger className='cursor-pointer items-center gap-4 rounded-none bg-transparent py-2 ps-3 pe-4 hover:no-underline data-[state=open]:border-b'>
+                      <div className='flex items-center gap-4'>
+                        <div className='bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-full'>
+                          <CircleHelp className='size-5' />
+                        </div>
+                        <span className='text-start font-semibold'>{item.question}</span>
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className='p-4 bg-transparent'>{item.answer}</AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </div>
+          </div>
+
+          {/* Contact Support CTA */}
+          <div className="text-center mt-12">
+            <p className="text-muted-foreground mb-4">
+              Masih punya pertanyaan? Kami di sini untuk membantu.
+            </p>
+            <Button className='cursor-pointer' asChild>
+              <a href="#contact">
+                Hubungi Dukungan
+              </a>
+            </Button>
+          </div>
         </div>
       </div>
     </section>
   )
 }
+
+export { FaqSection }

@@ -1,65 +1,98 @@
-import React from 'react'
-import { ArrowRight, Play, Shield, Zap, Globe } from 'lucide-react'
-import { Button } from './ui/button'
-import { Badge } from './ui/badge'
+"use client"
+
+import { ArrowRight, Play, Star } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { DotPattern } from '@/components/dot-pattern'
+import { assetUrl } from "@/lib/utils"
 
 export function HeroSection() {
   return (
-    <section id="hero" className="relative overflow-hidden bg-background pt-24 sm:pt-32 pb-16">
-      {/* Background Glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-primary/5 blur-[120px] pointer-events-none" />
+    <section id="hero" className="relative overflow-hidden bg-gradient-to-b from-background to-background/80 pt-16 sm:pt-20 pb-16">
+      {/* Background Pattern */}
+      <div className="absolute inset-0">
+        {/* Dot pattern overlay using reusable component */}
+        <DotPattern className="opacity-100" size="md" fadeStyle="ellipse" />
+      </div>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <div className="mx-auto max-w-5xl text-center space-y-10">
+        <div className="mx-auto max-w-4xl text-center">
           {/* Announcement Badge */}
-          <div className="flex justify-center" data-aos="fade-down">
-            <Badge variant="outline" className="px-4 py-2 border-primary/20 bg-primary/5 text-primary text-[10px] font-black uppercase tracking-[0.5em]">
-              <Shield className="w-3 h-3 mr-2 animate-pulse" />
-              Symmetry Protocol Ready
+          <div className="mb-8 flex justify-center">
+            <Badge variant="outline" className="px-4 py-2 border-foreground">
+              <Star className="w-3 h-3 mr-2 fill-current" />
+              High-Velocity Network Infrastructure
+              <ArrowRight className="w-3 h-3 ml-2" />
             </Badge>
           </div>
 
           {/* Main Headline */}
-          <h1 className="text-5xl md:text-8xl font-black tracking-tighter italic uppercase leading-[0.85]" data-aos="zoom-out-up">
-            <span className="block opacity-90 mb-4">Konektivitas</span>
-            <span className="block text-primary drop-shadow-sm">Tanpa Batas</span>
+          <h1 className="mb-6 text-4xl font-bold tracking-tight sm:text-6xl lg:text-7xl">
+            Konektivitas
+            <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+              {" "}Tanpa Batas{" "}
+            </span>
+            untuk Era Digital
           </h1>
 
           {/* Subheading */}
-          <p className="mx-auto max-w-3xl text-lg md:text-2xl text-muted-foreground font-bold leading-relaxed tracking-tight" data-aos="fade-up" data-aos-delay="400">
-            Eugine Media Group menyediakan infrastruktur fiber optik berkecepatan tinggi dengan keandalan mission-critical untuk kebutuhan IT dan Digital Anda.
+          <p className="mx-auto mb-10 max-w-2xl text-lg text-muted-foreground sm:text-xl">
+            EMG (Eugine Media Group) menyediakan infrastruktur fiber optik berkecepatan tinggi dengan keandalan mission-critical dan performa tanpa kompromi.
           </p>
 
           {/* CTA Buttons */}
-          <div className="flex flex-col gap-6 sm:flex-row sm:justify-center items-center pt-8" data-aos="fade-up" data-aos-delay="600">
-            <Button size="lg" className="h-16 px-12 rounded-2xl bg-primary text-white font-black uppercase tracking-widest text-xs shadow-2xl shadow-primary/30 hover:scale-105 transition-all duration-300">
-              <a href="#pricing" className="flex items-center">
+          <div className="flex flex-col gap-4 sm:flex-row sm:justify-center">
+            <Button size="lg" className="text-base cursor-pointer" asChild>
+              <a href="#pricing">
                 Lihat Paket Internet
-                <Zap className="ml-3 h-4 w-4 fill-current" />
+                <ArrowRight className="ml-2 h-4 w-4" />
               </a>
             </Button>
-            <Button variant="outline" size="lg" className="h-16 px-12 rounded-2xl border-2 border-border text-foreground font-black uppercase tracking-widest text-xs hover:bg-muted transition-all duration-300">
-              <a href="/login" className="flex items-center">
-                Portal Pelanggan
-                <Globe className="ml-3 h-4 w-4" />
+            <Button variant="outline" size="lg" className="text-base cursor-pointer" asChild>
+              <a href="#">
+                <Play className="mr-2 h-4 w-4" />
+                Lacak Pesanan
               </a>
             </Button>
           </div>
         </div>
 
-        {/* Visual Impact */}
-        <div className="mx-auto mt-24 max-w-6xl relative" data-aos="fade-up" data-aos-delay="800">
-          <div className="absolute -inset-4 bg-primary/10 blur-3xl opacity-50 rounded-[4rem]" />
-          <div className="relative rounded-[3rem] border bg-card/50 backdrop-blur-sm overflow-hidden shadow-2xl">
-            <div className="aspect-video w-full bg-slate-900 flex items-center justify-center relative group">
-               {/* Placeholder for Hero Video/Image */}
-               <div className="absolute inset-0 bg-gradient-to-tr from-slate-950 to-slate-800 opacity-90" />
-               <div className="relative z-10 text-center space-y-4">
-                  <div className="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center border border-primary/30 group-hover:scale-110 transition-transform duration-500">
-                    <Play className="w-8 h-8 text-primary fill-current ml-1" />
-                  </div>
-                  <p className="text-white/50 text-[10px] font-black uppercase tracking-[0.5em]">Watch EMG Protocol Demo</p>
-               </div>
+        {/* Hero Image/Visual */}
+        <div className="mx-auto mt-20 max-w-6xl">
+          <div className="relative group">
+            {/* Top background glow effect - positioned above the image */}
+            <div className="absolute top-2 lg:-top-8 left-1/2 transform -translate-x-1/2 w-[90%] mx-auto h-24 lg:h-80 bg-primary/50 rounded-full blur-3xl"></div>
+
+            <div className="relative rounded-xl border bg-card shadow-2xl">
+              {/* Light mode dashboard image */}
+              <img
+                src={assetUrl("dashboard-light.png")}
+                alt="Dashboard Preview - Light Mode"
+                className="w-full rounded-xl object-cover block dark:hidden"
+              />
+
+              {/* Dark mode dashboard image */}
+              <img
+                src={assetUrl("dashboard-dark.png")}
+                alt="Dashboard Preview - Dark Mode"
+                className="w-full rounded-xl object-cover hidden dark:block"
+              />
+
+              {/* Bottom fade effect - gradient overlay that fades the image to background */}
+              <div className="absolute bottom-0 left-0 w-full h-32 md:h-40 lg:h-48 bg-gradient-to-b from-background/0 via-background/70 to-background rounded-b-xl"></div>
+
+              {/* Overlay play button for demo */}
+              <div className="absolute inset-0 flex items-center justify-center">
+                <Button
+                  size="lg"
+                  className="rounded-full h-16 w-16 p-0 cursor-pointer hover:scale-105 transition-transform"
+                  asChild
+                >
+                  <a href="#" aria-label="Watch demo video">
+                    <Play className="h-6 w-6 fill-current" />
+                  </a>
+                </Button>
+              </div>
             </div>
           </div>
         </div>

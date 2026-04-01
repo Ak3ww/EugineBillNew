@@ -1,88 +1,95 @@
-import React from 'react'
-import { Star, User, Quote, Shield, Award, CheckCircle } from 'lucide-react'
-import { Badge } from './ui/badge'
+"use client"
 
-const testimonials = [
+import { Card, CardContent } from '@/components/ui/card'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
+
+type Testimonial = {
+  name: string
+  packageName: string
+  quote: string
+}
+
+const testimonials: Testimonial[] = [
   {
-    name: "Ahmad",
-    comment: "Pengiriman dan Pemasangan sangat efisien dan telaten, produk tidak ada gangguan sama sekali. Sangat direkomendasikan!",
-    role: "Verified Hub",
-    icon: <Shield className="w-3 h-3" />,
-    rating: 5
+    name: 'Andi Wijaya',
+    packageName: 'Paket Gamer 30 Mbps',
+    quote: 'Internet paling stabil untuk mabar Mobile Legends. Ping selalu hijau di bawah 20ms. Mantap Eugine Media!',
   },
   {
-    name: "Hayati Nur",
-    comment: "Kabel Wifi putus tengah malem, kontak Admin teknisinya langsung dateng pelayanannya cepat dan fast respon banget.",
-    role: "Mission Critical Client",
-    icon: <Award className="w-3 h-3" />,
-    rating: 5,
-    featured: true
+    name: 'Siska Pratama',
+    packageName: 'Paket Home 10 Mbps',
+    quote: 'Sangat terbantu untuk WFH dan sekolah daring anak-anak. Harganya terjangkau banget buat kantong keluarga.',
   },
   {
-    name: "Dedy Djatmoko",
-    comment: "Sudah 1 minggu pemakaian Wifi Paket Platinum, tidak ada kendala internet lancar, adminnya ramah dan sangat membantu.",
-    role: "Verified Hub",
-    icon: <CheckCircle className="w-3 h-3" />,
-    rating: 5
-  }
+    name: 'Rizky Ramadhan',
+    packageName: 'Paket Business 50 Mbps',
+    quote: 'Uptime-nya luar biasa. Sejak pasang EGM, cafe saya gak pernah dapet komplain wifi lemot lagi dari pelanggan.',
+  },
+  {
+    name: 'Budi Santoso',
+    packageName: 'Paket Gamer 30 Mbps',
+    quote: 'Streaming 4K lancar jaya tanpa buffering. Teknisi pasangnya juga rapi dan ramah.',
+  },
+  {
+    name: 'Dewi Lestari',
+    packageName: 'Paket Home 10 Mbps',
+    quote: 'Layanannya responsif. Pernah ada kendala router, langsung dikirim teknisi di hari yang sama.',
+  },
+  {
+    name: 'Agus Setiawan',
+    packageName: 'Paket Business 50 Mbps',
+    quote: 'Bandwidth simetris sangat ngebantu buat upload file kerjaan yang gede-gede ke cloud server.',
+  },
 ]
 
-export const TestimonialsSection = () => {
+export function TestimonialsSection() {
   return (
-    <section id="testimonials" className="container py-24 sm:py-32 border-t border-border/50 bg-background/50">
-      <div className="text-center space-y-6 mb-24">
-        <Badge variant="outline" className="text-[11px] font-black uppercase tracking-[0.8em]">
-          Verified Trust Matrix
-        </Badge>
-        <h2 className="text-3xl md:text-5xl font-black italic uppercase tracking-tighter underline decoration-primary/5 underline-offset-[25px]">
-          Apa Kata Mereka?
-        </h2>
-        <p className="text-muted-foreground font-bold uppercase text-[12px] tracking-[0.3em] opacity-80">
-          Penilaian Pelanggan Terhadap Produk dan Layanan Kami
-        </p>
-      </div>
+    <section id="testimonials" className="py-24 sm:py-32">
+      <div className="container mx-auto px-8 sm:px-6">
+        {/* Section Header */}
+        <div className="mx-auto max-w-2xl text-center mb-16">
+          <Badge variant="outline" className="mb-4">Testimoni Pelanggan</Badge>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">
+            Apa Kata Mereka Tentang EGM?
+          </h2>
+          <p className="text-lg text-muted-foreground">
+            Ribuan pelanggan telah mempercayakan konektivitas mereka kepada Eugine Media Group.
+          </p>
+        </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-14 items-stretch">
-        {testimonials.map((testimonial, index) => (
-          <div
-            key={index}
-            className={`flex flex-col p-14 rounded-[3.5rem] transition-all group duration-500 ${
-              testimonial.featured 
-                ? "bg-primary/[0.03] border-2 border-primary/10 shadow-2xl shadow-primary/5" 
-                : "bg-card border-border border hover:shadow-2xl hover:-translate-y-2"
-            }`}
-          >
-            <div className="grow space-y-10">
-              <div className="flex justify-between items-start">
-                <Quote className="w-12 h-12 text-primary opacity-20 group-hover:opacity-100 transition-opacity duration-700" />
-                <div className="flex gap-1">
-                  {[...Array(testimonial.rating)].map((_, i) => (
-                    <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                  ))}
+        {/* Testimonials Masonry Grid */}
+        <div className="columns-1 gap-4 md:columns-2 md:gap-6 lg:columns-3 lg:gap-4">
+          {testimonials.map((testimonial, index) => (
+            <Card key={index} className="mb-6 break-inside-avoid shadow-none lg:mb-4">
+              <CardContent>
+                <div className="flex items-start gap-4">
+                  <Avatar className="bg-primary/10 text-primary size-12 shrink-0 border border-primary/20">
+                    <AvatarFallback className="font-bold">
+                      {testimonial.name
+                        .split(' ')
+                        .map(n => n[0])
+                        .join('')}
+                    </AvatarFallback>
+                  </Avatar>
+
+                  <div className="min-w-0 flex-1">
+                    <a href="#" onClick={e => e.preventDefault()} className="cursor-pointer">
+                      <h3 className="font-bold hover:text-primary transition-colors">{testimonial.name}</h3>
+                    </a>
+                    <Badge variant="secondary" className="mt-1 text-[10px] font-black uppercase tracking-wider">
+                      {testimonial.packageName}
+                    </Badge>
+                  </div>
                 </div>
-              </div>
-              <p className="text-2xl font-bold text-foreground italic leading-relaxed tracking-tight group-hover:text-primary transition-colors duration-500">
-                "{testimonial.comment}"
-              </p>
-            </div>
 
-            <div className="mt-14 flex items-center gap-6 pt-12 border-t border-border/50">
-              <div className={`w-14 h-14 rounded-full flex items-center justify-center border transition-all duration-700 ${
-                testimonial.featured ? "bg-white border-primary/20 opacity-100 shadow-xl" : "bg-primary/5 border-primary/10 group-hover:opacity-100"
-              }`}>
-                <User className="w-8 h-8 text-primary" />
-              </div>
-              <div>
-                <p className="text-[17px] font-black text-foreground uppercase tracking-tighter leading-none mb-2">
-                  {testimonial.name}
-                </p>
-                <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em] flex items-center gap-2">
-                  {testimonial.icon} {testimonial.role}
-                </span>
-              </div>
-            </div>
-          </div>
-        ))}
+                <blockquote className="mt-4">
+                  <p className="text-sm leading-relaxed text-balance">{testimonial.quote}</p>
+                </blockquote>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       </div>
     </section>
   )

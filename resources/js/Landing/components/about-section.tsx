@@ -1,56 +1,86 @@
-import React from 'react'
-import { Badge } from './ui/badge'
-import { CheckCircle2, History, Users2, Trophy } from 'lucide-react'
+"use client"
 
-const stats = [
-  { label: "Pengalaman", value: "10+ Tahun", icon: <History className="w-5 h-5 text-primary" /> },
-  { label: "Pelanggan Senang", value: "120+", icon: <Users2 className="w-5 h-5 text-primary" /> },
-  { label: "Produk Terjual", value: "250+", icon: <Trophy className="w-5 h-5 text-primary" /> },
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent } from '@/components/ui/card'
+import { CardDecorator } from '@/components/ui/card-decorator'
+import { Layout, Crown, Zap, Users } from 'lucide-react'
+
+const values = [
+  {
+    icon: Layout,
+    title: 'Reliability',
+    description: 'Kami menjamin uptime jaringan yang stabil dengan dukungan infrastruktur fiber optik modern.'
+  },
+  {
+    icon: Zap,
+    title: 'Innovation',
+    description: 'Selalu mengikuti perkembangan teknologi terbaru untuk memberikan solusi IT yang paling efisien.'
+  },
+  {
+    icon: Users,
+    title: 'Customer Centric',
+    description: 'Kepuasan pelanggan adalah prioritas utama kami dengan dukungan teknis yang responsif 24/7.'
+  },
+  {
+    icon: Crown,
+    title: 'Local Presence',
+    description: 'Hadir lebih dekat dengan masyarakat untuk memberikan layanan internet berkualitas bagi semua.'
+  }
 ]
 
-export const AboutSection = () => {
+export function AboutSection() {
   return (
-    <section id="about" className="container py-24 sm:py-32 relative overflow-hidden">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-        <div className="space-y-8" data-aos="fade-right">
-          <Badge variant="outline" className="text-[11px] font-black uppercase tracking-[0.8em]">
-            Legacy of Excellence
+    <section id="about" className="py-24 sm:py-32">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Section Header */}
+        <div className="mx-auto max-w-4xl text-center mb-16">
+          <Badge variant="outline" className="mb-4">
+            Tentang Eugine Media Group
           </Badge>
-          <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-tight tracking-tighter">
-            Tentang Kami <br />
-            <span className="text-primary tracking-normal">Eugine Media Group</span>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-6">
+            Membangun Masa Depan Digital Bersama Anda
           </h2>
-          <p className="text-lg text-muted-foreground font-bold leading-relaxed tracking-tight italic opacity-90">
-            Berdiri sejak 2014, kami secara konsisten memberikan keunggulan dalam segala jenis informasi dan teknologi yang dibutuhkan.
+          <p className="text-lg text-muted-foreground mb-8">
+            Berdiri sejak 2014, Eugine Media Group telah berkonsisten memberikan layanan informasi dan teknologi terbaik. 
+            Misi kami adalah mempercepat digitalisasi dan menyediakan konektivitas berkualitas tinggi di seluruh lapisan masyarakat.
           </p>
-          
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 pt-8">
-            {stats.map((stat, i) => (
-              <div key={i} className="space-y-3 p-6 rounded-3xl bg-muted/50 border border-border/50 hover:border-primary/20 transition-all">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                  {stat.icon}
-                </div>
-                <div>
-                   <p className="text-2xl font-black italic">{stat.value}</p>
-                   <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{stat.label}</p>
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
 
-        <div className="relative group" data-aos="fade-left">
-           <div className="absolute -inset-4 bg-primary/10 blur-3xl rounded-[3rem] opacity-50 group-hover:opacity-100 transition-opacity" />
-           <div className="relative aspect-square rounded-[3rem] border border-border/50 bg-muted flex items-center justify-center overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent" />
-              <div className="text-center space-y-4 px-12 relative z-10">
-                 <CheckCircle2 className="w-16 h-16 text-primary mx-auto mb-6" />
-                 <h3 className="text-2xl font-black italic uppercase tracking-tighter">Symmetry Protocol</h3>
-                 <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest leading-relaxed">
-                    Managed infrastructure for high-performance IT and Network solutions world-wide.
-                 </p>
-              </div>
-           </div>
+        {/* Modern Values Grid with Enhanced Design */}
+        <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-4 mb-12">
+          {values.map((value, index) => (
+            <Card key={index} className='group shadow-xs py-2'>
+              <CardContent className='p-8'>
+                <div className='flex flex-col items-center text-center'>
+                  <CardDecorator>
+                    <value.icon className='h-6 w-6' aria-hidden />
+                  </CardDecorator>
+                  <h3 className='mt-6 font-medium text-balance'>{value.title}</h3>
+                  <p className='text-muted-foreground mt-3 text-sm'>{value.description}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Call to Action */}
+        <div className="mt-16 text-center">
+          <div className="flex items-center justify-center gap-2 mb-6">
+            <span className="text-muted-foreground">Arsitektur konektivitas mutakhir untuk era digital.</span>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button size="lg" className="cursor-pointer" asChild>
+              <a href="#contact">
+                Hubungi Kami
+              </a>
+            </Button>
+            <Button size="lg" variant="outline" className="cursor-pointer" asChild>
+              <a href="#features">
+                Pelajari Layanan
+              </a>
+            </Button>
+          </div>
         </div>
       </div>
     </section>

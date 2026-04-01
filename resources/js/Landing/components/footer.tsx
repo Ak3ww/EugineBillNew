@@ -1,68 +1,231 @@
-import React from 'react'
-import { Shield, Mail, Phone, MapPin } from 'lucide-react'
+"use client"
 
-export const LandingFooter = () => {
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+import { Separator } from '@/components/ui/separator'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from "@/components/ui/form"
+import { Logo } from '@/components/logo'
+import { Github, Twitter, Linkedin, Youtube, Heart } from 'lucide-react'
+
+const newsletterSchema = z.object({
+  email: z.string().email({
+    message: "Please enter a valid email address.",
+  }),
+})
+
+const footerLinks = {
+  product: [
+    { name: 'Fitur Utama', href: '#features' },
+    { name: 'Paket Internet', href: '#pricing' },
+    { name: 'Cek Area', href: '#contact' },
+    { name: 'Lacak Pesanan', href: '#' },
+  ],
+  company: [
+    { name: 'Tentang Kami', href: '#about' },
+    { name: 'Berita & Blog', href: '#' },
+    { name: 'Karir', href: '#' },
+    { name: 'Kontak', href: '#contact' },
+  ],
+  resources: [
+    { name: 'Pusat Bantuan', href: '#' },
+    { name: 'Komunitas', href: '#' },
+    { name: 'Panduan Layanan', href: '#' },
+    { name: 'Tes Kecepatan', href: 'https://www.speedtest.net' },
+  ],
+  legal: [
+    { name: 'Privasi', href: '#' },
+    { name: 'Syarat & Ketentuan', href: '#' },
+    { name: 'Keamanan', href: '#' },
+    { name: 'Status Jaringan', href: '#' },
+  ],
+}
+
+const socialLinks = [
+  { name: 'Twitter', href: '#', icon: Twitter },
+  { name: 'GitHub', href: 'https://github.com/silicondeck/shadcn-dashboard-landing-template', icon: Github },
+  { name: 'LinkedIn', href: '#', icon: Linkedin },
+  { name: 'YouTube', href: '#', icon: Youtube },
+]
+
+export function LandingFooter() {
+  const form = useForm<z.infer<typeof newsletterSchema>>({
+    resolver: zodResolver(newsletterSchema),
+    defaultValues: {
+      email: "",
+    },
+  })
+
+  function onSubmit(values: z.infer<typeof newsletterSchema>) {
+    // Here you would typically send the email to your newsletter service
+    console.log(values)
+    // Show success message and reset form
+    form.reset()
+  }
+
   return (
-    <footer className="bg-card border-t border-border pt-24 pb-12 overflow-hidden">
-      <div className="container mx-auto px-4 md:px-8">
-        <div className="flex flex-col md:flex-row justify-between items-start gap-16 mb-24">
-          <div className="space-y-10 max-w-sm">
-            <div className="flex items-center gap-4 group cursor-pointer">
-              <div className="w-14 h-14 rounded-2xl bg-foreground flex items-center justify-center shadow-2xl group-hover:bg-primary transition-all duration-700">
-                <Shield className="w-8 h-8 text-background" />
-              </div>
-              <span className="text-3xl font-black text-foreground italic uppercase tracking-tighter">
-                EMG <span className="text-primary italic">GROUP</span>
-              </span>
-            </div>
-            <p className="text-[14px] text-muted-foreground font-bold uppercase tracking-[0.1em] leading-relaxed italic opacity-80">
-              Arsitektur konektivitas mutakhir untuk era digital. Managed infrastructure for high-performance IT and Network solutions world-wide.
+    <footer className="border-t bg-background">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        {/* Newsletter Section */}
+        <div className="mb-16">
+          <div className="mx-auto max-w-2xl text-center">
+            <h3 className="text-2xl font-bold mb-4">Dapatkan Update Terbaru</h3>
+            <p className="text-muted-foreground mb-6">
+              Berlangganan newsletter kami untuk mendapatkan info promo, gangguan terencana, dan tips teknologi.
             </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-16 md:gap-24">
-            <div>
-              <h4 className="text-[11px] font-black text-muted-foreground uppercase tracking-[0.8em] mb-10">Portal Core</h4>
-              <ul className="space-y-6 text-[12px] font-black text-foreground uppercase tracking-[0.25em]">
-                <li><a href="/login" className="hover:text-primary transition-all">NOC TERMINAL</a></li>
-                <li><a href="/billing" className="hover:text-primary transition-all">BILLING VAULT</a></li>
-                <li><a href="/track" className="hover:text-primary transition-all">TRACK PROTOCOL</a></li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="text-[11px] font-black text-muted-foreground uppercase tracking-[0.8em] mb-10">Communication</h4>
-              <ul className="space-y-6 text-[12px] font-black text-foreground uppercase tracking-[0.25em]">
-                <li className="flex items-center gap-3">
-                   <Phone className="w-4 h-4 text-primary" />
-                   <a href="https://wa.me/6285169990995" className="hover:text-primary transition-all">WHATSAPP DISPATCH</a>
-                </li>
-                <li className="flex items-center gap-3">
-                   <Mail className="w-4 h-4 text-primary" />
-                   <a href="mailto:official@euginemediagroup.id" className="hover:text-primary transition-all">SECURE MAIL</a>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="text-[11px] font-black text-muted-foreground uppercase tracking-[0.8em] mb-10">Marketplace</h4>
-              <ul className="space-y-6 text-[12px] font-black text-foreground uppercase tracking-[0.25em]">
-                <li><a href="http://shopee.co.id/euginetwork" target="_blank" className="hover:text-primary transition-all">SHOPEE EGM</a></li>
-                <li><a href="https://www.tokopedia.com/euginenetstore/" target="_blank" className="hover:text-primary transition-all">TOKOPEDIA EGM</a></li>
-              </ul>
-            </div>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-2 max-w-md mx-auto sm:flex-row">
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem className="flex-1">
+                      <FormControl>
+                        <Input
+                          type="email"
+                          placeholder="Masukkan email anda"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button type="submit" className="cursor-pointer">Berlangganan</Button>
+              </form>
+            </Form>
           </div>
         </div>
 
-        <div className="pt-12 border-t border-border/50 flex flex-col md:flex-row justify-between items-center gap-8 text-center md:text-left">
-          <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.6em]">
-            &copy; {new Date().getFullYear()} EUGINE MEDIA GROUP. SYMMETRY PROTOCOL READY.
-          </p>
-          <div className="flex items-center gap-4 px-6 py-2.5 rounded-full bg-muted border border-border">
-            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[10px] font-black text-emerald-600 uppercase tracking-[1.2em] italic">
-               PLATFORM_OPTIMIZED
-            </span>
+        {/* Main Footer Content */}
+        <div className="grid gap-8 grid-cols-4 lg:grid-cols-6">
+          {/* Brand Column */}
+          <div className="col-span-4 lg:col-span-2 max-w-2xl">
+            <div className="flex items-center space-x-2 mb-4 max-lg:justify-center">
+              <a href="/" className="flex items-center space-x-2 cursor-pointer">
+                <Logo size={32} />
+                <span className="font-bold text-xl">Eugine Media Group</span>
+              </a>
+            </div>
+            <p className="text-muted-foreground mb-6 max-lg:text-center max-lg:flex max-lg:justify-center">
+              Penyedia infrastruktur fiber optik dan solusi IT terpercaya dengan komitmen konektivitas tanpa batas untuk masa depan digital Indonesia.
+            </p>
+            <div className="flex space-x-4 max-lg:justify-center">
+              {socialLinks.map((social) => (
+                <Button key={social.name} variant="ghost" size="icon" asChild>
+                  <a
+                    href={social.href}
+                    aria-label={social.name}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <social.icon className="h-4 w-4" />
+                  </a>
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          {/* Links Columns */}
+          <div className='max-md:col-span-2 lg:col-span-1'>
+            <h4 className="font-semibold mb-4">Product</h4>
+            <ul className="space-y-3">
+              {footerLinks.product.map((link) => (
+                <li key={link.name}>
+                  <a
+                    href={link.href}
+                    className="text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {link.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className='max-md:col-span-2 lg:col-span-1'>
+            <h4 className="font-semibold mb-4">Company</h4>
+            <ul className="space-y-3">
+              {footerLinks.company.map((link) => (
+                <li key={link.name}>
+                  <a
+                    href={link.href}
+                    className="text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {link.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className='max-md:col-span-2 lg:col-span-1'>
+            <h4 className="font-semibold mb-4">Resources</h4>
+            <ul className="space-y-3">
+              {footerLinks.resources.map((link) => (
+                <li key={link.name}>
+                  <a
+                    href={link.href}
+                    className="text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {link.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className='max-md:col-span-2 lg:col-span-1'>
+            <h4 className="font-semibold mb-4">Legal</h4>
+            <ul className="space-y-3">
+              {footerLinks.legal.map((link) => (
+                <li key={link.name}>
+                  <a
+                    href={link.href}
+                    className="text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {link.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <Separator className="my-8" />
+
+        {/* Bottom Footer */}
+        <div className="flex flex-col lg:flex-row justify-between items-center gap-2">
+          <div className="flex flex-col sm:flex-row items-center gap-2 text-muted-foreground text-sm">
+            <div className="flex items-center gap-1">
+              <span>Dibangun dengan</span>
+              <Heart className="h-4 w-4 text-red-500 fill-current" />
+              <span>oleh</span>
+              <a href="/" className="font-semibold text-foreground hover:text-primary transition-colors cursor-pointer">
+                Eugine Media Group
+              </a>
+            </div>
+            <span className="hidden sm:inline">•</span>
+            <span>© {new Date().getFullYear()} Solusi IT & Konektivitas Terpercaya</span>
+          </div>
+          <div className="flex items-center space-x-4 text-sm text-muted-foreground mt-4 md:mt-0">
+            <a href="#privacy" className="hover:text-foreground transition-colors">
+              Kebijakan Privasi
+            </a>
+            <a href="#terms" className="hover:text-foreground transition-colors">
+              Syarat & Ketentuan
+            </a>
+            <a href="#cookies" className="hover:text-foreground transition-colors">
+              Kebijakan Cookie
+            </a>
           </div>
         </div>
       </div>

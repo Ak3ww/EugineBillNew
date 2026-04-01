@@ -1,81 +1,224 @@
-import React from 'react'
-import { Badge } from './ui/badge'
-import { Button } from './ui/button'
-import { Input } from './ui/input'
-import { Textarea } from './ui/textarea'
-import { Phone, Mail, MapPin, Send } from 'lucide-react'
+"use client"
 
-export const ContactSection = () => {
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form"
+import { Mail, MessageCircle, MapPin } from 'lucide-react'
+
+const contactFormSchema = z.object({
+  firstName: z.string().min(2, {
+    message: "Nama depan minimal 2 karakter.",
+  }),
+  lastName: z.string().min(2, {
+    message: "Nama belakang minimal 2 karakter.",
+  }),
+  email: z.string().email({
+    message: "Masukkan alamat email yang valid.",
+  }),
+  subject: z.string().min(5, {
+    message: "Subjek minimal 5 karakter.",
+  }),
+  message: z.string().min(10, {
+    message: "Pesan minimal 10 karakter.",
+  }),
+})
+
+export function ContactSection() {
+  const form = useForm<z.infer<typeof contactFormSchema>>({
+    resolver: zodResolver(contactFormSchema),
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      email: "",
+      subject: "",
+      message: "",
+    },
+  })
+
+  function onSubmit(values: z.infer<typeof contactFormSchema>) {
+    console.log(values)
+    form.reset()
+  }
+
   return (
-    <section id="contact" className="container py-24 sm:py-32 relative overflow-hidden">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-        <div className="space-y-10" data-aos="fade-right">
-          <Badge variant="outline" className="text-[11px] font-black uppercase tracking-[0.8em]">
-             Hubungi Kami
-          </Badge>
-          <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-tight tracking-tighter">
-            Mari Bicara <br />
-            <span className="text-primary tracking-normal">Tentang Solusi IT Anda</span>
+    <section id="contact" className="py-24 sm:py-32">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-2xl text-center mb-16">
+          <Badge variant="outline" className="mb-4">Hubungi Kami</Badge>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">
+            Butuh bantuan atau ingin berlangganan?
           </h2>
-          <p className="text-lg text-muted-foreground font-bold leading-relaxed tracking-tight italic opacity-90">
-            Kami siap membantu menjawab segala pertanyaan Anda mengenai produk, layanan, atau konsultasi infrastruktur jaringan.
+          <p className="text-lg text-muted-foreground">
+            Tim kami siap membantu Anda mendapatkan koneksi terbaik. Pilih cara yang paling nyaman bagi Anda untuk menghubungi kami.
           </p>
-
-          <div className="space-y-8 pt-8">
-            <div className="flex items-center gap-6 group">
-              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 group-hover:scale-110 transition-transform">
-                <Phone className="w-6 h-6 text-primary" />
-              </div>
-              <div>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">WhatsApp Dispatch</p>
-                <p className="text-lg font-black italic">0851-6999-0995</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-6 group">
-              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 group-hover:scale-110 transition-transform">
-                <Mail className="w-6 h-6 text-primary" />
-              </div>
-              <div>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">Secure Mail</p>
-                <p className="text-lg font-black italic">official@euginemediagroup.id</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-6 group">
-              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 group-hover:scale-110 transition-transform">
-                <MapPin className="w-6 h-6 text-primary" />
-              </div>
-              <div>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">Headquarter</p>
-                <p className="text-lg font-black italic uppercase">Cikarang, Jawa Barat, Indonesia</p>
-              </div>
-            </div>
-          </div>
         </div>
 
-        <div className="relative group" data-aos="fade-left">
-           <div className="absolute -inset-4 bg-primary/10 blur-3xl rounded-[3rem] opacity-50" />
-           <div className="relative rounded-[3rem] border border-border/50 bg-card p-10 md:p-14 shadow-2xl space-y-8">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                 <div className="space-y-4">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-2">Full Name</label>
-                    <Input placeholder="Enter your name" className="h-14 rounded-2xl border-border/50 bg-muted/30 px-6 font-bold uppercase text-[12px] tracking-wide" />
-                 </div>
-                 <div className="space-y-4">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-2">Email Address</label>
-                    <Input placeholder="Enter your email" type="email" className="h-14 rounded-2xl border-border/50 bg-muted/30 px-6 font-bold uppercase text-[12px] tracking-wide" />
-                 </div>
-              </div>
-              <div className="space-y-4">
-                 <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-2">Your Message</label>
-                 <Textarea placeholder="How can we help?" className="min-h-[150px] rounded-[2rem] border-border/50 bg-muted/30 p-8 font-bold text-[14px] leading-relaxed italic" />
-              </div>
-              <Button className="w-full h-16 rounded-2xl bg-primary text-white font-black uppercase tracking-widest text-xs shadow-xl shadow-primary/20 group-hover:scale-[1.02] transition-all duration-500">
-                 Send Protocol
-                 <Send className="ml-3 w-4 h-4" />
-              </Button>
-           </div>
+        <div className="grid gap-8 lg:grid-cols-3">
+          {/* Contact Options */}
+          <div className="space-y-6 order-2 lg:order-1">
+            <Card className="hover:shadow-md transition-shadow cursor-pointer">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MessageCircle className="h-5 w-5 text-primary" />
+                  WhatsApp Support
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground mb-3">
+                  Hubungi dukungan teknis dan layanan pelanggan kami melalui WhatsApp untuk respon cepat.
+                </p>
+                <Button variant="outline" size="sm" className="cursor-pointer" asChild>
+                  <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer">
+                    Chat WhatsApp
+                  </a>
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="hover:shadow-md transition-shadow cursor-pointer">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Mail className="h-5 w-5 text-primary" />
+                  Email Layanan
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground mb-3">
+                  Kirimkan pertanyaan, keluhan, atau permintaan penawaran bisnis melalui email resmi kami.
+                </p>
+                <Button variant="outline" size="sm" className="cursor-pointer" asChild>
+                  <a href="mailto:support@euginemedia.com">
+                    Kirim Email
+                  </a>
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="hover:shadow-md transition-shadow cursor-pointer">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MapPin className="h-5 w-5 text-primary" />
+                  Kantor Pusat
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground mb-3">
+                  Kunjungi kantor kami untuk konsultasi langsung atau administrasi dokumen berlangganan.
+                </p>
+                <Button variant="outline" size="sm" className="cursor-pointer" asChild>
+                  <a href="https://maps.google.com" target="_blank" rel="noopener noreferrer">
+                    Lihat Peta
+                  </a>
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Contact Form */}
+          <div className="lg:col-span-2 order-1 lg:order-2">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Mail className="h-5 w-5" />
+                  Kirim Pesan
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <FormField
+                        control={form.control}
+                        name="firstName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Nama Depan</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Budi" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="lastName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Nama Belakang</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Santoso" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Email</FormLabel>
+                          <FormControl>
+                            <Input type="email" placeholder="budi@example.com" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="subject"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Subjek</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Pasang baru, cek area, info promo..." {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="message"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Pesan</FormLabel>
+                          <FormControl>
+                            <Textarea
+                              placeholder="Ceritakan apa yang bisa kami bantu..."
+                              rows={10}
+                              className="min-h-50"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <Button type="submit" className="w-full cursor-pointer">
+                      Kirim Pesan
+                    </Button>
+                  </form>
+                </Form>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     </section>

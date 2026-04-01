@@ -1,78 +1,182 @@
-import React from 'react'
-import { Badge } from './ui/badge'
-import { Zap, ShieldCheck, Activity, Globe, Headset, HardDrive } from 'lucide-react'
+"use client"
 
-const features = [
+import {
+  BarChart3,
+  Zap,
+  Users,
+  ArrowRight,
+  Database,
+  Package,
+  Crown,
+  Layout,
+  Palette
+} from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Image3D } from '@/components/image-3d'
+
+const mainFeatures = [
   {
-    title: "Hyper-Speed Fiber",
-    description: "Backbone fiber optik dengan latensi ultra-rendah untuk operasional real-time 24/7.",
-    icon: <Zap className="w-6 h-6 text-primary" />,
-    delay: 100
+    icon: Zap,
+    title: 'High-Speed Fiber Optic',
+    description: 'Infrastruktur internet cepat dan stabil dengan latency rendah.'
   },
   {
-    title: "Ultra Uptime",
-    description: "Pemantauan proaktif dan sistem redundansi menjamin stabilitas node infrastruktur Anda.",
-    icon: <Activity className="w-6 h-6 text-primary" />,
-    delay: 200
+    icon: Database,
+    title: 'Network Infrastructure',
+    description: 'Layanan instalasi kabel optik, router, dan perangkat akses poin.'
   },
   {
-    title: "Security Elite",
-    description: "Arsitektur berlapis menjaga integritas dan keamanan data digital Anda dari ancaman luar.",
-    icon: <ShieldCheck className="w-6 h-6 text-primary" />,
-    delay: 300
+    icon: Package,
+    title: 'IT Supplier',
+    description: 'Menyediakan perangkat keras IT berkualitas untuk kebutuhan Anda.'
   },
   {
-    title: "Global Connectivity",
-    description: "Terhubung langsung dengan IIX dan OpenPeering untuk akses konten global yang lebih cepat.",
-    icon: <Globe className="w-6 h-6 text-primary" />,
-    delay: 400
-  },
-  {
-    title: "Expert Support",
-    description: "Tim teknis NOC yang bersertifikat siap membantu permasalahan jaringan Anda kapan saja.",
-    icon: <Headset className="w-6 h-6 text-primary" />,
-    delay: 500
-  },
-  {
-    title: "Managed Infrastructure",
-    description: "Solusi end-to-end untuk kebutuhan IT Enterprise, Networking, dan Cloud Server.",
-    icon: <HardDrive className="w-6 h-6 text-primary" />,
-    delay: 600
+    icon: Users,
+    title: 'Managed Services',
+    description: 'Pemantauan proaktif dan pemeliharaan sistem 24/7.'
   }
 ]
 
-export const FeaturesSection = () => {
-  return (
-    <section id="features" className="container py-24 sm:py-32 bg-muted/30 border-y border-border/50">
-      <div className="text-center space-y-6 mb-24">
-        <Badge variant="outline" className="text-[11px] font-black uppercase tracking-[0.8em]">
-           Layanan Unggulan
-        </Badge>
-        <h2 className="text-3xl md:text-5xl font-black italic uppercase tracking-tighter underline decoration-primary/5 underline-offset-[25px]">
-          Solusi IT Terintegrasi
-        </h2>
-        <p className="text-muted-foreground font-bold uppercase text-[12px] tracking-[0.3em] opacity-80 max-w-[700px] mx-auto">
-          Infrastruktur Masa Depan Untuk Bisnis dan Kebutuhan Personal Anda
-        </p>
-      </div>
+const secondaryFeatures = [
+  {
+    icon: BarChart3,
+    title: 'Business Analytics',
+    description: 'Dashboard analytics untuk memantau performa jaringan Anda.'
+  },
+  {
+    icon: Palette,
+    title: 'Premium Support',
+    description: 'Bantuan teknis dari tim profesional dan berpengalaman.'
+  },
+  {
+    icon: Layout,
+    title: 'Custom Solutions',
+    description: 'Solusi IT yang dirancang khusus untuk kebutuhan bisnis Anda.'
+  },
+  {
+    icon: Crown,
+    title: 'Service Excellence',
+    description: 'Komitmen kami memberikan layanan terbaik dan terpercaya.'
+  }
+]
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-        {features.map((feature, index) => (
-          <div
-            key={index}
-            className="p-10 rounded-[3rem] bg-card border border-border/50 hover:border-primary/20 transition-all hover:shadow-2xl hover:-translate-y-2 group"
-          >
-            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-8 group-hover:scale-110 transition-transform duration-500">
-               {feature.icon}
+export function FeaturesSection() {
+  return (
+    <section id="features" className="py-24 sm:py-32 bg-muted/30">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Section Header */}
+        <div className="mx-auto max-w-2xl text-center mb-16">
+          <Badge variant="outline" className="mb-4">EGM Services</Badge>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">
+            Solusi Menyeluruh untuk Kebutuhan IT Anda
+          </h2>
+          <p className="text-lg text-muted-foreground">
+            Eugine Media Group menyediakan berbagai layanan teknologi informasi dan jaringan untuk mendukung transformasi digital bisnis Anda.
+          </p>
+        </div>
+
+        {/* First Feature Section */}
+        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-8 xl:gap-16 mb-24">
+          {/* Left Image */}
+          <Image3D
+            lightSrc="feature-1-light.png"
+            darkSrc="feature-1-dark.png"
+            alt="IT Services"
+            direction="left"
+          />
+          {/* Right Content */}
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h3 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+                Layanan Infrastruktur Jaringan Terbaik
+              </h3>
+              <p className="text-muted-foreground text-base text-pretty">
+                Kami membangun dan mengelola infrastruktur jaringan yang handal, memastikan bisnis Anda tetap terhubung tanpa hambatan.
+              </p>
             </div>
-            <h3 className="text-2xl font-black italic uppercase tracking-tighter mb-4 group-hover:text-primary transition-colors">
-              {feature.title}
-            </h3>
-            <p className="text-sm font-medium text-muted-foreground leading-relaxed uppercase tracking-wide italic leading-relaxed">
-              {feature.description}
-            </p>
+
+            <ul className="grid gap-4 sm:grid-cols-2">
+              {mainFeatures.map((feature, index) => (
+                <li key={index} className="group hover:bg-accent/5 flex items-start gap-3 p-2 rounded-lg transition-colors">
+                  <div className="mt-0.5 flex shrink-0 items-center justify-center">
+                    <feature.icon className="size-5 text-primary" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 className="text-foreground font-medium">{feature.title}</h3>
+                    <p className="text-muted-foreground mt-1 text-sm">{feature.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex flex-col sm:flex-row gap-4 pe-4 pt-2">
+              <Button size="lg" className="cursor-pointer">
+                <a href="https://shadcnstore.com/templates" className='flex items-center'>
+                  Browse Templates
+                  <ArrowRight className="ms-2 size-4" aria-hidden="true" />
+                </a>
+              </Button>
+              <Button size="lg" variant="outline" className="cursor-pointer">
+                <a href="https://shadcnstore.com/blocks">
+                  View Components
+                </a>
+              </Button>
+            </div>
           </div>
-        ))}
+        </div>
+
+        {/* Second Feature Section - Flipped Layout */}
+        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-8 xl:gap-16">
+          {/* Left Content */}
+          <div className="space-y-6 order-2 lg:order-1">
+            <div className="space-y-4">
+              <h3 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+                Built for modern development workflows
+              </h3>
+              <p className="text-muted-foreground text-base text-pretty">
+                Every component follows best practices with TypeScript, responsive design, and clean code architecture that integrates seamlessly into your projects.
+              </p>
+            </div>
+
+            <ul className="grid gap-4 sm:grid-cols-2">
+              {secondaryFeatures.map((feature, index) => (
+                <li key={index} className="group hover:bg-accent/5 flex items-start gap-3 p-2 rounded-lg transition-colors">
+                  <div className="mt-0.5 flex shrink-0 items-center justify-center">
+                    <feature.icon className="size-5 text-primary" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 className="text-foreground font-medium">{feature.title}</h3>
+                    <p className="text-muted-foreground mt-1 text-sm">{feature.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex flex-col sm:flex-row gap-4 pe-4 pt-2">
+              <Button size="lg" className="cursor-pointer">
+                <a href="#" className='flex items-center'>
+                  View Documentation
+                  <ArrowRight className="ms-2 size-4" aria-hidden="true" />
+                </a>
+              </Button>
+              <Button size="lg" variant="outline" className="cursor-pointer">
+                <a href="https://github.com/silicondeck/shadcn-dashboard-landing-template" target="_blank" rel="noopener noreferrer">
+                  GitHub Repository
+                </a>
+              </Button>
+            </div>
+          </div>
+
+          {/* Right Image */}
+          <Image3D
+            lightSrc="feature-2-light.png"
+            darkSrc="feature-2-dark.png"
+            alt="Performance dashboard"
+            direction="right"
+            className="order-1 lg:order-2"
+          />
+        </div>
       </div>
     </section>
   )

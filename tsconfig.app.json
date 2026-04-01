@@ -24,10 +24,8 @@
     "noUncheckedSideEffectImports": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": [
-        "./src/*"
-      ]
+      "@/*": ["./resources/js/Landing/*"]
     }
   },
-  "include": ["src"]
+  "include": ["resources/js/Landing"]
 }

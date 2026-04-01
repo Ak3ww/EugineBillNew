@@ -1,61 +1,176 @@
-import React from 'react'
-import { Shield, Menu, X } from 'lucide-react'
-import { Button } from './ui/button'
+"use client"
 
-export const LandingNavbar = () => {
-  const [isOpen, setIsOpen] = React.useState(false)
+import { useState } from 'react'
+import { Menu, LayoutDashboard, X, Moon, Sun } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import {
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+} from '@/components/ui/navigation-menu'
+import {
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+  SheetHeader,
+  SheetTitle
+} from '@/components/ui/sheet'
+import { Logo } from '@/components/logo'
+import { ModeToggle } from '@/components/mode-toggle'
+import { useTheme } from '@/hooks/use-theme'
+
+const navigationItems = [
+  { name: 'Beranda', href: '#hero' },
+  { name: 'Layanan', href: '#features' },
+  { name: 'Paket', href: '#pricing' },
+  { name: 'Tentang', href: '#about' },
+  { name: 'Kontak', href: '#contact' },
+]
+
+// Smooth scroll function
+const smoothScrollTo = (targetId: string) => {
+  if (targetId.startsWith('#')) {
+    const element = document.querySelector(targetId)
+    if (element) {
+      element.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+    }
+  }
+}
+
+export function LandingNavbar() {
+  const [isOpen, setIsOpen] = useState(false)
+  const { setTheme, theme } = useTheme()
 
   return (
-    <nav className="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
-      <div className="container mx-auto px-4 h-20 flex items-center justify-between">
+    <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
         {/* Logo */}
-        <div className="flex items-center gap-3 group cursor-pointer">
-          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20 transition-transform group-hover:rotate-6">
-            <Shield className="w-6 h-6 text-primary-foreground" />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xl font-black text-foreground tracking-tighter uppercase leading-none">
-              Eugine Media
+        <div className="flex items-center space-x-2">
+          <a href="/" className="flex items-center space-x-2 cursor-pointer">
+            <Logo size={32} />
+            <span className="font-bold whitespace-nowrap">
+              EMG (Eugine Media Group)
             </span>
-            <span className="text-[9px] font-black text-primary uppercase tracking-[0.4em] mt-1">
-              IT & Network Solution
-            </span>
-          </div>
+          </a>
         </div>
 
-        {/* Desktop Menu */}
-        <div className="hidden lg:flex items-center gap-10">
-          <a href="#about" className="text-[11px] font-black text-muted-foreground uppercase tracking-widest hover:text-primary transition-all">Tentang</a>
-          <a href="#features" className="text-[11px] font-black text-muted-foreground uppercase tracking-widest hover:text-primary transition-all">Layanan</a>
-          <a href="#pricing" className="text-[11px] font-black text-muted-foreground uppercase tracking-widest hover:text-primary transition-all">Produk</a>
-          <a href="#testimonials" className="text-[11px] font-black text-muted-foreground uppercase tracking-widest hover:text-primary transition-all">Testimoni</a>
-          <div className="h-4 w-px bg-border" />
-          <Button size="sm" className="rounded-xl px-8 font-black uppercase text-[10px] tracking-widest" asChild>
+        {/* Desktop Navigation */}
+        <NavigationMenu className="hidden xl:flex">
+          <NavigationMenuList>
+            {navigationItems.map((item) => (
+              <NavigationMenuItem key={item.name}>
+                <NavigationMenuLink
+                  className="group inline-flex h-10 w-max items-center justify-center px-4 py-2 text-sm font-medium transition-colors hover:text-primary focus:text-primary focus:outline-none cursor-pointer"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    if (item.href.startsWith('#')) {
+                      smoothScrollTo(item.href)
+                    } else {
+                      window.location.href = item.href
+                    }
+                  }}
+                >
+                  {item.name}
+                </NavigationMenuLink>
+              </NavigationMenuItem>
+            ))}
+          </NavigationMenuList>
+        </NavigationMenu>
+
+        {/* Desktop CTA */}
+        <div className="hidden xl:flex items-center space-x-2">
+          <ModeToggle variant="ghost" />
+          <Button variant="outline" asChild className="cursor-pointer">
+            <a href="/login" target="_blank" rel="noopener noreferrer">
+              <LayoutDashboard className="h-4 w-4 mr-2" />
+              Dashboard
+            </a>
+          </Button>
+          <Button asChild className="cursor-pointer">
             <a href="/login">Portal Login</a>
           </Button>
         </div>
 
-        {/* Mobile Trigger */}
-        <button 
-          className="lg:hidden p-2 text-foreground"
-          onClick={() => setIsOpen(!isOpen)}
-        >
-          {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
-      </div>
+        {/* Mobile Menu */}
+        <Sheet open={isOpen} onOpenChange={setIsOpen}>
+          <SheetTrigger asChild className="xl:hidden">
+            <Button variant="ghost" size="icon" className="cursor-pointer">
+              <Menu className="h-5 w-5" />
+              <span className="sr-only">Toggle menu</span>
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="right" className="w-full sm:w-[400px] p-0 gap-0 [&>button]:hidden overflow-hidden flex flex-col">
+            <div className="flex flex-col h-full">
+              {/* Header */}
+              <SheetHeader className="space-y-0 p-4 pb-2 border-b">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 bg-primary/10 rounded-lg">
+                    <Logo size={16} />
+                  </div>
+                  <SheetTitle className="text-lg font-semibold">Eugine Media Group</SheetTitle>
+                  <div className="ml-auto flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+                      className="cursor-pointer h-8 w-8"
+                    >
+                      <Moon className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+                      <Sun className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} className="cursor-pointer h-8 w-8">
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              </SheetHeader>
 
-      {/* Mobile Menu */}
-      {isOpen && (
-        <div className="lg:hidden absolute top-20 left-0 w-full bg-background border-b border-border p-8 space-y-6 animate-in slide-in-from-top duration-300">
-          <a href="#about" onClick={() => setIsOpen(false)} className="block text-lg font-bold text-foreground">Tentang Kami</a>
-          <a href="#features" onClick={() => setIsOpen(false)} className="block text-lg font-bold text-foreground">Layanan IT</a>
-          <a href="#pricing" onClick={() => setIsOpen(false)} className="block text-lg font-bold text-foreground">Paket Internet</a>
-          <a href="#testimonials" onClick={() => setIsOpen(false)} className="block text-lg font-bold text-foreground">Testimoni</a>
-          <Button className="w-full rounded-xl h-14 font-black uppercase tracking-widest" asChild>
-            <a href="/login">Portal Pelanggan</a>
-          </Button>
-        </div>
-      )}
-    </nav>
+              {/* Navigation Links */}
+              <div className="flex-1 overflow-y-auto">
+                <nav className="p-6 space-y-1">
+                  {navigationItems.map((item) => (
+                    <div key={item.name}>
+                      <a
+                        href={item.href}
+                        className="flex items-center px-4 py-3 text-base font-medium rounded-lg transition-colors hover:bg-accent hover:text-accent-foreground cursor-pointer"
+                        onClick={(e) => {
+                          setIsOpen(false)
+                          if (item.href.startsWith('#')) {
+                            e.preventDefault()
+                            setTimeout(() => smoothScrollTo(item.href), 100)
+                          }
+                        }}
+                      >
+                        {item.name}
+                      </a>
+                    </div>
+                  ))}
+                </nav>
+              </div>
+
+              {/* Footer Actions */}
+              <div className="border-t p-6 space-y-4">
+                {/* Primary Actions */}
+                <div className="space-y-3">
+                  <Button variant="outline" size="lg" asChild className="w-full cursor-pointer">
+                    <a href="/login">
+                      <LayoutDashboard className="size-4 mr-2" />
+                      Dashboard
+                    </a>
+                  </Button>
+                  <Button asChild size="lg" className="w-full cursor-pointer">
+                    <a href="/login">Portal Login</a>
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </SheetContent>
+        </Sheet>
+      </div>
+    </header>
   )
 }

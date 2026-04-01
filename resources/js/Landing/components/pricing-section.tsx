@@ -1,134 +1,205 @@
-import React from 'react'
-import { Check } from 'lucide-react'
-import { Button } from './ui/button'
-import { Badge } from './ui/badge'
+"use client"
 
-const packages = [
+import { Check } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { useState } from 'react'
+
+const plans = [
   {
-    name: "PAKET HEMAT",
-    speed: "20 Mbps",
-    price: "150.000",
-    description: "Ideal untuk 1-4 Device",
+    id: 1,
+    name: 'Home Basic',
+    description: 'Cocok untuk kebutuhan harian, browsing, dan media sosial.',
+    monthlyPrice: '150.000',
+    yearlyPrice: '1.500.000',
+    speed: '10 Mbps',
     features: [
-      "Internet UNLIMITED",
-      "Include ONT/Modem",
-      "Gratis Instalasi",
-      "Harga Flat & Termasuk PPN"
+      'Unlimited Quota (FUP)',
+      'Stable Connection',
+      'Free Installation',
+      '24/7 Support Chat',
+      'Shared IP Address'
     ],
-    cta: "Pilih Paket",
+    cta: 'Daftar Sekarang',
     popular: false
   },
   {
-    name: "PAKET SPESIAL",
-    speed: "30 Mbps",
-    price: "180.000",
-    description: "Ideal untuk 1-6 Device",
+    id: 2,
+    name: 'Gamer Pro',
+    description: 'Optimasi latency rendah untuk gaming dan streaming 4K.',
+    monthlyPrice: '250.000',
+    yearlyPrice: '2.500.000',
+    speed: '30 Mbps',
     features: [
-      "Internet UNLIMITED",
-      "Include ONT/Modem",
-      "Gratis Instalasi",
-      "Harga Flat & Termasuk PPN"
+      'Dedicated Game Priority',
+      'Low Latency Routing',
+      'Unlimited Quota',
+      'Priority Support',
+      'Public IP Dynamic',
+      'Free Router Upgrade'
     ],
-    cta: "Pilih Paket",
-    popular: true
+    cta: 'Daftar Sekarang',
+    popular: true,
+    includesPrevious: 'Semua fitur Basic, plus'
   },
   {
-    name: "PAKET PREMIUM",
-    speed: "50 Mbps",
-    price: "200.000",
-    description: "Ideal untuk 1-7 Device",
+    id: 3,
+    name: 'Business Elite',
+    description: 'Solusi korporat dengan uptime guarantee dan SLA tinggi.',
+    monthlyPrice: '450.000',
+    yearlyPrice: '4.500.000',
+    speed: '50 Mbps',
     features: [
-      "Internet UNLIMITED",
-      "Include ONT/Modem",
-      "Gratis Instalasi",
-      "Harga Flat & Termasuk PPN"
+      '99.9% Uptime SLA',
+      'Dedicated Bandwidth 1:1',
+      'Public IP Static /29',
+      'Managed Router Services',
+      'Dedicated Account Manager',
+      'On-site Technical Support'
     ],
-    cta: "Pilih Paket",
-    popular: false
-  },
-  {
-    name: "PAKET PLATINUM",
-    speed: "75 Mbps",
-    price: "250.000",
-    description: "Ideal untuk 1-9 Device",
-    features: [
-      "Internet UNLIMITED",
-      "Include ONT/Modem",
-      "Gratis Instalasi",
-      "Harga Flat & Termasuk PPN"
-    ],
-    cta: "Pilih Paket",
-    popular: false
+    cta: 'Hubungi Kami',
+    popular: false,
+    includesPrevious: 'Semua fitur Pro, plus'
   }
 ]
 
-export const PricingSection = () => {
+export function PricingSection() {
+  const [isYearly, setIsYearly] = useState(false)
+
+  const handleOrder = (packageId: number) => {
+    const config = (window as any).landingConfig || {};
+    if (config.package_url) {
+      // Replace the placeholder with the actual package ID
+      const orderUrl = config.package_url.replace('REPLACE_ME', packageId.toString());
+      window.location.href = orderUrl;
+    } else {
+      console.warn("Order URL not configured in landingConfig");
+      window.location.href = `/register?package=${packageId}`;
+    }
+  }
+
   return (
-    <section id="pricing" className="container py-24 sm:py-32">
-      <div className="text-center space-y-4 mb-12">
-        <Badge variant="outline" className="text-sm font-medium">
-          Daftar Paket
-        </Badge>
-        <h2 className="text-3xl md:text-5xl font-bold tracking-tighter italic uppercase underline decoration-primary/10 underline-offset-[12px]">
-          Pilih Kecepatan Yang Anda Butuhkan
-        </h2>
-        <p className="text-muted-foreground text-lg max-w-[600px] mx-auto uppercase font-bold tracking-widest opacity-70">
-          Arsitektur paket internet premium yang dirancang untuk performa tak tertandingi di era digital.
-        </p>
-      </div>
+    <section id="pricing" className="py-24 sm:py-32 bg-muted/40">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Section Header */}
+        <div className="mx-auto max-w-2xl text-center mb-12">
+          <Badge variant="outline" className="mb-4">Paket Internet</Badge>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">
+            Pilih Paket Kecepatan Anda
+          </h2>
+          <p className="text-lg text-muted-foreground mb-8">
+            Nikmati internet cepat tanpa batas kuota dengan harga transparan dan layanan bantuan 24 jam bersama EMG (Eugine Media Group).
+          </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-        {packages.map((pkg) => (
-          <div
-            key={pkg.name}
-            className={`flex flex-col p-8 rounded-3xl border bg-card transition-all hover:shadow-2xl hover:-translate-y-2 ${
-              pkg.popular ? "border-primary ring-1 ring-primary/20 shadow-xl" : "border-border"
-            }`}
-          >
-            {pkg.popular && (
-              <Badge className="w-fit mb-4 bg-primary text-primary-foreground uppercase tracking-widest font-black">
-                Paling Populer
-              </Badge>
-            )}
-            <div className="space-y-3 pb-8 border-b border-border/50">
-              <h3 className="text-xl font-black tracking-tighter uppercase italic">{pkg.name}</h3>
-              <div className="flex items-baseline gap-1">
-                <span className="text-4xl font-black tracking-tighter italic">Rp {pkg.price}</span>
-                <span className="text-muted-foreground font-black uppercase text-[10px] tracking-widest">/bln</span>
-              </div>
-              <p className="text-sm font-black text-primary uppercase tracking-[0.2em]">{pkg.speed}</p>
-              <p className="text-[12px] text-muted-foreground italic font-medium">{pkg.description}</p>
-            </div>
-
-            <ul className="grid gap-4 mt-8 grow">
-              {pkg.features.map((feature) => (
-                <li key={feature} className="flex items-center gap-3 text-[13px] font-bold uppercase tracking-wide">
-                  <div className="rounded-full bg-primary/10 p-1">
-                    <Check className="h-3.5 w-3.5 text-primary" />
-                  </div>
-                  {feature}
-                </li>
-              ))}
-            </ul>
-
-            <Button
-              onClick={() => {
-                const config = (window as any).landingConfig || {};
-                const orderRoute = config.routes?.order || "#";
-                // Replace the placeholder with the actual package name (or ID if available)
-                const finalUrl = orderRoute.replace('REPLACE_ME', pkg.name.toLowerCase().replace(/\s+/g, '-'));
-                window.location.href = finalUrl;
-              }}
-              className={`mt-10 rounded-2xl h-14 text-[11px] font-black tracking-widest uppercase transition-all shadow-md ${
-                pkg.popular 
-                  ? "bg-primary hover:bg-primary/90 text-white" 
-                  : "bg-slate-950 hover:bg-primary text-white"
-              }`}
+          {/* Billing Toggle */}
+          <div className="flex items-center justify-center mb-2 text-foreground">
+            <ToggleGroup
+              type="single"
+              value={isYearly ? "yearly" : "monthly"}
+              onValueChange={(value) => setIsYearly(value === "yearly")}
+              className="bg-secondary text-secondary-foreground border-none rounded-full p-1 cursor-pointer shadow-none"
             >
-              {pkg.cta}
-            </Button>
+              <ToggleGroupItem
+                value="monthly"
+                className="data-[state=on]:bg-background data-[state=on]:border-border border-transparent border px-6 !rounded-full data-[state=on]:text-foreground hover:bg-transparent cursor-pointer transition-colors"
+              >
+                Bulanan
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                value="yearly"
+                className="data-[state=on]:bg-background data-[state=on]:border-border border-transparent border px-6 !rounded-full data-[state=on]:text-foreground hover:bg-transparent cursor-pointer transition-colors"
+              >
+                Tahunan
+              </ToggleGroupItem>
+            </ToggleGroup>
           </div>
-        ))}
+
+          <p className="text-sm text-muted-foreground">
+            <span className="text-primary font-semibold">Hemat 20%</span> Untuk Pembayaran Tahunan
+          </p>
+        </div>
+
+        {/* Pricing Cards */}
+        <div className="mx-auto max-w-6xl">
+          <div className="rounded-xl border">
+            <div className="grid lg:grid-cols-3">
+              {plans.map((plan, index) => (
+                <div
+                  key={index}
+                  className={`p-8 grid grid-rows-subgrid row-span-4 gap-6 ${
+                    plan.popular
+                      ? 'my-2 mx-4 rounded-xl bg-card border-transparent shadow-xl ring-1 ring-foreground/10 backdrop-blur'
+                      : ''
+                  }`}
+                >
+                  {/* Plan Header */}
+                  <div>
+                    <div className="text-lg font-medium tracking-tight mb-2">{plan.name} - {plan.speed}</div>
+                    <div className="text-muted-foreground text-balance text-sm">{plan.description}</div>
+                  </div>
+
+                  {/* Pricing */}
+                  <div>
+                    <div className="text-3xl font-bold mb-1">
+                      Rp {isYearly ? plan.yearlyPrice : plan.monthlyPrice}
+                    </div>
+                    <div className="text-muted-foreground text-sm">
+                      {isYearly ? 'Per tahun' : 'Per bulan'}
+                    </div>
+                  </div>
+
+                  {/* CTA Button */}
+                  <div>
+                    <Button
+                      onClick={() => handleOrder(plan.id)}
+                      className={`w-full cursor-pointer my-2 ${
+                        plan.popular
+                          ? 'shadow-md border-[0.5px] border-white/25 shadow-black/20 bg-primary ring-1 ring-primary/15 text-primary-foreground hover:bg-primary/90'
+                          : 'shadow-sm shadow-black/15 border border-transparent bg-background ring-1 ring-foreground/10 hover:bg-muted/50'
+                      }`}
+                      variant={plan.popular ? 'default' : 'secondary'}
+                    >
+                      {plan.cta}
+                    </Button>
+                  </div>
+
+                  {/* Features */}
+                  <div>
+                    <ul role="list" className="space-y-3 text-sm">
+                      {plan.includesPrevious && (
+                        <li className="flex items-center gap-3 font-medium">
+                          {plan.includesPrevious}:
+                        </li>
+                      )}
+                      {plan.features.map((feature, featureIndex) => (
+                        <li key={featureIndex} className="flex items-center gap-3">
+                          <Check className="text-muted-foreground size-4 flex-shrink-0" strokeWidth={2.5} />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Enterprise Note */}
+        <div className="mt-16 text-center">
+          <p className="text-muted-foreground">
+            Butuh paket khusus atau punya pertanyaan? {' '}
+            <Button variant="link" className="p-0 h-auto cursor-pointer" asChild>
+              <a href="#contact" onClick={(e) => {
+                e.preventDefault();
+                document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+              }}>
+                Hubungi tim kami
+              </a>
+            </Button>
+          </p>
+        </div>
       </div>
     </section>
   )
