@@ -26,7 +26,7 @@
             companyPhone: "<?php echo e(companyPhone()); ?>",
             routes: {
                 login: "<?php echo e(route('customer.login')); ?>",
-                order: "<?php echo e(route('order.create')); ?>",
+                order: "<?php echo e(route('order.create', ['package' => 'REPLACE_ME'])); ?>",
                 track: "<?php echo e(route('order.track')); ?>",
                 admin: "<?php echo e(route('admin.login')); ?>",
                 voucher: "<?php echo e(route('voucher.buy')); ?>"
