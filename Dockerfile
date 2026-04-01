@@ -45,6 +45,11 @@ COPY . /var/www
 RUN mkdir -p /var/www/vendor /var/www/storage /var/www/bootstrap/cache \
     && chown -R $user:www-data /var/www
 
+# Fix Git dubious ownership warning
+USER $user
+RUN git config --global --add safe.directory /var/www
+USER root
+
 
 RUN composer install --no-interaction --prefer-dist --optimize-autoloader
 
