@@ -38,7 +38,7 @@ export function AboutSection() {
           <Badge variant="outline" className="mb-4">
             Tentang Eugine Media Group
           </Badge>
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-6">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-6 text-foreground">
             Membangun Masa Depan Digital Bersama Anda
           </h2>
           <p className="text-lg text-muted-foreground mb-8">
@@ -56,7 +56,7 @@ export function AboutSection() {
                   <CardDecorator>
                     <value.icon className='h-6 w-6' aria-hidden />
                   </CardDecorator>
-                  <h3 className='mt-6 font-medium text-balance'>{value.title}</h3>
+                  <h3 className='mt-6 font-medium text-balance text-foreground'>{value.title}</h3>
                   <p className='text-muted-foreground mt-3 text-sm'>{value.description}</p>
                 </div>
               </CardContent>

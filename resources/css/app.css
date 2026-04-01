@@ -8,21 +8,12 @@
 @source '../**/*.js';
 
 @theme {
-    /* Color Palette: Eugine SaaS System (Premium Light) */
-    --color-obsidian: #020617;
-    --color-surface-base: #ffffff;
-    --color-surface-muted: #f8fafc;
-    --color-surface-border: #e2e8f0;
-    
+    /* Color Palette: Eugine SaaS System (Premium Light) - MOVED TO SEMANTIC TOKENS */
     --color-brand-indigo: #4f46e5;
     --color-brand-blue: #0ea5e9;
     
     --color-signal-blue: #3b82f6;
     --color-signal-deep: #1d4ed8;
-    
-    --color-saas-text-heading: #0f172a;
-    --color-saas-text-body: #475569;
-    --color-saas-text-muted: #94a3b8;
 
     --color-success-emerald: #059669;
     --color-warning-amber: #d97706;
@@ -49,17 +40,12 @@
     }
 
     body {
-        @apply bg-surface-muted text-saas-text-body font-geist antialiased selection:bg-brand-indigo/10 selection:text-brand-indigo;
+        @apply font-geist antialiased selection:bg-brand-indigo/10 selection:text-brand-indigo;
         line-height: 1.6;
     }
 
     h1, h2, h3, h4, h5, h6 {
-        @apply font-outfit font-bold tracking-tight text-saas-text-heading;
-    }
-
-    /* Tabular Numbers for Technical/Financial Consistency */
-    .font-tabular {
-        font-variant-numeric: tabular-nums;
+        @apply font-outfit font-bold tracking-tight;
     }
 }
 

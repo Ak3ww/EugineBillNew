@@ -58,7 +58,7 @@ export function ContactSection() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center mb-16">
           <Badge variant="outline" className="mb-4">Hubungi Kami</Badge>
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4 text-foreground">
             Butuh bantuan atau ingin berlangganan?
           </h2>
           <p className="text-lg text-muted-foreground">
@@ -71,7 +71,7 @@ export function ContactSection() {
           <div className="space-y-6 order-2 lg:order-1">
             <Card className="hover:shadow-md transition-shadow cursor-pointer">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle className="flex items-center gap-2 text-foreground">
                   <MessageCircle className="h-5 w-5 text-primary" />
                   WhatsApp Support
                 </CardTitle>
@@ -90,7 +90,7 @@ export function ContactSection() {
 
             <Card className="hover:shadow-md transition-shadow cursor-pointer">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle className="flex items-center gap-2 text-foreground">
                   <Mail className="h-5 w-5 text-primary" />
                   Email Layanan
                 </CardTitle>
@@ -109,7 +109,7 @@ export function ContactSection() {
 
             <Card className="hover:shadow-md transition-shadow cursor-pointer">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle className="flex items-center gap-2 text-foreground">
                   <MapPin className="h-5 w-5 text-primary" />
                   Kantor Pusat
                 </CardTitle>
@@ -131,7 +131,7 @@ export function ContactSection() {
           <div className="lg:col-span-2 order-1 lg:order-2">
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle className="flex items-center gap-2 text-foreground">
                   <Mail className="h-5 w-5" />
                   Kirim Pesan
                 </CardTitle>

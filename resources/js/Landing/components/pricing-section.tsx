@@ -98,7 +98,7 @@ export function PricingSection() {
         {/* Section Header */}
         <div className="mx-auto max-w-2xl text-center mb-12">
           <Badge variant="outline" className="mb-4">Paket Internet</Badge>
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4 text-foreground">
             Pilih Paket Kecepatan Anda
           </h2>
           <p className="text-lg text-muted-foreground mb-8">
@@ -106,7 +106,7 @@ export function PricingSection() {
           </p>
 
           {/* Billing Toggle */}
-          <div className="flex items-center justify-center mb-2 text-foreground">
+          <div className="flex items-center justify-center mb-2">
             <ToggleGroup
               type="single"
               value={isYearly ? "yearly" : "monthly"}
@@ -148,13 +148,13 @@ export function PricingSection() {
                 >
                   {/* Plan Header */}
                   <div>
-                    <div className="text-lg font-medium tracking-tight mb-2">{plan.name} - {plan.speed}</div>
+                    <div className="text-lg font-medium tracking-tight mb-2 text-foreground">{plan.name} - {plan.speed}</div>
                     <div className="text-muted-foreground text-balance text-sm">{plan.description}</div>
                   </div>
 
                   {/* Pricing */}
                   <div>
-                    <div className="text-3xl font-bold mb-1">
+                    <div className="text-3xl font-bold mb-1 text-foreground">
                       Rp {isYearly ? plan.yearlyPrice : plan.monthlyPrice}
                     </div>
                     <div className="text-muted-foreground text-sm">
