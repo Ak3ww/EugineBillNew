@@ -1,6 +1,10 @@
 {
+  "__commonjsHelpers-CqkleIqs.js": {
+    "file": "assets/_commonjsHelpers-CqkleIqs.js",
+    "name": "_commonjsHelpers"
+  },
   "resources/css/app.css": {
-    "file": "assets/app-D3d5aXSX.css",
+    "file": "assets/app-CyyZOdUF.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -8,11 +12,23 @@
       "app.css"
     ]
   },
+  "resources/js/Landing/main.tsx": {
+    "file": "assets/main-DAanjahM.js",
+    "name": "main",
+    "src": "resources/js/Landing/main.tsx",
+    "isEntry": true,
+    "imports": [
+      "__commonjsHelpers-CqkleIqs.js"
+    ]
+  },
   "resources/js/app.js": {
-    "file": "assets/app-Bix-q4-Y.js",
+    "file": "assets/app-B06OBtU8.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
+    "imports": [
+      "__commonjsHelpers-CqkleIqs.js"
+    ],
     "css": [
       "assets/app-BgDCIyLK.css"
     ]
