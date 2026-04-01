@@ -24,9 +24,9 @@
             companyName: "<?php echo e(companyName()); ?>",
             companyEmail: "<?php echo e(companyEmail()); ?>",
             companyPhone: "<?php echo e(companyPhone()); ?>",
+            package_url: "<?php echo e(route('order.create', ['package' => 'REPLACE_ME'])); ?>",
             routes: {
                 login: "<?php echo e(route('customer.login')); ?>",
-                order: "<?php echo e(route('order.create', ['package' => 'REPLACE_ME'])); ?>",
                 track: "<?php echo e(route('order.track')); ?>",
                 admin: "<?php echo e(route('admin.login')); ?>",
                 voucher: "<?php echo e(route('voucher.buy')); ?>"
@@ -34,19 +34,8 @@
         };
     </script>
 </head>
-<body class="antialiased selection:bg-primary/10 selection:text-primary overflow-x-hidden bg-background mt-[-20px]">
+<body class="antialiased selection:bg-primary/10 selection:text-primary overflow-x-hidden bg-background">
     <div id="root"></div>
-
-    <!-- AOS Animation Library if needed (optional since we're using Framer Motion) -->
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            if (typeof AOS !== 'undefined') {
-                AOS.init({ duration: 1000, once: true });
-            }
-        });
-    </script>
 </body>
 </html>
 <?php /**PATH /var/www/resources/views/welcome.blade.php ENDPATH**/ ?>
