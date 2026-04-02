@@ -91,11 +91,11 @@ export function FeaturesSection() {
           {/* Right Content */}
           <div className="space-y-6">
             <div className="space-y-4">
-              <h3 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-                Layanan Infrastruktur Jaringan Terbaik
+              <h3 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl text-foreground">
+                {getContent('features_left_title', 'Layanan Infrastruktur Jaringan Terbaik')}
               </h3>
               <p className="text-muted-foreground text-base text-pretty">
-                Kami membangun dan mengelola infrastruktur jaringan yang handal, memastikan bisnis Anda tetap terhubung tanpa hambatan.
+                {getContent('features_left_description', 'Kami membangun dan mengelola infrastruktur jaringan yang handal, memastikan bisnis Anda tetap terhubung tanpa hambatan.')}
               </p>
             </div>
 
@@ -114,13 +114,13 @@ export function FeaturesSection() {
             </ul>
 
             <div className="flex flex-col sm:flex-row gap-4 pe-4 pt-2">
-              <Button size="lg" className="cursor-pointer">
+              <Button size="lg" className="cursor-pointer text-foreground" asChild>
                 <a href="#about" className='flex items-center'>
                   Tentang Kami
                   <ArrowRight className="ms-2 size-4" aria-hidden="true" />
                 </a>
               </Button>
-              <Button size="lg" variant="outline" className="cursor-pointer">
+              <Button size="lg" variant="outline" className="cursor-pointer text-foreground" asChild>
                 <a href="#pricing">
                   Lihat Paket
                 </a>
@@ -134,11 +134,11 @@ export function FeaturesSection() {
           {/* Left Content */}
           <div className="space-y-6 order-2 lg:order-1">
             <div className="space-y-4">
-              <h3 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-                Didukung oleh tim profesional berlisensi
+              <h3 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl text-foreground">
+                {getContent('features_right_title', 'Didukung oleh tim profesional berlisensi')}
               </h3>
               <p className="text-muted-foreground text-base text-pretty">
-                Setiap komponen infrastruktur kami mengikuti standar industri dengan dokumentasi lengkap dan arsitektur kode yang bersih untuk integrasi yang mulus.
+                {getContent('features_right_description', 'Setiap komponen infrastruktur kami mengikuti standar industri dengan dokumentasi lengkap dan arsitektur kode yang bersih untuk integrasi yang mulus.')}
               </p>
             </div>
 
