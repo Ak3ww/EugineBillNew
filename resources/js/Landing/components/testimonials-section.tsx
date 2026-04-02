@@ -1,5 +1,6 @@
 "use client"
 
+import { motion } from 'framer-motion'
 import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
@@ -48,10 +49,10 @@ export function TestimonialsSection() {
   const items: Testimonial[] = getContent('testimonials', defaultTestimonials)
 
   return (
-    <section id="testimonials" className="py-24 sm:py-32">
-      <div className="container mx-auto px-8 sm:px-6">
+    <section id="testimonials" className="py-24 sm:py-32 overflow-hidden bg-background">
+      <div className="container mx-auto px-4 sm:px-6 mb-16">
         {/* Section Header */}
-        <div className="mx-auto max-w-2xl text-center mb-16">
+        <div className="mx-auto max-w-2xl text-center">
           <Badge variant="outline" className="mb-4">
             {getContent('testimonials_badge', 'Testimoni Pelanggan')}
           </Badge>
@@ -62,12 +63,14 @@ export function TestimonialsSection() {
             {getContent('testimonials_description', 'Ribuan pelanggan telah mempercayakan konektivitas mereka kepada Eugine Media Group.')}
           </p>
         </div>
+      </div>
 
-        {/* Testimonials Masonry Grid */}
-        <div className="columns-1 gap-4 md:columns-2 md:gap-6 lg:columns-3 lg:gap-4">
-          {items.map((testimonial, index) => (
-            <Card key={index} className="mb-6 break-inside-avoid shadow-none lg:mb-4 border">
-              <CardContent className="pt-6">
+      {/* Scrolling Marquee Container */}
+      <div className="relative flex w-full flex-col items-center justify-center overflow-hidden">
+        <div className="flex w-max animate-logo-scroll gap-6 px-4">
+          {[...items, ...items].map((testimonial, index) => (
+            <Card key={index} className="w-[350px] shrink-0 border bg-card shadow-sm hover:shadow-md transition-shadow">
+              <CardContent className="p-6">
                 <div className="flex items-start gap-4">
                   <Avatar className="bg-primary/10 text-primary size-12 shrink-0 border border-primary/20">
                     <AvatarFallback className="font-bold">
@@ -79,22 +82,26 @@ export function TestimonialsSection() {
                   </Avatar>
 
                   <div className="min-w-0 flex-1">
-                    <a href="#" onClick={e => e.preventDefault()} className="cursor-pointer">
-                      <h3 className="font-bold hover:text-primary transition-colors">{testimonial.name}</h3>
-                    </a>
+                    <h3 className="font-bold text-foreground truncate">{testimonial.name}</h3>
                     <Badge variant="secondary" className="mt-1 text-[10px] font-black uppercase tracking-wider">
                       {testimonial.packageName}
                     </Badge>
                   </div>
                 </div>
 
-                <blockquote className="mt-4">
-                  <p className="text-sm leading-relaxed text-balance text-muted-foreground">{testimonial.quote}</p>
+                <blockquote className="mt-4 italic">
+                  <p className="text-sm leading-relaxed text-muted-foreground italic">
+                    "{testimonial.quote}"
+                  </p>
                 </blockquote>
               </CardContent>
             </Card>
           ))}
         </div>
+        
+        {/* Fades for smooth edge transition */}
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-1/6 bg-gradient-to-r from-background"></div>
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-1/6 bg-gradient-to-l from-background"></div>
       </div>
     </section>
   )
