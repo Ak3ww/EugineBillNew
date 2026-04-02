@@ -35,7 +35,7 @@
         };
     </script>
 </head>
-<body class="antialiased selection:bg-primary/10 selection:text-primary overflow-x-hidden bg-background text-foreground">
+<body class="antialiased selection:bg-primary/10 selection:text-primary overflow-x-hidden bg-background text-foreground saas-theme">
     <div id="root"></div>
 </body>
 </html>

@@ -32,7 +32,7 @@
         };
     </script>
 </head>
-<body class="bg-background antialiased selection:bg-primary/20">
+<body class="bg-background antialiased selection:bg-primary/20 saas-theme">
     <div id="root"></div>
 </body>
 </html>

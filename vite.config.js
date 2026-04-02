@@ -21,6 +21,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/Landing/main.tsx',
                 'resources/js/Daftar/main.tsx',
+                'resources/js/Admin/admin-theme-island.tsx',
             ],
             refresh: true,
         }),

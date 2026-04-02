@@ -19,11 +19,16 @@ import type { ImportedTheme } from '@/types/theme-customizer'
 import "@/components/theme-customizer/circular-transition.css"
 
 interface LandingThemeCustomizerProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  floating?: boolean
 }
 
-export function LandingThemeCustomizer({ open, onOpenChange }: LandingThemeCustomizerProps) {
+export function LandingThemeCustomizer({ open: controlledOpen, onOpenChange: controlledOnOpenChange, floating }: LandingThemeCustomizerProps) {
+  const [internalOpen, setInternalOpen] = React.useState(false)
+  const open = controlledOpen !== undefined ? controlledOpen : internalOpen
+  const onOpenChange = controlledOnOpenChange !== undefined ? controlledOnOpenChange : setInternalOpen
+
   const {
     applyImportedTheme,
     isDarkMode,
@@ -91,10 +96,21 @@ export function LandingThemeCustomizer({ open, onOpenChange }: LandingThemeCusto
 
   return (
     <>
+      {floating && (
+        <Button
+          onClick={() => onOpenChange(true)}
+          size="icon"
+          className="fixed bottom-6 right-6 h-12 w-12 rounded-full shadow-2xl z-50 bg-primary hover:bg-primary/90 text-primary-foreground hover:scale-110 transition-transform active:scale-95"
+          title="Customize Theme"
+        >
+          <Settings className="h-6 w-6 animate-spin-slow" />
+        </Button>
+      )}
+
       <Sheet open={open} onOpenChange={onOpenChange} modal={false}>
         <SheetContent
           side="right"
-          className="w-[400px] p-0 gap-0 pointer-events-auto [&>button]:hidden overflow-hidden flex flex-col"
+          className="w-[400px] p-0 gap-0 pointer-events-auto [&>button]:hidden overflow-hidden flex flex-col saas-theme"
           onInteractOutside={(e) => {
             if (importModalOpen) e.preventDefault()
           }}

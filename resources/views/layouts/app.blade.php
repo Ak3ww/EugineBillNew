@@ -311,6 +311,10 @@
         });
     </script>
 
+    <!-- Admin Theme Customizer Island (Floating) -->
+    <div id="admin-theme-customizer-island"></div>
+    @vite('resources/js/Admin/admin-theme-island.tsx')
+
     @stack('scripts')
 </body>
 </html>

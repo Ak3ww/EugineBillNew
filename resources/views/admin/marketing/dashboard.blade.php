@@ -14,33 +14,63 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6" x-data="{
             refCode: '{{ $refCode ?? 'BELUM ADA' }}',
             baseUrl: window.location.origin,
-            selectedPlatform: 'whatsapp',
-            get link() { return this.baseUrl + '/daftar/' + this.refCode },
+            utmSource: '',
+            utmMedium: '',
+            utmCampaign: '',
+            get link() { 
+                let url = this.baseUrl + '/daftar/' + this.refCode;
+                let params = new URLSearchParams();
+                if (this.utmSource) params.append('utm_source', this.utmSource);
+                if (this.utmMedium) params.append('utm_medium', this.utmMedium);
+                if (this.utmCampaign) params.append('utm_campaign', this.utmCampaign);
+                let query = params.toString();
+                return query ? url + '?' + query : url;
+            },
             copy() {
-                copyToClipboard(this.link);
-                showToast('success', 'Link berhasil disalin!');
+                if (typeof copyToClipboard === 'function') {
+                    copyToClipboard(this.link);
+                } else {
+                    navigator.clipboard.writeText(this.link);
+                }
+                showToast('success', 'Link UTM berhasil disalin!');
             }
         }">
             
             <!-- Link Generator Card -->
             <div class="md:col-span-2 bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-hidden border border-gray-100 dark:border-gray-700">
-                <div class="bg-gradient-to-r from-cyan-500 to-blue-600 p-6 text-white">
+                <div class="bg-gradient-to-r from-cyan-600 to-blue-700 p-6 text-white">
                     <h2 class="text-xl font-bold flex items-center gap-2">
-                        <i class="fas fa-share-nodes"></i>
-                        Generator Link Pendaftaran
+                        <i class="fas fa-bullhorn"></i>
+                        Marketing & UTM Generator
                     </h2>
-                    <p class="text-xs opacity-90 mt-1 italic">Sistem otomatis mendeteksi platform asal calon pelanggan.</p>
+                    <p class="text-xs opacity-90 mt-1 italic">Sesuaikan parameter UTM untuk melacak arus pendaftaraan lebih akurat.</p>
                 </div>
                 
                 <div class="p-8 space-y-8">
+                    <!-- UTM Inputs -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-2">UTM Source</label>
+                            <input type="text" x-model="utmSource" placeholder="e.g. facebook, wa" class="w-full bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-cyan-500 transition-all text-gray-700 dark:text-gray-300">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-2">UTM Medium</label>
+                            <input type="text" x-model="utmMedium" placeholder="e.g. cpc, status" class="w-full bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-cyan-500 transition-all text-gray-700 dark:text-gray-300">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-2">UTM Campaign</label>
+                            <input type="text" x-model="utmCampaign" placeholder="e.g. promo_lebaran" class="w-full bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-cyan-500 transition-all text-gray-700 dark:text-gray-300">
+                        </div>
+                    </div>
+
                     <div class="p-5 bg-gray-50 dark:bg-gray-900/50 rounded-2xl border-2 border-dashed border-cyan-100 dark:border-cyan-900/40">
-                        <label class="block text-[10px] font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400 mb-3">Link Personalisasi Anda</label>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400 mb-3">Link Pendaftaran (Real-time)</label>
                         <div class="flex flex-col sm:flex-row items-center gap-3">
-                            <div class="flex-1 w-full bg-white dark:bg-gray-800 border-2 border-gray-100 dark:border-gray-700 rounded-xl p-3 flex items-center gap-3">
+                            <div class="flex-1 w-full bg-white dark:bg-gray-800 border-2 border-gray-100 dark:border-gray-700 rounded-xl p-3 flex items-center gap-3 overflow-hidden">
                                 <i class="fas fa-link text-cyan-500"></i>
                                 <span class="text-sm font-bold truncate select-all text-gray-700 dark:text-gray-300" x-text="link"></span>
                             </div>
-                            <button @click="copy()" class="w-full sm:w-auto bg-cyan-500 hover:bg-cyan-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center gap-2">
+                            <button @click="copy()" class="w-full sm:w-auto bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-cyan-600/20 transition-all flex items-center justify-center gap-2">
                                 <i class="fas fa-copy"></i>
                                 Salin Link
                             </button>
