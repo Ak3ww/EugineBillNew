@@ -16,73 +16,73 @@ const testimonials: Testimonial[] = [
     name: 'Budi Santoso',
     packageName: 'Paket Bisnis 100 Mbps',
     quote: 'Internetnya luar biasa stabil untuk operasional Cafe dan Warnet saya. Tidak pernah ada komplain dari pelanggan soal lag lagi!',
-    avatar: '/assets/avatars/avatar-1.svg'
+    avatar: '/assets/avatars/male-businessman.svg'
   },
   {
     name: 'Siti Aminah',
     packageName: 'Paket Home 50 Mbps',
     quote: 'Sangat membantu jualan online saya di rumah. Upload foto produk ribuan sekaligus tetap kencang tanpa hambatan.',
-    avatar: '/assets/avatars/avatar-2.svg'
+    avatar: '/assets/avatars/female-mom.svg'
   },
   {
     name: 'Agus Setiawan',
-    packageName: 'Paket Coffee Shop 30 Mbps',
-    quote: 'Pelanggan betah berlama-lama di kedai karena WiFi-nya kencang. Support teknisinya juga cepat kalau ada kendala.',
-    avatar: '/assets/avatars/avatar-3.svg'
+    packageName: 'Paket Home 30 Mbps',
+    quote: 'Pemasangannya cepat dan rapi. Teknisi datang tepat waktu dan menjelaskan cara penggunaan dengan sangat detail.',
+    avatar: '/assets/avatars/male-father.svg'
   },
   {
     name: 'Dewi Lestari',
     packageName: 'Paket Freelance 35 Mbps',
     quote: 'Sebagai desainer grafis yang WFH, saya butuh koneksi stabil buat kirim file besar ke klien luar negeri. EMG solusinya!',
-    avatar: '/assets/avatars/avatar-4.svg'
+    avatar: '/assets/avatars/female-dev.svg'
   },
   {
     name: 'Rian Hidayat',
     packageName: 'Paket Gamer Pro 100 Mbps',
     quote: 'Ping rendah dan stabil, sangat cocok buat push rank atau streaming di Twitch/YouTube tanpa takut frame drop.',
-    avatar: '/assets/avatars/avatar-5.svg'
+    avatar: '/assets/avatars/male-gamer.svg'
   },
   {
     name: 'Lestari Putri',
     packageName: 'Paket Home 20 Mbps',
     quote: 'Paketnya murah tapi kualitasnya nggak murahan. Pas banget buat anak-anak sekolah daring dan nonton streaming keluarga.',
-    avatar: '/assets/avatars/avatar-6.svg'
+    avatar: '/assets/avatars/female-normal.svg'
   },
   {
     name: 'Hendra Wijaya',
     packageName: 'Paket PlayStation 50 Mbps',
     quote: 'Update game puluhan GB di rental PS saya jadi kerasa ringan banget sejak pakai internet dari Eugine Media Group.',
-    avatar: '/assets/avatars/avatar-7.svg'
+    avatar: '/assets/avatars/male-normal.svg'
   },
   {
     name: 'Anita Sari',
     packageName: 'Paket Content Creator 75 Mbps',
     quote: 'Upload video 4K ke YouTube jadi lebih santai karena speed upload-nya simetris. Nggak pakai nunggu seharian lagi.',
-    avatar: '/assets/avatars/avatar-8.svg'
+    avatar: '/assets/avatars/female-socialita.svg'
   },
   {
     name: 'Faisal Akbar',
     packageName: 'Paket Biz Pro 200 Mbps',
     quote: 'Partner infrastruktur terbaik untuk kantor kami. Dokumentasi rapi dan uptime-nya bener-bener bisa diandalkan.',
-    avatar: '/assets/avatars/avatar-9.svg'
+    avatar: '/assets/avatars/male-dev.svg'
   },
   {
     name: 'Maya Indah',
     packageName: 'Paket Mahasiswa 20 Mbps',
     quote: 'Harganya pas di kantong mahasiswa, koneksinya lancar buat ngerjain tugas, riset, sampai kuliah online via Zoom.',
-    avatar: '/assets/avatars/avatar-10.svg'
+    avatar: '/assets/avatars/female-gamer.svg'
   },
   {
     name: 'Bambang Utomo',
     packageName: 'Paket Home 30 Mbps',
     quote: 'CCTV dirumah terpantau lancar dari jauh. Adminnya ramah dan penanganan gangguannya cepat, jempolan pokoknya.',
-    avatar: '/assets/avatars/avatar-11.svg'
+    avatar: '/assets/avatars/male-normal.svg'
   },
   {
     name: 'Sari Puspita',
     packageName: 'Paket Hemat 20 Mbps',
     quote: 'Bayar tagihan aman lewat aplikasi, internetan buat hiburan di rumah lancar jaya tanpa buffering.',
-    avatar: '/assets/avatars/avatar-12.svg'
+    avatar: '/assets/avatars/female-business.svg'
   }
 ]
 
