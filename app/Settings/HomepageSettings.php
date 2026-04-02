@@ -7,21 +7,21 @@ use Spatie\LaravelSettings\Settings;
 class HomepageSettings extends Settings
 {
     // Hero Section
-    public string $hero_title;
-    public string $hero_subtitle;
-    public string $hero_description;
-    public string $cta_primary_label;
-    public string $cta_secondary_label;
+    public ?string $hero_title;
+    public ?string $hero_subtitle;
+    public ?string $hero_description;
+    public ?string $cta_primary_label;
+    public ?string $cta_secondary_label;
 
     // About Section
-    public string $about_title;
-    public string $about_description;
+    public ?string $about_title;
+    public ?string $about_description;
 
     // Contact Section
-    public string $contact_address;
-    public string $contact_phone;
-    public string $contact_email;
-    public string $contact_whatsapp;
+    public ?string $contact_address;
+    public ?string $contact_phone;
+    public ?string $contact_email;
+    public ?string $contact_whatsapp;
 
     // Testimonials (stored as JSON array)
     public array $testimonials;

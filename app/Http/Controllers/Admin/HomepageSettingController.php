@@ -98,10 +98,11 @@ class HomepageSettingController extends Controller
      */
     public function preview(HomepageSettings $settings)
     {
-        $homepage = $this->settingsToArray($settings);
+        $content = $this->settingsToArray($settings);
 
         return view('welcome', [
-            'homepage' => $homepage,
+            'content' => $content,
+            'homepage' => $content, // For legacy/blade compatibility
             'isPreview' => true,
         ]);
     }
