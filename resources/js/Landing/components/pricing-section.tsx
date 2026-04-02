@@ -89,23 +89,36 @@ export function PricingSection() {
   }
 
   // Map database packages to Shadcn design structure
-  const dynamicPlans = dbPackages.map((pkg: any) => ({
-    id: pkg.id,
-    name: pkg.name,
-    description: pkg.description || `Koneksi unlimited berkecepatan ${pkg.speed}.`,
-    monthlyPrice: formatPrice(pkg.price),
-    yearlyPrice: formatPrice(Math.round(pkg.price * 10)), // 10 months for yearly (20% off)
-    speed: pkg.speed,
-    features: [
-      'Internet UNLIMITED',
-      'Termasuk ONT/Modem',
-      'Gratis Instalasi',
-      'Harga Flat & Net',
-      '24/7 Support Fast Respon'
-    ],
-    cta: 'Daftar Sekarang',
-    popular: pkg.price >= 180000 && pkg.price <= 220000 // Simple heuristic for "popular"
-  }))
+  const dynamicPlans = dbPackages.map((pkg: any) => {
+    const speedNum = parseInt(pkg.speed_limit);
+    let defaultDesc = `Koneksi unlimited berkecepatan ${pkg.speed_limit}.`;
+    
+    if (speedNum <= 25) {
+      defaultDesc = "Koneksi stabil & ekonomis untuk browsing harian dan media sosial keluarga.";
+    } else if (speedNum <= 60) {
+      defaultDesc = "Ideal untuk streaming film 4K dan belajar daring tanpa gangguan di banyak perangkat.";
+    } else {
+      defaultDesc = "Performa maksimal untuk gaming low-ping, kantor, dan kafe dengan trafik tinggi.";
+    }
+
+    return {
+      id: pkg.id,
+      name: pkg.name,
+      description: pkg.description || defaultDesc,
+      monthlyPrice: formatPrice(pkg.price),
+      yearlyPrice: formatPrice(Math.round(pkg.price * 10)), // 10 months for yearly (20% off)
+      speed: pkg.speed_limit,
+      features: [
+        'Internet UNLIMITED',
+        'Termasuk ONT/Modem',
+        'Gratis Instalasi',
+        'Harga Flat & Net',
+        '24/7 Support Fast Respon'
+      ],
+      cta: 'Daftar Sekarang',
+      popular: pkg.price >= 180000 && pkg.price <= 220000 // Simple heuristic for "popular"
+    };
+  })
 
   const plans = dynamicPlans.length > 0 ? dynamicPlans : getContent('pricing_plans', defaultPlans)
 
@@ -189,9 +202,6 @@ export function PricingSection() {
                     </div>
                     <div className="text-muted-foreground text-sm font-medium">
                       {isYearly ? 'Per tahun' : 'Per bulan'}
-                    </div>
-                    <div className="mt-2 text-primary font-black text-xl">
-                      {plan.speed}
                     </div>
                   </div>
 
