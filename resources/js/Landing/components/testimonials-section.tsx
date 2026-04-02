@@ -1,80 +1,111 @@
 "use client"
 
-"use client"
-
 import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
-import { getContent } from '@/lib/utils'
 
 type Testimonial = {
   name: string
-  role: string
+  packageName: string
   quote: string
   avatar: string
 }
 
-const defaultTestimonials: Testimonial[] = [
+const testimonials: Testimonial[] = [
   {
-    name: 'Alexandra Mitchell',
-    role: 'Senior Frontend Developer',
-    quote: 'This platform has completely transformed our development workflow. The component system is so well-architected that even complex applications feel simple to build.',
-    avatar: '/assets/avatars/female-1.svg'
+    name: 'Budi Santoso',
+    packageName: 'Paket Bisnis 100 Mbps',
+    quote: 'Internetnya luar biasa stabil untuk operasional Cafe dan Warnet saya. Tidak pernah ada komplain dari pelanggan soal lag lagi!',
+    avatar: '/assets/avatars/avatar-1.svg'
   },
   {
-    name: 'James Thompson',
-    role: 'Technical Lead',
-    quote: 'After trying countless frameworks, this is the one that finally clicked. The documentation is exceptional.',
-    avatar: '/assets/avatars/male-1.svg'
+    name: 'Siti Aminah',
+    packageName: 'Paket Home 50 Mbps',
+    quote: 'Sangat membantu jualan online saya di rumah. Upload foto produk ribuan sekaligus tetap kencang tanpa hambatan.',
+    avatar: '/assets/avatars/avatar-2.svg'
   },
   {
-    name: 'Priya Sharma',
-    role: 'Product Designer',
-    quote: 'The design system is beautiful and consistent. I can prototype ideas quickly and hand them off to developers with confidence that the implementation will match perfectly.',
-    avatar: '/assets/avatars/female-2.svg'
+    name: 'Agus Setiawan',
+    packageName: 'Paket Coffee Shop 30 Mbps',
+    quote: 'Pelanggan betah berlama-lama di kedai karena WiFi-nya kencang. Support teknisinya juga cepat kalau ada kendala.',
+    avatar: '/assets/avatars/avatar-3.svg'
   },
   {
-    name: 'Robert Kim',
-    role: 'Engineering Manager',
-    quote: 'We migrated our entire application to this platform in just two weeks. The performance improvements were immediate.',
-    avatar: '/assets/avatars/male-2.svg'
+    name: 'Dewi Lestari',
+    packageName: 'Paket Freelance 35 Mbps',
+    quote: 'Sebagai desainer grafis yang WFH, saya butuh koneksi stabil buat kirim file besar ke klien luar negeri. EMG solusinya!',
+    avatar: '/assets/avatars/avatar-4.svg'
   },
   {
-    name: 'Maria Santos',
-    role: 'Full Stack Engineer',
-    quote: 'The accessibility features are top-notch. Building inclusive applications has never been easier. Every component follows best practices out of the box.',
-    avatar: '/assets/avatars/female-3.svg'
+    name: 'Rian Hidayat',
+    packageName: 'Paket Gamer Pro 100 Mbps',
+    quote: 'Ping rendah dan stabil, sangat cocok buat push rank atau streaming di Twitch/YouTube tanpa takut frame drop.',
+    avatar: '/assets/avatars/avatar-5.svg'
   },
   {
-    name: 'Thomas Anderson',
-    role: 'Solutions Architect',
-    quote: 'Scalability was our biggest concern, but this platform handles enterprise-level complexity with ease.',
-    avatar: '/assets/avatars/male-3.svg'
+    name: 'Lestari Putri',
+    packageName: 'Paket Home 20 Mbps',
+    quote: 'Paketnya murah tapi kualitasnya nggak murahan. Pas banget buat anak-anak sekolah daring dan nonton streaming keluarga.',
+    avatar: '/assets/avatars/avatar-6.svg'
+  },
+  {
+    name: 'Hendra Wijaya',
+    packageName: 'Paket PlayStation 50 Mbps',
+    quote: 'Update game puluhan GB di rental PS saya jadi kerasa ringan banget sejak pakai internet dari Eugine Media Group.',
+    avatar: '/assets/avatars/avatar-7.svg'
+  },
+  {
+    name: 'Anita Sari',
+    packageName: 'Paket Content Creator 75 Mbps',
+    quote: 'Upload video 4K ke YouTube jadi lebih santai karena speed upload-nya simetris. Nggak pakai nunggu seharian lagi.',
+    avatar: '/assets/avatars/avatar-8.svg'
+  },
+  {
+    name: 'Faisal Akbar',
+    packageName: 'Paket Biz Pro 200 Mbps',
+    quote: 'Partner infrastruktur terbaik untuk kantor kami. Dokumentasi rapi dan uptime-nya bener-bener bisa diandalkan.',
+    avatar: '/assets/avatars/avatar-9.svg'
+  },
+  {
+    name: 'Maya Indah',
+    packageName: 'Paket Mahasiswa 20 Mbps',
+    quote: 'Harganya pas di kantong mahasiswa, koneksinya lancar buat ngerjain tugas, riset, sampai kuliah online via Zoom.',
+    avatar: '/assets/avatars/avatar-10.svg'
+  },
+  {
+    name: 'Bambang Utomo',
+    packageName: 'Paket Home 30 Mbps',
+    quote: 'CCTV dirumah terpantau lancar dari jauh. Adminnya ramah dan penanganan gangguannya cepat, jempolan pokoknya.',
+    avatar: '/assets/avatars/avatar-11.svg'
+  },
+  {
+    name: 'Sari Puspita',
+    packageName: 'Paket Hemat 20 Mbps',
+    quote: 'Bayar tagihan aman lewat aplikasi, internetan buat hiburan di rumah lancar jaya tanpa buffering.',
+    avatar: '/assets/avatars/avatar-12.svg'
   }
 ]
 
 export function TestimonialsSection() {
-  const items: Testimonial[] = getContent('testimonials', defaultTestimonials)
-
   return (
-    <section id="testimonials" className="py-24 sm:py-32">
+    <section id="testimonials" className="py-24 sm:py-32 bg-background">
       <div className="container mx-auto px-8 sm:px-6">
         {/* Section Header */}
         <div className="mx-auto max-w-2xl text-center mb-16">
           <Badge variant="outline" data-slot="badge" className="mb-4 text-foreground">
-            {getContent('testimonials_badge', 'Testimonials')}
+            Testimonials
           </Badge>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4 text-foreground">
-            {getContent('testimonials_title', 'Empowering Innovation Worldwide')}
+            Empowering Innovation Worldwide
           </h2>
           <p className="text-lg text-muted-foreground">
-            {getContent('testimonials_description', 'Join thousands of developers and teams who trust our platform to build exceptional digital experiences.')}
+            Join thousands of developers and teams who trust our platform to build exceptional digital experiences.
           </p>
         </div>
 
         {/* Testimonials Masonry Grid */}
         <div className="columns-1 gap-4 md:columns-2 md:gap-6 lg:columns-3 lg:gap-4">
-          {items.map((testimonial, index) => (
+          {testimonials.map((testimonial, index) => (
             <Card key={index} data-slot="card" className="bg-card text-card-foreground flex flex-col gap-6 rounded-xl border py-6 mb-6 break-inside-avoid shadow-none lg:mb-4">
               <CardContent data-slot="card-content" className="px-6">
                 <div className="flex items-start gap-4">
@@ -94,7 +125,7 @@ export function TestimonialsSection() {
                       </h3>
                     </a>
                     <span className="text-muted-foreground block text-sm tracking-wide">
-                      {testimonial.role}
+                      {testimonial.packageName}
                     </span>
                   </div>
                 </div>
