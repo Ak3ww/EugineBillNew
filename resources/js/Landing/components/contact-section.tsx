@@ -17,6 +17,7 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Mail, MessageCircle, MapPin } from 'lucide-react'
+import { getContent } from '@/lib/utils'
 
 const contactFormSchema = z.object({
   firstName: z.string().min(2, {
@@ -37,6 +38,9 @@ const contactFormSchema = z.object({
 })
 
 export function ContactSection() {
+  const whatsapp = getContent('contact_whatsapp', '6281234567890')
+  const email = getContent('contact_email', 'support@euginemedia.com')
+
   const form = useForm<z.infer<typeof contactFormSchema>>({
     resolver: zodResolver(contactFormSchema),
     defaultValues: {
@@ -81,7 +85,7 @@ export function ContactSection() {
                   Hubungi dukungan teknis dan layanan pelanggan kami melalui WhatsApp untuk respon cepat.
                 </p>
                 <Button variant="outline" size="sm" className="cursor-pointer" asChild>
-                  <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer">
+                  <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer">
                     Chat WhatsApp
                   </a>
                 </Button>
@@ -100,7 +104,7 @@ export function ContactSection() {
                   Kirimkan pertanyaan, keluhan, atau permintaan penawaran bisnis melalui email resmi kami.
                 </p>
                 <Button variant="outline" size="sm" className="cursor-pointer" asChild>
-                  <a href="mailto:support@euginemedia.com">
+                  <a href={`mailto:${email}`}>
                     Kirim Email
                   </a>
                 </Button>

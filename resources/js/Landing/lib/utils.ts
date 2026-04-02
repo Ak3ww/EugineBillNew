@@ -25,3 +25,14 @@ export function getAppUrl(path: string): string {
   const cleanPath = path.startsWith('/') ? path : `/${path}`
   return basename + cleanPath
 }
+
+/**
+ * Get content from the CMS (window.landingConfig.content) with fallback.
+ * Returns the value from the database if available, otherwise the default.
+ */
+export function getContent<T>(key: string, fallback: T): T {
+  const config = (window as any).landingConfig || {}
+  const content = config.content || {}
+  return content[key] !== undefined && content[key] !== '' ? content[key] : fallback
+}
+

@@ -108,7 +108,34 @@ Route::get('/fix-mikrotik', function () {
 Route::get('/', function () {
     $packages = \App\Models\Package::where('is_active', true)->orderBy('price')->get();
     $homepage = \App\Models\AppSetting::getByGroup('homepage');
-    return view('welcome', compact('packages', 'homepage'));
+    
+    // Load Spatie HomepageSettings for the content editor bridge
+    $content = [];
+    try {
+        $settings = app(\App\Settings\HomepageSettings::class);
+        $content = [
+            'hero_title' => $settings->hero_title,
+            'hero_subtitle' => $settings->hero_subtitle,
+            'hero_description' => $settings->hero_description,
+            'cta_primary_label' => $settings->cta_primary_label,
+            'cta_secondary_label' => $settings->cta_secondary_label,
+            'about_title' => $settings->about_title,
+            'about_description' => $settings->about_description,
+            'contact_address' => $settings->contact_address,
+            'contact_phone' => $settings->contact_phone,
+            'contact_email' => $settings->contact_email,
+            'contact_whatsapp' => $settings->contact_whatsapp,
+            'testimonials' => $settings->testimonials,
+            'section_visibility' => $settings->section_visibility,
+            'section_order' => $settings->section_order,
+            'logo_path' => $settings->logo_path,
+            'is_published' => $settings->is_published,
+        ];
+    } catch (\Exception $e) {
+        // Settings not migrated yet — use empty array (React uses defaults)
+    }
+    
+    return view('welcome', compact('packages', 'homepage', 'content'));
 })->name('home');
 
 // Checkout Tagihan URL
@@ -279,6 +306,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Homepage / Landing Page Editor (Hybrid CMS)
         Route::get('/settings/homepage', [\App\Http\Controllers\Admin\HomepageSettingController::class, 'index'])->name('settings.homepage');
         Route::post('/settings/homepage', [\App\Http\Controllers\Admin\HomepageSettingController::class, 'update'])->name('settings.homepage.update');
+        Route::post('/settings/homepage/publish', [\App\Http\Controllers\Admin\HomepageSettingController::class, 'publish'])->name('settings.homepage.publish');
+        Route::get('/settings/homepage/preview', [\App\Http\Controllers\Admin\HomepageSettingController::class, 'preview'])->name('settings.homepage.preview');
+        Route::post('/settings/homepage/upload', [\App\Http\Controllers\Admin\HomepageSettingController::class, 'upload'])->name('settings.homepage.upload');
+        Route::post('/settings/homepage/reorder', [\App\Http\Controllers\Admin\HomepageSettingController::class, 'reorder'])->name('settings.homepage.reorder');
         
         // API Documentation
         Route::get('/api-docs', function () {

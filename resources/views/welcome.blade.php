@@ -30,7 +30,8 @@
                 track: "{{ route('order.track') }}",
                 admin: "{{ route('admin.login') }}",
                 voucher: "{{ route('voucher.buy') }}"
-            }
+            },
+            content: {!! json_encode($content ?? []) !!}
         };
     </script>
 </head>
