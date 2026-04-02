@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from 'react'
-import { Head, useForm } from '@inertiajs/react'
-import { LandingNavbar } from '@/Landing/components/navbar'
+import React, { useState } from 'react'
+import { LandingNavbar } from '@/components/navbar'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { CheckCircle2, Wifi, Send, History } from 'lucide-react'
+import { Wifi, Send, History } from 'lucide-react'
 import { toast } from 'sonner'
+import axios from 'axios'
 
 interface Package {
   id: number
@@ -22,7 +22,8 @@ interface DaftarProps {
 }
 
 export default function Daftar({ packages, initial_ref }: DaftarProps) {
-  const { data, setData, post, processing, errors, reset } = useForm({
+  const [processing, setProcessing] = useState(false)
+  const [data, setData] = useState({
     customer_name: '',
     customer_nik: '',
     customer_phone: '',
@@ -34,23 +35,46 @@ export default function Daftar({ packages, initial_ref }: DaftarProps) {
     referral_code: initial_ref || '',
   })
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [errors, setErrors] = useState<Record<string, string>>({})
+
+  const handleChange = (key: string, value: string) => {
+    setData(prev => ({ ...prev, [key]: value }))
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    post(route('daftar.store'), {
-      onSuccess: () => {
-        toast.success("Pendaftaran Berhasil!")
-        reset()
-      },
-      onError: (err) => {
-        console.error(err)
+    setProcessing(true)
+    setErrors({})
+
+    try {
+      const response = await axios.post('/daftar', data)
+      toast.success("Pendaftaran Berhasil! Tim kami akan segera menghubungi Anda.")
+      // Reset form
+      setData({
+        customer_name: '',
+        customer_nik: '',
+        customer_phone: '',
+        customer_email: '',
+        customer_address: '',
+        package_id: '',
+        wifi_ssid: '',
+        wifi_password: '',
+        referral_code: initial_ref || '',
+      })
+    } catch (err: any) {
+      if (err.response && err.response.data.errors) {
+        setErrors(err.response.data.errors)
         toast.error("Mohon periksa kembali formulir Anda")
+      } else {
+        toast.error("Terjadi kesalahan sistem. Silakan coba lagi nanti.")
       }
-    })
+    } finally {
+      setProcessing(false)
+    }
   }
 
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
-      <Head title="Pendaftaran Pelanggan Baru | Eugine Media Group" />
       <LandingNavbar />
 
       <main className="container max-w-2xl mx-auto py-12 px-4">
@@ -77,7 +101,7 @@ export default function Daftar({ packages, initial_ref }: DaftarProps) {
                     id="customer_name" 
                     placeholder="Contoh: Abdul Rosyad" 
                     value={data.customer_name}
-                    onChange={e => setData('customer_name', e.target.value)}
+                    onChange={e => handleChange('customer_name', e.target.value)}
                     required 
                   />
                   {errors.customer_name && <p className="text-xs text-destructive">{errors.customer_name}</p>}
@@ -90,7 +114,7 @@ export default function Daftar({ packages, initial_ref }: DaftarProps) {
                     placeholder="16 Digit NIK" 
                     maxLength={16}
                     value={data.customer_nik}
-                    onChange={e => setData('customer_nik', e.target.value)}
+                    onChange={e => handleChange('customer_nik', e.target.value)}
                     required 
                   />
                   {errors.customer_nik && <p className="text-xs text-destructive">{errors.customer_nik}</p>}
@@ -103,7 +127,7 @@ export default function Daftar({ packages, initial_ref }: DaftarProps) {
                       id="customer_phone" 
                       placeholder="0812xxxx" 
                       value={data.customer_phone}
-                      onChange={e => setData('customer_phone', e.target.value)}
+                      onChange={e => handleChange('customer_phone', e.target.value)}
                       required 
                     />
                      {errors.customer_phone && <p className="text-xs text-destructive">{errors.customer_phone}</p>}
@@ -115,7 +139,7 @@ export default function Daftar({ packages, initial_ref }: DaftarProps) {
                       type="email" 
                       placeholder="email@anda.com" 
                       value={data.customer_email}
-                      onChange={e => setData('customer_email', e.target.value)}
+                      onChange={e => handleChange('customer_email', e.target.value)}
                     />
                   </div>
                 </div>
@@ -127,7 +151,7 @@ export default function Daftar({ packages, initial_ref }: DaftarProps) {
                     placeholder="Nama jalan, Blok, No. Rumah, Desa/Kelurahan..." 
                     className="min-h-[100px]"
                     value={data.customer_address}
-                    onChange={e => setData('customer_address', e.target.value)}
+                    onChange={e => handleChange('customer_address', e.target.value)}
                     required
                   />
                 </div>
@@ -139,7 +163,7 @@ export default function Daftar({ packages, initial_ref }: DaftarProps) {
               <div className="space-y-4">
                 <div className="grid gap-2">
                     <Label>Paket Internet yang dipilih</Label>
-                    <Select value={data.package_id} onValueChange={val => setData('package_id', val)}>
+                    <Select value={data.package_id} onValueChange={val => handleChange('package_id', val)}>
                         <SelectTrigger className="w-full">
                             <SelectValue placeholder="Pilih paket..." />
                         </SelectTrigger>
@@ -172,7 +196,7 @@ export default function Daftar({ packages, initial_ref }: DaftarProps) {
                       id="wifi_ssid" 
                       placeholder="Ssid WiFi Anda" 
                       value={data.wifi_ssid}
-                      onChange={e => setData('wifi_ssid', e.target.value)}
+                      onChange={e => handleChange('wifi_ssid', e.target.value)}
                       required 
                     />
                   </div>
@@ -182,14 +206,14 @@ export default function Daftar({ packages, initial_ref }: DaftarProps) {
                       id="wifi_password" 
                       placeholder="Password minima 8 karakter" 
                       value={data.wifi_password}
-                      onChange={e => setData('wifi_password', e.target.value)}
+                      onChange={e => handleChange('wifi_password', e.target.value)}
                       required 
                     />
                   </div>
                 </div>
               </div>
 
-              {/* Referral Code (Hidden but detectable or visible if you prefer) */}
+              {/* Referral Code Indicator */}
               {data.referral_code && (
                   <div className="flex items-center gap-2 px-3 py-2 bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 rounded text-xs font-medium">
                       <History className="h-3 w-3" />
