@@ -4,7 +4,7 @@
 @section('title', 'PKG_PROVISION: New Service Profile')
 
 @section('topbar-stats')
-    <x-enterprise.back-button :route="route('admin.packages.index')" />
+    <x-enterprise.back-button :route="'admin.packages.index'" />
 @endsection
 
 @section('topbar-actions')

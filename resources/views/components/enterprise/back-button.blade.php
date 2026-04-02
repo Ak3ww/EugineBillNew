@@ -7,7 +7,10 @@
 ])
 
 @php
-    $finalHref = $route ? route($route) : ($href ?? 'javascript:history.back()');
+    // If route is already a URL, use it directly as href. Otherwise, use route() helper.
+    $finalHref = ($route && !\Illuminate\Support\Str::startsWith($route, ['http://', 'https://', '/'])) 
+        ? route($route) 
+        : ($route ?? ($href ?? 'javascript:history.back()'));
 @endphp
 
 <x-enterprise.button :href="$finalHref" :variant="$variant" :size="$size" {{ $attributes->merge(['class' => 'group']) }}>

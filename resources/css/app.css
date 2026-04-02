@@ -32,6 +32,12 @@
     --shadow-layered: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
     --shadow-premium: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
     --shadow-glow-indigo: 0 0 20px -5px rgba(79, 70, 229, 0.3);
+
+    /* Semantic Tokens for Build Stability */
+    --color-foreground: #0f172a;
+    --color-background: #ffffff;
+    --color-muted-foreground: #64748b;
+    --color-border: #e2e8f0;
 }
 
 @layer base {
