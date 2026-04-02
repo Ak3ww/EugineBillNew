@@ -22,6 +22,20 @@ iptables -t nat -A POSTROUTING -s $VPN_SUBNET -o $EXT_IF -j MASQUERADE
 iptables -A FORWARD -i $EXT_IF -m state --state RELATED,ESTABLISHED -j ACCEPT
 iptables -A FORWARD -s $VPN_SUBNET -j ACCEPT
 
+# 📡 RADIUS BRIDGE (Forward Mikrotik -> Radius Container)
+# Mikrotik (192.168.100.x) -> VPS Tunnel Gateway (192.168.100.1:1812) -> Radius Container (172.20.0.7:1812)
+echo "📡 Enabling RADIUS Port Forwarding..."
+iptables -t nat -A PREROUTING -p udp --dport 1812 -j DNAT --to-destination 172.20.0.7:1812
+iptables -t nat -A PREROUTING -p udp --dport 1813 -j DNAT --to-destination 172.20.0.7:1813
+
+# SNAT: Agar Radius melihat paket datang dari IP kontainer VPN (172.20.0.8) 
+# Ini mengatasi masalah routing balik dari Radius -> Mikrotik
+iptables -t nat -A POSTROUTING -d 172.20.0.7 -p udp -j MASQUERADE
+
+# ⚡ CoA BRIDGE (Radius/App -> Mikrotik CoA 3799)
+# Jika App/Radius menembak CoA ke tunnel IP Mikrotik, pastikan diizinkan lewat
+iptables -A FORWARD -d $VPN_SUBNET -p udp --dport 3799 -j ACCEPT
+
 # 4. Generate Konfigurasi accel-ppp (Murni L2TP)
 cat > /etc/accel-ppp.conf <<EOF
 [modules]

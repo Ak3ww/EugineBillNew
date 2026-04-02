@@ -81,6 +81,7 @@
                 <x-enterprise.nav-item icon="users" label="{{ __('messages.nav_subscribers') }}" route="admin.customers.index" :active="request()->routeIs('admin.customers.*')" collapsed="sidebarCollapsed" />
                 <x-enterprise.nav-item icon="file-text" label="{{ __('messages.nav_billing') }}" route="admin.invoices.index" :active="request()->routeIs('admin.invoices.*')" collapsed="sidebarCollapsed" />
                 <x-enterprise.nav-item icon="package" label="{{ __('messages.nav_packages') }}" route="admin.packages.index" :active="request()->routeIs('admin.packages.*')" collapsed="sidebarCollapsed" />
+                <x-enterprise.nav-item icon="megaphone" label="Marketing & UTM" route="admin.marketing.dashboard" :active="request()->routeIs('admin.marketing.*')" collapsed="sidebarCollapsed" />
             </div>
 
             <!-- Group: Infrastructure -->

@@ -19,6 +19,7 @@ RUN apk add --no-cache \
     libjpeg-turbo-dev \
     libwebp-dev \
     linux-headers \
+    freeradius-utils \
     $PHPIZE_DEPS
 
 # Ekstensi PHP (gd butuh path include di Alpine)
