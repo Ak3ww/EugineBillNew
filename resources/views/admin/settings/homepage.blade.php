@@ -366,6 +366,7 @@
         const formData = new FormData();
         formData.append('image', file);
         formData.append('collection', currentUploadType);
+        formData.append('_token', '{{ csrf_token() }}'); // CSRF TOKEN FIX
 
         Swal.fire({
             title: 'Uploading...',
@@ -378,18 +379,20 @@
             });
 
             if (response.data.success) {
-                // Update Preview
-                const previewImg = document.getElementById(`preview-${currentUploadType.replace('_', '-')}`);
+                // Update Preview (handles both logo and hero_light/hero_dark)
+                const typeId = currentUploadType.replace('_', '-');
+                const previewImg = document.getElementById(`preview-${typeId}`);
                 if (previewImg) previewImg.src = response.data.url;
                 
                 // Update Hidden Input
-                const hiddenInput = document.getElementById(`input-${currentUploadType.replace('_', '-')}`);
+                const hiddenInput = document.getElementById(`input-${typeId}`);
                 if (hiddenInput) hiddenInput.value = response.data.url;
 
                 Swal.fire({ icon: 'success', title: 'Upload Berhasil', timer: 1500, showConfirmButton: false });
             }
         } catch (error) {
-            Swal.fire({ icon: 'error', title: 'Upload Gagal', text: error.response?.data?.message || 'Terjadi kesalahan' });
+            console.error(error);
+            Swal.fire({ icon: 'error', title: 'Upload Gagal', text: error.response?.data?.message || 'Terjadi kesalahan server (Error 419/500)' });
         } finally {
             input.value = ''; // Reset input
         }
@@ -409,11 +412,11 @@
                 const mainForm = document.getElementById('homepage-form');
                 
                 // Add hidden input to trigger publish mode in controller
-                const input = document.createElement('input');
-                input.type = 'hidden';
-                input.name = 'publish_now';
-                input.value = '1';
-                mainForm.appendChild(input);
+                const publishInput = document.createElement('input');
+                publishInput.type = 'hidden';
+                publishInput.name = 'publish_now';
+                publishInput.value = '1';
+                mainForm.appendChild(publishInput);
                 
                 mainForm.submit();
             }
