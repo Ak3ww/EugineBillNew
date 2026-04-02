@@ -13,10 +13,10 @@
     <!-- Styles & Scripts -->
     @vite(['resources/js/Landing/main.tsx', 'resources/css/app.css'])
     
-    <!-- Fonts -->
+    <!-- Fonts (100% 1:1 Parity) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
     
     <!-- Initial Config for React Fusion -->
     <script>
