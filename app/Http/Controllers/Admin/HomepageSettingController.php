@@ -55,9 +55,14 @@ class HomepageSettingController extends Controller
 
             foreach ($names as $i => $name) {
                 if (!empty(trim($name))) {
+                    $pkgName = $packages[$i] ?? '';
+                    if ($pkgName === 'custom' && $request->has("testimonials.customPackage.$i")) {
+                        $pkgName = $request->input("testimonials.customPackage.$i");
+                    }
+
                     $testimonials[] = [
                         'name' => trim($name),
-                        'packageName' => trim($packages[$i] ?? ''),
+                        'packageName' => trim($pkgName),
                         'quote' => trim($quotes[$i] ?? ''),
                     ];
                 }

@@ -232,13 +232,6 @@
                                         class="w-full bg-slate-50 border border-slate-200 text-saas-text-heading rounded-xl py-2 px-3 outline-none focus:border-brand-indigo/50 transition-all font-montserrat font-extrabold text-[11px] uppercase tracking-tight">
                                 </div>
                                 <div>
-                                    <label class="text-[8px] font-montserrat font-black text-slate-400 uppercase tracking-widest block mb-1">Pilih Paket</label>
-                                    <select :name="'testimonials[packageName][' + index + ']'" x-model="item.packageName"
-                                        class="w-full bg-slate-50 border border-slate-200 text-saas-text-heading rounded-xl py-2 px-3 outline-none focus:border-brand-indigo/50 transition-all font-montserrat font-extrabold text-[11px] uppercase tracking-tight">
-                                        <option value="">-- Pilih Paket --</option>
-                                        @foreach($availablePackages as $pkg)
-                                            <option value="{{ $pkg->name }}">{{ $pkg->name }} (Rp {{ number_format($pkg->price, 0, ',', '.') }})</option>
-                                        @endforeach
                                     </select>
                                 </div>
                                 <div class="flex items-end">
