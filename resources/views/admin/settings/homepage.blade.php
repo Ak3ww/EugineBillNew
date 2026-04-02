@@ -237,7 +237,7 @@
                                         class="w-full bg-slate-50 border border-slate-200 text-saas-text-heading rounded-xl py-2 px-3 outline-none focus:border-brand-indigo/50 transition-all font-montserrat font-extrabold text-[11px] uppercase tracking-tight">
                                         <option value="">-- Pilih Paket --</option>
                                         @foreach($availablePackages as $pkg)
-                                            <option value="{{ $pkg->name }}">{{ $pkg->name }} ({{ formatRupiah($pkg->price) }})</option>
+                                            <option value="{{ $pkg->name }}">{{ $pkg->name }} (Rp {{ number_format($pkg->price, 0, ',', '.') }})</option>
                                         @endforeach
                                     </select>
                                 </div>
