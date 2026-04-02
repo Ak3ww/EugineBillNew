@@ -1,44 +1,55 @@
-import { LandingNavbar } from "./components/navbar";
-import { HeroSection } from "./components/hero-section";
-import { LogoCarousel } from "./components/logo-carousel";
-import { FeaturesSection } from "./components/features-section";
-import { AboutSection } from "./components/about-section";
-import { StatsSection } from "./components/stats-section";
-import { TestimonialsSection } from "./components/testimonials-section";
-import { TeamSection } from "./components/team-section";
-import { PricingSection } from "./components/pricing-section";
-import { BlogSection } from "./components/blog-section";
-import { FaqSection } from "./components/faq-section";
-import { CTASection } from "./components/cta-section";
-import { ContactSection } from "./components/contact-section";
-import { LandingFooter } from "./components/footer";
-import { LandingThemeCustomizer } from "./components/landing-theme-customizer";
-import { getContent } from "./lib/utils";
-import { useState } from "react";
+"use client"
+
+import React from 'react'
+import { LandingNavbar } from './components/navbar'
+import { HeroSection } from './components/hero-section'
+import { LogoCarousel } from './components/logo-carousel'
+import { StatsSection } from './components/stats-section'
+import { AboutSection } from './components/about-section'
+import { FeaturesSection } from './components/features-section'
+import { TeamSection } from './components/team-section'
+import { PricingSection } from './components/pricing-section'
+import { TestimonialsSection } from './components/testimonials-section'
+import { BlogSection } from './components/blog-section'
+import { FaqSection } from './components/faq-section'
+import { CTASection } from './components/cta-section'
+import { ContactSection } from './components/contact-section'
+import { LandingFooter } from './components/footer'
+import { LandingThemeCustomizer, LandingThemeCustomizerTrigger } from './components/landing-theme-customizer'
 
 export default function LandingPage() {
-  const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
-  const isVisible = (section: string) => getContent(`section_visibility.${section}`, true)
+  const [themeCustomizerOpen, setThemeCustomizerOpen] = React.useState(false)
 
   return (
-    <div className="flex min-h-screen flex-col bg-background font-sans selection:bg-primary/10 selection:text-primary">
+    <div className="min-h-screen bg-background">
+      {/* Navigation */}
       <LandingNavbar />
-      <main className="flex-1">
+
+      {/* Main Content */}
+      <main>
         <HeroSection />
-        {isVisible('logos') && <LogoCarousel />}
-        {isVisible('features') && <FeaturesSection />}
-        {isVisible('about') && <AboutSection />}
-        {isVisible('stats') && <StatsSection />}
-        {isVisible('testimonials') && <TestimonialsSection />}
-        {isVisible('team') && <TeamSection />}
-        {isVisible('pricing') && <PricingSection />}
-        {isVisible('blog') && <BlogSection />}
-        {isVisible('faq') && <FaqSection />}
-        {isVisible('cta') && <CTASection />}
-        {isVisible('contact') && <ContactSection />}
+        <LogoCarousel />
+        <StatsSection />
+        <AboutSection />
+        <FeaturesSection />
+        <TeamSection />
+        <PricingSection />
+        <TestimonialsSection />
+        <BlogSection />
+        <FaqSection />
+        <CTASection />
+        <ContactSection />
       </main>
+
+      {/* Footer */}
       <LandingFooter />
-      <LandingThemeCustomizer open={isCustomizerOpen} onOpenChange={setIsCustomizerOpen} />
+
+      {/* Theme Customizer (100% 1:1 Parity) */}
+      <LandingThemeCustomizerTrigger onClick={() => setThemeCustomizerOpen(true)} />
+      <LandingThemeCustomizer
+        open={themeCustomizerOpen}
+        onOpenChange={setThemeCustomizerOpen}
+      />
     </div>
-  );
+  )
 }
