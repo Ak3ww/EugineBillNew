@@ -167,6 +167,7 @@ class HomepageSettingController extends Controller
             'hero_description' => $settings->hero_description,
             'cta_primary_label' => $settings->cta_primary_label,
             'cta_secondary_label' => $settings->cta_secondary_label,
+            'hero_badge' => $settings->hero_badge,
             'about_title' => $settings->about_title,
             'about_description' => $settings->about_description,
             'contact_address' => $settings->contact_address,

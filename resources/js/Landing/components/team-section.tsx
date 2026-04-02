@@ -6,9 +6,9 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { CardDecorator } from '@/components/ui/card-decorator'
 import { Github, Linkedin, Globe } from 'lucide-react'
+import { getContent } from '@/lib/utils'
 
-
-const team = [
+const defaultTeam = [
   {
     id: 1,
     name: 'Eugine Bill',
@@ -64,49 +64,51 @@ const team = [
 ]
 
 export function TeamSection() {
+  const items = getContent('team', defaultTeam)
+
   return (
     <section id="team" className="py-24 sm:py-32">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="mx-auto max-w-4xl text-center mb-16">
           <Badge variant="outline" className="mb-4">
-            Tim Kami
+            {getContent('team_badge', 'Tim Kami')}
           </Badge>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-6">
-            Di Balik Koneksi Anda
+            {getContent('team_title', 'Di Balik Koneksi Anda')}
           </h2>
           <p className="text-lg text-muted-foreground mb-8">
-            Kami adalah tim profesional yang berdedikasi untuk memberikan layanan internet terbaik, stabil, dan terjangkau bagi masyarakat.
+            {getContent('team_description', 'Kami adalah tim profesional yang berdedikasi untuk memberikan layanan internet terbaik, stabil, dan terjangkau bagi masyarakat.')}
           </p>
         </div>
 
         {/* Team Grid */}
         <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
-          {team.map((member) => (
-            <Card key={member.id} className="shadow-xs py-2">
-              <CardContent className="p-4">
+          {items.map((member: any) => (
+            <Card key={member.id} className="shadow-xs py-2 border">
+              <CardContent className="p-4 pt-6">
                 <div className="text-center">
                   {/* Avatar */}
                   <div className="flex justify-center mb-4">
                     <CardDecorator>
-                      <Avatar className="h-24 w-24 border shadow-lg">
+                      <Avatar className="h-24 w-24 border shadow-lg ring-4 ring-background">
                         <AvatarImage
                           src={member.image}
                           alt={member.name}
                           className="object-cover"
                         />
-                        <AvatarFallback className="text-lg font-semibold">
-                          {member.fallback}
+                        <AvatarFallback className="text-lg font-semibold bg-primary/5 text-primary">
+                          {member.fallback || member.name.substring(0, 2).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
                     </CardDecorator>
                   </div>
 
                   {/* Name and Role */}
-                  <h3 className="text-lg font-semibold text-foreground mb-1">
+                  <h3 className="text-lg font-bold text-foreground mb-1">
                     {member.name}
                   </h3>
-                  <p className="text-sm font-medium text-primary mb-3">
+                  <p className="text-sm font-semibold text-primary mb-3 uppercase tracking-wider">
                     {member.role}
                   </p>
 
@@ -120,11 +122,11 @@ export function TeamSection() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 cursor-pointer hover:text-primary"
+                      className="h-8 w-8 cursor-pointer hover:text-primary transition-all rounded-full"
                       asChild
                     >
                       <a
-                        href={member.social.linkedin}
+                        href={member.social?.linkedin || '#'}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`${member.name} LinkedIn`}
@@ -135,11 +137,11 @@ export function TeamSection() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 cursor-pointer hover:text-primary"
+                      className="h-8 w-8 cursor-pointer hover:text-primary transition-all rounded-full"
                       asChild
                     >
                       <a
-                        href={member.social.github}
+                        href={member.social?.github || '#'}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`${member.name} GitHub`}
@@ -150,11 +152,11 @@ export function TeamSection() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 cursor-pointer hover:text-primary"
+                      className="h-8 w-8 cursor-pointer hover:text-primary transition-all rounded-full"
                       asChild
                     >
                       <a
-                        href={member.social.website}
+                        href={member.social?.website || '#'}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`${member.name} Website`}

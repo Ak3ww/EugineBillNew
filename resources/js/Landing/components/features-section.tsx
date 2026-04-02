@@ -14,6 +14,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Image3D } from '@/components/image-3d'
+import { getContent } from '@/lib/utils'
 
 const mainFeatures = [
   {
@@ -67,12 +68,14 @@ export function FeaturesSection() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="mx-auto max-w-2xl text-center mb-16">
-          <Badge variant="outline" className="mb-4">EGM Services</Badge>
+          <Badge variant="outline" className="mb-4">
+            {getContent('features_badge', 'EMG Services')}
+          </Badge>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">
-            Solusi Menyeluruh untuk Kebutuhan IT Anda
+            {getContent('features_title', 'Solusi Menyeluruh untuk Kebutuhan IT Anda')}
           </h2>
           <p className="text-lg text-muted-foreground">
-            Eugine Media Group menyediakan berbagai layanan teknologi informasi dan jaringan untuk mendukung transformasi digital bisnis Anda.
+            {getContent('features_description', 'Eugine Media Group menyediakan berbagai layanan teknologi informasi dan jaringan untuk mendukung transformasi digital bisnis Anda.')}
           </p>
         </div>
 
@@ -112,14 +115,14 @@ export function FeaturesSection() {
 
             <div className="flex flex-col sm:flex-row gap-4 pe-4 pt-2">
               <Button size="lg" className="cursor-pointer">
-                <a href="https://shadcnstore.com/templates" className='flex items-center'>
-                  Browse Templates
+                <a href="#about" className='flex items-center'>
+                  Tentang Kami
                   <ArrowRight className="ms-2 size-4" aria-hidden="true" />
                 </a>
               </Button>
               <Button size="lg" variant="outline" className="cursor-pointer">
-                <a href="https://shadcnstore.com/blocks">
-                  View Components
+                <a href="#pricing">
+                  Lihat Paket
                 </a>
               </Button>
             </div>
@@ -132,10 +135,10 @@ export function FeaturesSection() {
           <div className="space-y-6 order-2 lg:order-1">
             <div className="space-y-4">
               <h3 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-                Built for modern development workflows
+                Didukung oleh tim profesional berlisensi
               </h3>
               <p className="text-muted-foreground text-base text-pretty">
-                Every component follows best practices with TypeScript, responsive design, and clean code architecture that integrates seamlessly into your projects.
+                Setiap komponen infrastruktur kami mengikuti standar industri dengan dokumentasi lengkap dan arsitektur kode yang bersih untuk integrasi yang mulus.
               </p>
             </div>
 
@@ -155,14 +158,14 @@ export function FeaturesSection() {
 
             <div className="flex flex-col sm:flex-row gap-4 pe-4 pt-2">
               <Button size="lg" className="cursor-pointer">
-                <a href="#" className='flex items-center'>
-                  View Documentation
+                <a href="#contact" className='flex items-center'>
+                  Hubungi Kami
                   <ArrowRight className="ms-2 size-4" aria-hidden="true" />
                 </a>
               </Button>
               <Button size="lg" variant="outline" className="cursor-pointer">
-                <a href="https://github.com/silicondeck/shadcn-dashboard-landing-template" target="_blank" rel="noopener noreferrer">
-                  GitHub Repository
+                <a href="#">
+                  Bantuan Teknis
                 </a>
               </Button>
             </div>

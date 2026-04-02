@@ -12,6 +12,7 @@ class HomepageSettings extends Settings
     public ?string $hero_description;
     public ?string $cta_primary_label;
     public ?string $cta_secondary_label;
+    public ?string $hero_badge;
 
     // About Section
     public ?string $about_title;

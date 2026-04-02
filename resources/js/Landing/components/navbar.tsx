@@ -19,6 +19,7 @@ import {
 import { Logo } from '@/components/logo'
 import { ModeToggle } from '@/components/mode-toggle'
 import { useTheme } from '@/hooks/use-theme'
+import { getContent } from '@/lib/utils'
 
 const navigationItems = [
   { name: 'Beranda', href: '#hero' },
@@ -44,6 +45,8 @@ const smoothScrollTo = (targetId: string) => {
 export function LandingNavbar() {
   const [isOpen, setIsOpen] = useState(false)
   const { setTheme, theme } = useTheme()
+  const logoPath = getContent('logo_path', '')
+  const siteName = getContent('site_name', 'Eugine Media Group')
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
@@ -51,9 +54,13 @@ export function LandingNavbar() {
         {/* Logo */}
         <div className="flex items-center space-x-2">
           <a href="/" className="flex items-center space-x-2 cursor-pointer">
-            <Logo size={32} />
+            {logoPath ? (
+              <img src={logoPath} alt="Logo" className="h-8 w-auto object-contain" />
+            ) : (
+              <Logo size={32} />
+            )}
             <span className="font-bold whitespace-nowrap">
-              EMG (Eugine Media Group)
+              {siteName}
             </span>
           </a>
         </div>
@@ -109,9 +116,13 @@ export function LandingNavbar() {
               <SheetHeader className="space-y-0 p-4 pb-2 border-b">
                 <div className="flex items-center gap-2">
                   <div className="p-2 bg-primary/10 rounded-lg">
-                    <Logo size={16} />
+                    {logoPath ? (
+                      <img src={logoPath} alt="Logo" className="h-4 w-auto object-contain" />
+                    ) : (
+                      <Logo size={16} />
+                    )}
                   </div>
-                  <SheetTitle className="text-lg font-semibold">Eugine Media Group</SheetTitle>
+                  <SheetTitle className="text-lg font-semibold">{siteName}</SheetTitle>
                   <div className="ml-auto flex items-center gap-2">
                     <Button
                       variant="ghost"

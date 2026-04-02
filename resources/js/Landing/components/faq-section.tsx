@@ -4,6 +4,7 @@ import { CircleHelp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Badge } from '@/components/ui/badge'
+import { getContent } from '@/lib/utils'
 
 type FaqItem = {
   value: string
@@ -11,7 +12,7 @@ type FaqItem = {
   answer: string
 }
 
-const faqItems: FaqItem[] = [
+const defaultFaqItems: FaqItem[] = [
   {
     value: 'item-1',
     question: 'Berapa lama proses pasang baru?',
@@ -50,18 +51,22 @@ const faqItems: FaqItem[] = [
   },
 ]
 
-const FaqSection = () => {
+export function FaqSection() {
+  const items = getContent('faq', defaultFaqItems)
+
   return (
-    <section id="faq" className="py-24 sm:py-32">
+    <section id="faq" className="py-24 sm:py-32 font-sans">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="mx-auto max-w-2xl text-center mb-16">
-          <Badge variant="outline" className="mb-4">FAQ</Badge>
+          <Badge variant="outline" className="mb-4">
+            {getContent('faq_badge', 'FAQ')}
+          </Badge>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">
-            Pertanyaan Umum
+            {getContent('faq_title', 'Pertanyaan Umum')}
           </h2>
-          <p className="text-lg text-muted-foreground">
-            Segala hal yang perlu Anda ketahui tentang layanan internet dan solusi IT kami. Masih punya pertanyaan? Kami siap membantu!
+          <p className="text-lg text-muted-foreground text-balance">
+            {getContent('faq_description', 'Segala hal yang perlu Anda ketahui tentang layanan internet dan solusi IT kami. Masih punya pertanyaan? Kami siap membantu!')}
           </p>
         </div>
 
@@ -69,18 +74,20 @@ const FaqSection = () => {
         <div className="max-w-4xl mx-auto">
           <div className='bg-transparent'>
             <div className='p-0'>
-              <Accordion type='single' collapsible className='space-y-5'>
-                {faqItems.map(item => (
-                  <AccordionItem key={item.value} value={item.value} className='rounded-md !border bg-transparent'>
-                    <AccordionTrigger className='cursor-pointer items-center gap-4 rounded-none bg-transparent py-2 ps-3 pe-4 hover:no-underline data-[state=open]:border-b'>
-                      <div className='flex items-center gap-4'>
-                        <div className='bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-full'>
+              <Accordion type='single' collapsible className='space-y-4'>
+                {items.map((item: any) => (
+                  <AccordionItem key={item.value} value={item.value} className='rounded-xl border bg-card/50 overflow-hidden shadow-sm'>
+                    <AccordionTrigger className='cursor-pointer items-center gap-4 py-4 px-6 hover:no-underline hover:bg-accent/5 transition-all text-start'>
+                      <div className='flex items-center gap-4 text-start'>
+                        <div className='bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-full'>
                           <CircleHelp className='size-5' />
                         </div>
-                        <span className='text-start font-semibold'>{item.question}</span>
+                        <span className='font-bold text-foreground text-base sm:text-lg'>{item.question}</span>
                       </div>
                     </AccordionTrigger>
-                    <AccordionContent className='p-4 bg-transparent'>{item.answer}</AccordionContent>
+                    <AccordionContent className='px-6 pb-6 pt-0 text-muted-foreground leading-relaxed text-sm sm:text-base border-t mt-4 pt-4'>
+                      {item.answer}
+                    </AccordionContent>
                   </AccordionItem>
                 ))}
               </Accordion>
@@ -88,11 +95,11 @@ const FaqSection = () => {
           </div>
 
           {/* Contact Support CTA */}
-          <div className="text-center mt-12">
-            <p className="text-muted-foreground mb-4">
+          <div className="text-center mt-12 bg-muted/30 p-8 rounded-2xl border border-dashed">
+            <p className="text-muted-foreground mb-6 font-medium">
               Masih punya pertanyaan? Kami di sini untuk membantu.
             </p>
-            <Button className='cursor-pointer' asChild>
+            <Button className='cursor-pointer px-8 font-bold' asChild>
               <a href="#contact">
                 Hubungi Dukungan
               </a>
@@ -103,5 +110,3 @@ const FaqSection = () => {
     </section>
   )
 }
-
-export { FaqSection }

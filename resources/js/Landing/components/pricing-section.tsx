@@ -5,8 +5,9 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useState } from 'react'
+import { getContent } from '@/lib/utils'
 
-const plans = [
+const defaultPlans = [
   {
     id: 1,
     name: 'PAKET HEMAT',
@@ -79,30 +80,31 @@ const plans = [
 
 export function PricingSection() {
   const [isYearly, setIsYearly] = useState(false)
+  const plans = getContent('pricing_plans', defaultPlans)
 
   const handleOrder = (packageId: number) => {
     const config = (window as any).landingConfig || {};
     if (config.package_url) {
-      // Replace the placeholder with the actual package ID
       const orderUrl = config.package_url.replace('REPLACE_ME', packageId.toString());
       window.location.href = orderUrl;
     } else {
-      console.warn("Order URL not configured in landingConfig");
       window.location.href = `/register?package=${packageId}`;
     }
   }
 
   return (
-    <section id="pricing" className="py-24 sm:py-32 bg-muted/40">
+    <section id="pricing" className="py-24 sm:py-32 bg-muted/40 font-sans">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="mx-auto max-w-2xl text-center mb-12">
-          <Badge variant="outline" className="mb-4">Paket Internet</Badge>
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4 text-foreground">
-            Pilih Paket Kecepatan Anda
+          <Badge variant="outline" className="mb-4">
+            {getContent('pricing_badge', 'Paket Internet')}
+          </Badge>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">
+            {getContent('pricing_title', 'Pilih Paket Kecepatan Anda')}
           </h2>
-          <p className="text-lg text-muted-foreground mb-8">
-            Nikmati internet cepat tanpa batas kuota dengan harga transparan dan layanan bantuan 24 jam bersama EMG (Eugine Media Group).
+          <p className="text-lg text-muted-foreground mb-8 text-balance">
+            {getContent('pricing_description', 'Nikmati internet cepat tanpa batas kuota dengan harga transparan dan layanan bantuan 24 jam bersama EMG.')}
           </p>
 
           {/* Billing Toggle */}
@@ -110,7 +112,9 @@ export function PricingSection() {
             <ToggleGroup
               type="single"
               value={isYearly ? "yearly" : "monthly"}
-              onValueChange={(value) => setIsYearly(value === "yearly")}
+              onValueChange={(value) => {
+                if (value) setIsYearly(value === "yearly")
+              }}
               className="bg-secondary text-secondary-foreground border-none rounded-full p-1 cursor-pointer shadow-none"
             >
               <ToggleGroupItem
@@ -136,29 +140,32 @@ export function PricingSection() {
         {/* Pricing Cards */}
         <div className="mx-auto max-w-6xl">
           <div className="rounded-xl border">
-            <div className="grid lg:grid-cols-4">
-              {plans.map((plan, index) => (
+            <div className={`grid lg:grid-cols-${plans.length}`}>
+              {plans.map((plan: any, index: number) => (
                 <div
                   key={index}
                   className={`p-8 grid grid-rows-subgrid row-span-4 gap-6 ${
                     plan.popular
                       ? 'my-2 mx-4 rounded-xl bg-card border-transparent shadow-xl ring-1 ring-foreground/10 backdrop-blur'
-                      : ''
+                      : index < plans.length - 1 ? 'border-r' : ''
                   }`}
                 >
                   {/* Plan Header */}
                   <div>
-                    <div className="text-lg font-medium tracking-tight mb-2 text-foreground">{plan.name} - {plan.speed}</div>
+                    <div className="text-lg font-bold tracking-tight mb-2 uppercase">{plan.name}</div>
                     <div className="text-muted-foreground text-balance text-sm">{plan.description}</div>
                   </div>
 
                   {/* Pricing */}
                   <div>
-                    <div className="text-3xl font-bold mb-1 text-foreground">
+                    <div className="text-3xl font-bold mb-1">
                       Rp {isYearly ? plan.yearlyPrice : plan.monthlyPrice}
                     </div>
-                    <div className="text-muted-foreground text-sm">
+                    <div className="text-muted-foreground text-sm font-medium">
                       {isYearly ? 'Per tahun' : 'Per bulan'}
+                    </div>
+                    <div className="mt-2 text-primary font-black text-xl">
+                      {plan.speed}
                     </div>
                   </div>
 
@@ -166,10 +173,10 @@ export function PricingSection() {
                   <div>
                     <Button
                       onClick={() => handleOrder(plan.id)}
-                      className={`w-full cursor-pointer my-2 ${
+                      className={`w-full cursor-pointer my-2 font-bold ${
                         plan.popular
-                          ? 'shadow-md border-[0.5px] border-white/25 shadow-black/20 bg-primary ring-1 ring-primary/15 text-primary-foreground hover:bg-primary/90'
-                          : 'shadow-sm shadow-black/15 border border-transparent bg-background ring-1 ring-foreground/10 hover:bg-muted/50'
+                          ? 'shadow-lg bg-primary text-primary-foreground hover:bg-primary/90'
+                          : 'shadow-sm border border-transparent bg-background ring-1 ring-foreground/10 hover:bg-muted/50'
                       }`}
                       variant={plan.popular ? 'default' : 'secondary'}
                     >
@@ -180,10 +187,10 @@ export function PricingSection() {
                   {/* Features */}
                   <div>
                     <ul role="list" className="space-y-3 text-sm">
-                      {plan.features.map((feature, featureIndex) => (
+                      {plan.features.map((feature: string, featureIndex: number) => (
                         <li key={featureIndex} className="flex items-center gap-3">
-                          <Check className="text-muted-foreground size-4 flex-shrink-0" strokeWidth={2.5} />
-                          <span>{feature}</span>
+                          <Check className="text-primary size-4 flex-shrink-0" strokeWidth={3} />
+                          <span className="text-muted-foreground">{feature}</span>
                         </li>
                       ))}
                     </ul>
@@ -194,15 +201,12 @@ export function PricingSection() {
           </div>
         </div>
 
-        {/* Enterprise Note */}
+        {/* Support Note */}
         <div className="mt-16 text-center">
           <p className="text-muted-foreground">
             Butuh paket khusus atau punya pertanyaan? {' '}
-            <Button variant="link" className="p-0 h-auto cursor-pointer" asChild>
-              <a href="#contact" onClick={(e) => {
-                e.preventDefault();
-                document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-              }}>
+            <Button variant="link" className="p-0 h-auto cursor-pointer font-semibold" asChild>
+              <a href="#contact">
                 Hubungi tim kami
               </a>
             </Button>
