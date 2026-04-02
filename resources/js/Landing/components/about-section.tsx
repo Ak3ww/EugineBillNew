@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { CardDecorator } from '@/components/ui/card-decorator'
 import { Layout, Crown, Zap, Users } from 'lucide-react'
+import { getContent } from '@/lib/utils'
 
 const values = [
   {
@@ -30,20 +31,24 @@ const values = [
 ]
 
 export function AboutSection() {
+  const aboutBadge = getContent('about_badge', 'Tentang Eugine Media Group')
+  const aboutTitle = getContent('about_title', 'Membangun Masa Depan Digital Bersama Anda')
+  const aboutDescription = getContent('about_description', 'Berdiri sejak 2014, Eugine Media Group telah berkonsisten memberikan layanan informasi dan teknologi terbaik. Misi kami adalah mempercepat digitalisasi dan menyediakan konektivitas berkualitas tinggi di seluruh lapisan masyarakat.')
+  const ctaText = getContent('about_cta_text', 'Arsitektur konektivitas mutakhir untuk era digital.')
+
   return (
     <section id="about" className="py-24 sm:py-32">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="mx-auto max-w-4xl text-center mb-16">
           <Badge variant="outline" className="mb-4">
-            Tentang Eugine Media Group
+            {aboutBadge}
           </Badge>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-6 text-foreground">
-            Membangun Masa Depan Digital Bersama Anda
+            {aboutTitle}
           </h2>
           <p className="text-lg text-muted-foreground mb-8">
-            Berdiri sejak 2014, Eugine Media Group telah berkonsisten memberikan layanan informasi dan teknologi terbaik. 
-            Misi kami adalah mempercepat digitalisasi dan menyediakan konektivitas berkualitas tinggi di seluruh lapisan masyarakat.
+            {aboutDescription}
           </p>
         </div>
 
@@ -67,7 +72,7 @@ export function AboutSection() {
         {/* Call to Action */}
         <div className="mt-16 text-center">
           <div className="flex items-center justify-center gap-2 mb-6">
-            <span className="text-muted-foreground">Arsitektur konektivitas mutakhir untuk era digital.</span>
+            <span className="text-muted-foreground">{ctaText}</span>
           </div>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" className="cursor-pointer" asChild>

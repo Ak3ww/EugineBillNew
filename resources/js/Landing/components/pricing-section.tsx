@@ -80,10 +80,36 @@ const defaultPlans = [
 
 export function PricingSection() {
   const [isYearly, setIsYearly] = useState(false)
-  const plans = getContent('pricing_plans', defaultPlans)
+  const config = (window as any).landingConfig || {}
+  const dbPackages = config.packages || []
+  
+  // Format price with thousands separator
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat('id-ID').format(price)
+  }
+
+  // Map database packages to Shadcn design structure
+  const dynamicPlans = dbPackages.map((pkg: any) => ({
+    id: pkg.id,
+    name: pkg.name,
+    description: pkg.description || `Koneksi unlimited berkecepatan ${pkg.speed}.`,
+    monthlyPrice: formatPrice(pkg.price),
+    yearlyPrice: formatPrice(Math.round(pkg.price * 10)), // 10 months for yearly (20% off)
+    speed: pkg.speed,
+    features: [
+      'Internet UNLIMITED',
+      'Termasuk ONT/Modem',
+      'Gratis Instalasi',
+      'Harga Flat & Net',
+      '24/7 Support Fast Respon'
+    ],
+    cta: 'Daftar Sekarang',
+    popular: pkg.price >= 180000 && pkg.price <= 220000 // Simple heuristic for "popular"
+  }))
+
+  const plans = dynamicPlans.length > 0 ? dynamicPlans : getContent('pricing_plans', defaultPlans)
 
   const handleOrder = (packageId: number) => {
-    const config = (window as any).landingConfig || {};
     if (config.package_url) {
       const orderUrl = config.package_url.replace('REPLACE_ME', packageId.toString());
       window.location.href = orderUrl;
@@ -100,7 +126,7 @@ export function PricingSection() {
           <Badge variant="outline" className="mb-4">
             {getContent('pricing_badge', 'Paket Internet')}
           </Badge>
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4 text-foreground">
             {getContent('pricing_title', 'Pilih Paket Kecepatan Anda')}
           </h2>
           <p className="text-lg text-muted-foreground mb-8 text-balance">

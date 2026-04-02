@@ -35,7 +35,14 @@ export function getContent<T>(key: string, fallback: T): T {
   const content = config.content || {}
   const value = content[key]
   
-  // Return fallback if value is null, undefined, or empty string
-  return (value !== undefined && value !== null && value !== '') ? value : fallback
+  // Check if value exists and is not an empty string
+  const hasValue = value !== undefined && value !== null && value !== ''
+
+  // Extra safety: If fallback is an array, ensure the returned value is also an array
+  if (hasValue && Array.isArray(fallback) && !Array.isArray(value)) {
+    return fallback
+  }
+  
+  return hasValue ? value : fallback
 }
 

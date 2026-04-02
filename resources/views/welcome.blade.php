@@ -26,11 +26,11 @@
             companyPhone: "{{ companyPhone() }}",
             package_url: "{{ route('order.create', ['package' => 'REPLACE_ME']) }}",
             routes: {
-                login: "{{ route('customer.login') }}",
-                track: "{{ route('order.track') }}",
-                admin: "{{ route('admin.login') }}",
-                voucher: "{{ route('voucher.buy') }}"
+                home: "{{ route('home') }}",
+                login: "{{ route('login') }}",
+                order: "{{ route('order.store') }}",
             },
+            packages: {!! json_encode($packages ?? []) !!},
             content: {!! json_encode($content ?? []) !!}
         };
     </script>
