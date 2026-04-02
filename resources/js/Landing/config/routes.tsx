@@ -18,9 +18,15 @@ export const routes: RouteConfig[] = [
     element: <Landing />
   },
 
+  // Admin Preview Route
+  {
+    path: "/admin/settings/homepage/preview",
+    element: <Landing />
+  },
+
   // Catch-all route for 404
   {
     path: "*",
-    element: <NotFound />
+    element: <Landing /> // Default to landing for any unknown subpath in this view
   }
 ]
