@@ -83,6 +83,62 @@
             </x-enterprise.premium-card>
 
             {{-- ═══════════════════════════════════════ --}}
+            {{-- VISUAL ASSETS (LOGO & IMAGES) --}}
+            {{-- ═══════════════════════════════════════ --}}
+            <x-enterprise.premium-card class="p-8 border-slate-200/60 shadow-layered-indigo/5 lg:col-span-2">
+                <h3 class="text-[13px] font-montserrat font-black text-saas-text-heading tracking-tight uppercase mb-8 flex items-center gap-3">
+                    <i data-lucide="image" class="w-5 h-5 text-pink-500"></i> VISUAL ASSETS
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Company Logo -->
+                    <div class="space-y-4">
+                        <label class="text-[9px] font-montserrat font-black text-slate-400 uppercase tracking-widest block">Main Company Logo</label>
+                        <div class="relative group">
+                            <div class="w-full h-32 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-center overflow-hidden">
+                                <img id="preview-logo" src="{{ $settings->logo_path ?? '/logos/default.png' }}" class="max-h-20 object-contain">
+                            </div>
+                            <button type="button" onclick="triggerUpload('logo')" class="absolute inset-0 bg-brand-indigo/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[10px] font-black uppercase rounded-2xl">
+                                Ganti Logo
+                            </button>
+                        </div>
+                        <input type="hidden" name="logo_path" id="input-logo" value="{{ $settings->logo_path }}">
+                    </div>
+
+                    <!-- Hero Light -->
+                    <div class="space-y-4">
+                        <label class="text-[9px] font-montserrat font-black text-slate-400 uppercase tracking-widest block">Hero Image (Light Mode)</label>
+                        <div class="relative group">
+                            <div class="w-full h-32 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-center overflow-hidden">
+                                <img id="preview-hero-light" src="{{ $settings->hero_image_light ?? '/images/hero-light-placeholder.webp' }}" class="w-full h-full object-cover">
+                            </div>
+                            <button type="button" onclick="triggerUpload('hero_light')" class="absolute inset-0 bg-brand-indigo/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[10px] font-black uppercase rounded-2xl">
+                                Ganti Gambar
+                            </button>
+                        </div>
+                        <input type="hidden" name="hero_image_light" id="input-hero-light" value="{{ $settings->hero_image_light }}">
+                    </div>
+
+                    <!-- Hero Dark -->
+                    <div class="space-y-4">
+                        <label class="text-[9px] font-montserrat font-black text-slate-400 uppercase tracking-widest block">Hero Image (Dark Mode)</label>
+                        <div class="relative group">
+                            <div class="w-full h-32 bg-slate-900 border border-slate-800 rounded-2xl flex items-center justify-center overflow-hidden">
+                                <img id="preview-hero-dark" src="{{ $settings->hero_image_dark ?? '/images/hero-dark-placeholder.webp' }}" class="w-full h-full object-cover">
+                            </div>
+                            <button type="button" onclick="triggerUpload('hero_dark')" class="absolute inset-0 bg-brand-indigo/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[10px] font-black uppercase rounded-2xl">
+                                Ganti Gambar
+                            </button>
+                        </div>
+                        <input type="hidden" name="hero_image_dark" id="input-hero-dark" value="{{ $settings->hero_image_dark }}">
+                    </div>
+                </div>
+
+                {{-- Hidden file input --}}
+                <input type="file" id="media-uploader" class="hidden" accept="image/*" onchange="handleFileUpload(this)">
+            </x-enterprise.premium-card>
+
+            {{-- ═══════════════════════════════════════ --}}
             {{-- CTA BUTTONS --}}
             {{-- ═══════════════════════════════════════ --}}
             <x-enterprise.premium-card class="p-8 border-slate-200/60 shadow-layered-indigo/5 relative overflow-hidden group">
@@ -172,34 +228,6 @@
         </x-enterprise.premium-card>
 
         {{-- ═══════════════════════════════════════ --}}
-        {{-- PRICING SECTION (INFO ONLY) --}}
-        {{-- ═══════════════════════════════════════ --}}
-        <x-enterprise.premium-card class="p-8 border-slate-200/60 shadow-layered-indigo/5 relative overflow-hidden group">
-            <div class="flex items-center justify-between mb-6">
-                <h3 class="text-[13px] font-montserrat font-black text-saas-text-heading tracking-tight uppercase flex items-center gap-3">
-                    <i data-lucide="credit-card" class="w-5 h-5 text-emerald-500"></i> PRICING SECTION
-                </h3>
-                <label class="flex items-center gap-3 cursor-pointer">
-                    <span class="text-[9px] font-montserrat font-black text-slate-400 uppercase tracking-widest">Visible</span>
-                    <input type="checkbox" name="visibility_pricing" value="1" {{ ($settings->section_visibility['pricing'] ?? true) ? 'checked' : '' }}
-                        class="w-10 h-5 rounded-full appearance-none bg-slate-200 checked:bg-brand-indigo transition-colors cursor-pointer relative
-                        before:content-[''] before:absolute before:w-4 before:h-4 before:rounded-full before:bg-white before:top-0.5 before:left-0.5 before:transition-transform checked:before:translate-x-5 before:shadow-sm">
-                </label>
-            </div>
-            <div class="p-6 bg-emerald-50 border border-emerald-200 rounded-[2rem] flex items-center gap-5">
-                <div class="w-12 h-12 bg-white border border-emerald-200 rounded-2xl flex items-center justify-center text-emerald-500 shadow-sm shrink-0">
-                    <i data-lucide="package" class="w-6 h-6"></i>
-                </div>
-                <div>
-                    <p class="text-[11px] font-montserrat font-black text-emerald-700 uppercase tracking-tight mb-1">Dikelola Otomatis</p>
-                    <p class="text-[10px] font-montserrat font-bold text-emerald-600 leading-relaxed uppercase opacity-80">
-                        Konten Pricing diambil langsung dari menu <strong>Paket Internet</strong>. Edit paket di sana untuk memperbarui pricing di landing page.
-                    </p>
-                </div>
-            </div>
-        </x-enterprise.premium-card>
-
-        {{-- ═══════════════════════════════════════ --}}
         {{-- TESTIMONIALS SECTION --}}
         {{-- ═══════════════════════════════════════ --}}
         <x-enterprise.premium-card class="p-8 border-slate-200/60 shadow-layered-indigo/5 relative overflow-hidden group" x-data="{ testimonials: {{ json_encode($settings->testimonials) }} }">
@@ -232,7 +260,21 @@
                                         class="w-full bg-slate-50 border border-slate-200 text-saas-text-heading rounded-xl py-2 px-3 outline-none focus:border-brand-indigo/50 transition-all font-montserrat font-extrabold text-[11px] uppercase tracking-tight">
                                 </div>
                                 <div>
-                                    </select>
+                                    <label class="text-[8px] font-montserrat font-black text-slate-400 uppercase tracking-widest block mb-1">Paket / Layanan</label>
+                                    <div class="space-y-2">
+                                        <select x-model="item.packageName" :name="'testimonials[packageName][' + index + ']'"
+                                            class="w-full bg-slate-50 border border-slate-200 text-saas-text-heading rounded-xl py-2 px-3 outline-none focus:border-brand-indigo/50 transition-all font-montserrat font-extrabold text-[11px] uppercase tracking-tight">
+                                            <option value="">-- Tanpa Paket --</option>
+                                            @foreach($availablePackages as $pkg)
+                                                <option value="{{ $pkg->name }}">{{ $pkg->name }}</option>
+                                            @endforeach
+                                            <option value="custom">-- Input Manual --</option>
+                                        </select>
+                                        <template x-if="item.packageName === 'custom'">
+                                            <input type="text" x-model="item.customPackage" :name="'testimonials[customPackage][' + index + ']'" placeholder="Misal: Pembelian PC Desktop"
+                                                class="w-full bg-white border-2 border-brand-indigo/20 text-saas-text-heading rounded-xl py-2 px-3 outline-none focus:border-brand-indigo transition-all font-montserrat font-extrabold text-[11px] uppercase tracking-tight">
+                                        </template>
+                                    </div>
                                 </div>
                                 <div class="flex items-end">
                                     <button type="button" @click="testimonials.splice(index, 1)" class="px-4 h-9 bg-red-50 text-red-500 border border-red-200 font-montserrat font-black text-[8px] uppercase tracking-widest rounded-xl hover:bg-red-100 transition-all flex items-center gap-1.5">
@@ -250,7 +292,7 @@
                 </template>
             </div>
 
-            <button type="button" @click="testimonials.push({ name: '', packageName: '', quote: '' })"
+            <button type="button" @click="testimonials.push({ name: '', packageName: '', customPackage: '', quote: '' })"
                 class="mt-4 w-full py-3 border-2 border-dashed border-slate-300 rounded-[2rem] text-slate-400 hover:border-brand-indigo hover:text-brand-indigo transition-all font-montserrat font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2">
                 <i data-lucide="plus" class="w-4 h-4"></i> Tambah Testimoni
             </button>
@@ -300,7 +342,7 @@
                     Simpan Draft untuk menyimpan perubahan tanpa mengubah landing page publik. Gunakan Preview untuk melihat hasilnya di tab baru. Klik Publish untuk menerapkan perubahan ke landing page yang dilihat pengunjung.
                 </p>
             </div>
-            <button type="button" @click="publishContent()" class="px-8 h-9 bg-brand-indigo text-white font-montserrat font-black text-[9px] uppercase tracking-widest rounded-xl shadow-glow-indigo hover:scale-105 active:scale-95 transition-all flex items-center gap-2">
+            <button type="button" onclick="publishContent()" class="px-8 h-9 bg-brand-indigo text-white font-montserrat font-black text-[9px] uppercase tracking-widest rounded-xl shadow-glow-indigo hover:scale-105 active:scale-95 transition-all flex items-center gap-2">
                 <i data-lucide="rocket" class="w-3.5 h-3.5"></i> PUBLISH
             </button>
         </div>
@@ -310,6 +352,49 @@
 
 @push('scripts')
 <script>
+    let currentUploadType = null;
+
+    function triggerUpload(type) {
+        currentUploadType = type;
+        document.getElementById('media-uploader').click();
+    }
+
+    async function handleFileUpload(input) {
+        if (!input.files || !input.files[0]) return;
+
+        const file = input.files[0];
+        const formData = new FormData();
+        formData.append('image', file);
+        formData.append('collection', currentUploadType);
+
+        Swal.fire({
+            title: 'Uploading...',
+            didOpen: () => { Swal.showLoading(); }
+        });
+
+        try {
+            const response = await axios.post("{{ route('admin.settings.homepage.upload') }}", formData, {
+                headers: { 'Content-Type': 'multipart/form-data' }
+            });
+
+            if (response.data.success) {
+                // Update Preview
+                const previewImg = document.getElementById(`preview-${currentUploadType.replace('_', '-')}`);
+                if (previewImg) previewImg.src = response.data.url;
+                
+                // Update Hidden Input
+                const hiddenInput = document.getElementById(`input-${currentUploadType.replace('_', '-')}`);
+                if (hiddenInput) hiddenInput.value = response.data.url;
+
+                Swal.fire({ icon: 'success', title: 'Upload Berhasil', timer: 1500, showConfirmButton: false });
+            }
+        } catch (error) {
+            Swal.fire({ icon: 'error', title: 'Upload Gagal', text: error.response?.data?.message || 'Terjadi kesalahan' });
+        } finally {
+            input.value = ''; // Reset input
+        }
+    }
+
     function publishContent() {
         Swal.fire({
             title: 'Publish ke Landing Page?',
@@ -322,16 +407,15 @@
         }).then((result) => {
             if (result.isConfirmed) {
                 const mainForm = document.getElementById('homepage-form');
-                for (const [key, value] of formData.entries()) {
-                    if (key === '_token') continue;
-                    const input = document.createElement('input');
-                    input.type = 'hidden';
-                    input.name = key;
-                    input.value = value;
-                    publishForm.appendChild(input);
-                }
                 
-                publishForm.submit();
+                // Add hidden input to trigger publish mode in controller
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'publish_now';
+                input.value = '1';
+                mainForm.appendChild(input);
+                
+                mainForm.submit();
             }
         });
     }
