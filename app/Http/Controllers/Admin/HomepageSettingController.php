@@ -15,10 +15,12 @@ class HomepageSettingController extends Controller
     public function index(HomepageSettings $settings)
     {
         $media = HomepageMedia::firstOrCreate(['label' => 'homepage']);
+        $packages = \App\Models\Package::where('is_active', true)->orderBy('price')->get();
 
         return view('admin.settings.homepage', [
             'settings' => $settings,
             'media' => $media,
+            'availablePackages' => $packages,
         ]);
     }
 
@@ -71,11 +73,15 @@ class HomepageSettingController extends Controller
         }
         $settings->section_visibility = $visibility;
 
-        // Mark as unpublished (draft)
-        $settings->is_published = false;
+        // Mark as published if requested, otherwise save as draft
+        $settings->is_published = $request->has('publish_now') ? true : false;
         $settings->save();
 
-        return redirect()->back()->with('success', 'Draft konten berhasil disimpan! Klik "Publish" untuk menerapkan ke landing page.');
+        $message = $settings->is_published 
+            ? 'Konten berhasil dipublikasikan ke Landing Page!' 
+            : 'Draft konten berhasil disimpan! Klik "Publish" untuk menerapkan ke landing page.';
+
+        return redirect()->back()->with('success', $message);
     }
 
     /**
@@ -102,7 +108,7 @@ class HomepageSettingController extends Controller
 
         return view('welcome', [
             'content' => $content,
-            'homepage' => $content, // For legacy/blade compatibility
+            'homepage' => $content, // For legacy support
             'isPreview' => true,
         ]);
     }

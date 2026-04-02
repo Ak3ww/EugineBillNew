@@ -7,11 +7,12 @@ import { assetUrl, getContent } from "@/lib/utils"
 
 export function HeroSection() {
   const heroTitle = getContent('hero_title', 'Konektivitas Tanpa Batas')
-  const heroSubtitle = getContent('hero_subtitle', 'IT and Network Solution')
   const heroDescription = getContent('hero_description', 'Eugine Media Group (EMG) menghadirkan infrastruktur digital masa depan dengan layanan IT & Media terintegrasi untuk mendukung pertumbuhan bisnis Anda.')
   const ctaPrimary = getContent('cta_primary_label', 'Lihat Paket Internet')
   const ctaSecondary = getContent('cta_secondary_label', 'Lacak Pesanan')
-  const logoPath = getContent('logo_path', '/images/landing/logo-em.png')
+  const heroImageLight = getContent('hero_image_light', assetUrl("dashboard-light.png"))
+  const heroImageDark = getContent('hero_image_dark', assetUrl("dashboard-dark.png"))
+  const logoPath = getContent('logo_path', assetUrl('logo-em.png'))
   const config = (window as any).landingConfig || {}
 
   return (
@@ -65,14 +66,14 @@ export function HeroSection() {
             <div className="relative rounded-xl border bg-card shadow-2xl">
               {/* Light mode dashboard image */}
               <img
-                src={assetUrl("dashboard-light.png")}
+                src={heroImageLight}
                 alt="Dashboard Preview - Light Mode"
                 className="w-full rounded-xl object-cover block dark:hidden"
               />
 
               {/* Dark mode dashboard image */}
               <img
-                src={assetUrl("dashboard-dark.png")}
+                src={heroImageDark}
                 alt="Dashboard Preview - Dark Mode"
                 className="w-full rounded-xl object-cover hidden dark:block"
               />

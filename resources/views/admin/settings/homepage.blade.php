@@ -222,7 +222,9 @@
                 <template x-for="(item, index) in testimonials" :key="index">
                     <div class="p-5 bg-white border border-slate-200/60 rounded-[2rem] shadow-sm">
                         <div class="flex items-start gap-4">
-                            <div class="w-10 h-10 bg-brand-indigo/10 rounded-xl flex items-center justify-center text-brand-indigo font-montserrat font-black text-[11px] shrink-0" x-text="item.name.split(' ').map(n => n[0]).join('')"></div>
+                            <template x-if="item.name">
+                                <div class="w-10 h-10 bg-brand-indigo/10 rounded-xl flex items-center justify-center text-brand-indigo font-montserrat font-black text-[11px] shrink-0" x-text="item.name.split(' ').map(n => n[0]).join('')"></div>
+                            </template>
                             <div class="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-3">
                                 <div>
                                     <label class="text-[8px] font-montserrat font-black text-slate-400 uppercase tracking-widest block mb-1">Nama</label>
@@ -230,9 +232,14 @@
                                         class="w-full bg-slate-50 border border-slate-200 text-saas-text-heading rounded-xl py-2 px-3 outline-none focus:border-brand-indigo/50 transition-all font-montserrat font-extrabold text-[11px] uppercase tracking-tight">
                                 </div>
                                 <div>
-                                    <label class="text-[8px] font-montserrat font-black text-slate-400 uppercase tracking-widest block mb-1">Paket</label>
-                                    <input type="text" :name="'testimonials[packageName][' + index + ']'" x-model="item.packageName"
+                                    <label class="text-[8px] font-montserrat font-black text-slate-400 uppercase tracking-widest block mb-1">Pilih Paket</label>
+                                    <select :name="'testimonials[packageName][' + index + ']'" x-model="item.packageName"
                                         class="w-full bg-slate-50 border border-slate-200 text-saas-text-heading rounded-xl py-2 px-3 outline-none focus:border-brand-indigo/50 transition-all font-montserrat font-extrabold text-[11px] uppercase tracking-tight">
+                                        <option value="">-- Pilih Paket --</option>
+                                        @foreach($availablePackages as $pkg)
+                                            <option value="{{ $pkg->name }}">{{ $pkg->name }} ({{ formatRupiah($pkg->price) }})</option>
+                                        @endforeach
+                                    </select>
                                 </div>
                                 <div class="flex items-end">
                                     <button type="button" @click="testimonials.splice(index, 1)" class="px-4 h-9 bg-red-50 text-red-500 border border-red-200 font-montserrat font-black text-[8px] uppercase tracking-widest rounded-xl hover:bg-red-100 transition-all flex items-center gap-1.5">
@@ -300,15 +307,13 @@
                     Simpan Draft untuk menyimpan perubahan tanpa mengubah landing page publik. Gunakan Preview untuk melihat hasilnya di tab baru. Klik Publish untuk menerapkan perubahan ke landing page yang dilihat pengunjung.
                 </p>
             </div>
+            <button type="button" @click="publishContent()" class="px-8 h-9 bg-brand-indigo text-white font-montserrat font-black text-[9px] uppercase tracking-widest rounded-xl shadow-glow-indigo hover:scale-105 active:scale-95 transition-all flex items-center gap-2">
+                <i data-lucide="rocket" class="w-3.5 h-3.5"></i> PUBLISH
+            </button>
         </div>
         <div class="absolute inset-0 bg-gradient-to-r from-transparent via-brand-indigo/[0.03] to-transparent animate-shimmer pointer-events-none"></div>
     </div>
 </div>
-
-{{-- Publish Form (hidden) --}}
-<form id="publish-form" action="{{ route('admin.settings.homepage.publish') }}" method="POST" class="hidden">
-    @csrf
-</form>
 
 @push('scripts')
 <script>
@@ -323,12 +328,7 @@
             confirmButtonColor: '#6366f1',
         }).then((result) => {
             if (result.isConfirmed) {
-                // Copy form data from main form to publish form
                 const mainForm = document.getElementById('homepage-form');
-                const publishForm = document.getElementById('publish-form');
-                
-                // Clone all inputs
-                const formData = new FormData(mainForm);
                 for (const [key, value] of formData.entries()) {
                     if (key === '_token') continue;
                     const input = document.createElement('input');

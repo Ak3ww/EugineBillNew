@@ -98,11 +98,14 @@ export function TestimonialsSection() {
               <CardContent>
                 <div className="flex items-start gap-4">
                   <Avatar className="bg-primary/10 text-primary size-12 shrink-0 border border-primary/20">
-                    <AvatarFallback className="font-bold">
-                      {testimonial.name
-                        .split(' ')
-                        .map(n => n[0])
-                        .join('')}
+                    <AvatarFallback className="font-bold uppercase">
+                      {testimonial.name ? (
+                        testimonial.name
+                          .split(' ')
+                          .map(n => n[0])
+                          .join('')
+                          .substring(0, 2)
+                      ) : '??'}
                     </AvatarFallback>
                   </Avatar>
 

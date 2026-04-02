@@ -33,6 +33,9 @@ export function getAppUrl(path: string): string {
 export function getContent<T>(key: string, fallback: T): T {
   const config = (window as any).landingConfig || {}
   const content = config.content || {}
-  return content[key] !== undefined && content[key] !== '' ? content[key] : fallback
+  const value = content[key]
+  
+  // Return fallback if value is null, undefined, or empty string
+  return (value !== undefined && value !== null && value !== '') ? value : fallback
 }
 
