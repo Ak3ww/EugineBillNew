@@ -61,6 +61,11 @@ export function LandingThemeCustomizer({ open, onOpenChange }: LandingThemeCusto
     applyImportedTheme(themeData, isDarkMode)
   }
 
+  const handleRadiusSelect = (radius: string) => {
+    setSelectedRadius(radius)
+    applyRadius(radius)
+  }
+
   const handleLightMode = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (isDarkMode === false) return
     toggleTheme(event)
@@ -109,17 +114,20 @@ export function LandingThemeCustomizer({ open, onOpenChange }: LandingThemeCusto
                 </Button>
               </div>
             </div>
+            <SheetDescription className="text-xs text-muted-foreground px-1">
+              Customize colors, spacing, and borders in real-time.
+            </SheetDescription>
           </SheetHeader>
 
           <div className="flex-1 overflow-y-auto p-4 space-y-6">
             <div className="space-y-3">
-              <Label className="text-sm font-medium">Mode</Label>
+              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">Mode</Label>
               <div className="grid grid-cols-2 gap-2">
                 <Button variant={!isDarkMode ? "secondary" : "outline"} size="sm" onClick={handleLightMode} className="mode-toggle-button">
-                  <Sun className="h-4 w-4 mr-1" /> Light
+                  <Sun className="h-4 w-4 mr-1.5" /> Light
                 </Button>
                 <Button variant={isDarkMode ? "secondary" : "outline"} size="sm" onClick={handleDarkMode} className="mode-toggle-button">
-                  <Moon className="h-4 w-4 mr-1" /> Dark
+                  <Moon className="h-4 w-4 mr-1.5" /> Dark
                 </Button>
               </div>
             </div>
@@ -127,7 +135,7 @@ export function LandingThemeCustomizer({ open, onOpenChange }: LandingThemeCusto
             <Separator />
 
             <div className="space-y-3">
-              <Label className="text-sm font-medium">Shadcn UI Theme Presets</Label>
+              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">Theme Presets</Label>
               <Select value={selectedTheme} onValueChange={(value) => {
                 setSelectedTheme(value)
                 setSelectedTweakcnTheme("")
@@ -136,12 +144,40 @@ export function LandingThemeCustomizer({ open, onOpenChange }: LandingThemeCusto
                 applyTheme(value, isDarkMode)
               }}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Choose Shadcn Theme" />
+                  <SelectValue placeholder="Choose Standard Theme" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="max-h-60">
                   {colorThemes.map((theme) => (
                     <SelectItem key={theme.value} value={theme.value}>
-                      {theme.name}
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: theme.preset.styles.light.primary }} />
+                        <span>{theme.name}</span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-3">
+              <Select value={selectedTweakcnTheme} onValueChange={(value) => {
+                setSelectedTweakcnTheme(value)
+                setSelectedTheme("")
+                setBrandColorsValues({})
+                setImportedTheme(null)
+                const selectedPreset = tweakcnThemes.find(t => t.value === value)?.preset
+                if (selectedPreset) applyTweakcnTheme(selectedPreset, isDarkMode)
+              }}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Choose Professional Theme" />
+                </SelectTrigger>
+                <SelectContent className="max-h-60">
+                   {tweakcnThemes.map((theme) => (
+                    <SelectItem key={theme.value} value={theme.value}>
+                       <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: theme.preset.styles.light.primary }} />
+                        <span>{theme.name}</span>
+                      </div>
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -151,16 +187,16 @@ export function LandingThemeCustomizer({ open, onOpenChange }: LandingThemeCusto
             <Separator />
 
             <div className="space-y-3">
-              <Label className="text-sm font-medium">Radius</Label>
+              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">Radius & Border</Label>
               <div className="grid grid-cols-5 gap-2">
                 {radiusOptions.map((option) => (
                   <button
                     key={option.value}
-                    className={`rounded-md p-2 border text-xs ${selectedRadius === option.value ? "border-primary bg-primary/10" : "border-border"}`}
-                    onClick={() => {
-                      setSelectedRadius(option.value)
-                      applyRadius(option.value)
-                    }}
+                    className={cn(
+                      "rounded-md p-2 border text-[10px] font-medium transition-all",
+                      selectedRadius === option.value ? "border-primary bg-primary/10" : "border-border hover:bg-muted"
+                    )}
+                    onClick={() => handleRadiusSelect(option.value)}
                   >
                     {option.name}
                   </button>
@@ -170,9 +206,48 @@ export function LandingThemeCustomizer({ open, onOpenChange }: LandingThemeCusto
 
             <Separator />
 
-            <Button variant="outline" size="lg" onClick={() => setImportModalOpen(true)} className="w-full">
-              <Upload className="h-3.5 w-3.5 mr-1.5" /> Import Theme
+            <Accordion type="single" collapsible className="w-full">
+              <AccordionItem value="brand-colors" className="border-none">
+                <AccordionTrigger className="py-2 hover:no-underline">
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70 cursor-pointer">Brand Colors (Manual)</Label>
+                </AccordionTrigger>
+                <AccordionContent className="pt-2 space-y-3">
+                  {baseColors.map((color) => (
+                    <ColorPicker
+                      key={color.cssVar}
+                      label={color.name}
+                      cssVar={color.cssVar}
+                      value={brandColorsValues[color.cssVar] || ""}
+                      onChange={handleColorChange}
+                    />
+                  ))}
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+
+            <Separator />
+
+            <Button variant="outline" size="sm" onClick={() => setImportModalOpen(true)} className="w-full text-xs">
+              <Upload className="h-3 w-3 mr-1.5" /> Import CSS Theme
             </Button>
+
+            <div className="p-3 bg-muted/50 rounded-lg space-y-2">
+              <div className="flex items-center gap-2">
+                <Palette className="h-3.5 w-3.5 text-primary" />
+                <span className="text-xs font-semibold uppercase tracking-wider">Tweakcn.com</span>
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                For infinite themes and 1-click CSS export, visit tweakcn.com editor.
+              </p>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full text-[10px] h-7"
+                onClick={() => window.open('https://tweakcn.com/editor/theme', '_blank')}
+              >
+                <ExternalLink className="h-3 w-3 mr-1.5" /> Open Editor
+              </Button>
+            </div>
           </div>
         </SheetContent>
       </Sheet>
@@ -187,9 +262,9 @@ export function LandingThemeCustomizerTrigger({ onClick }: { onClick: () => void
     <Button
       onClick={onClick}
       size="icon"
-      className="fixed top-1/2 -translate-y-1/2 h-12 w-12 rounded-full shadow-lg z-50 bg-primary hover:bg-primary/90 text-primary-foreground right-4"
+      className="fixed top-1/2 -translate-y-1/2 h-10 w-10 rounded-full shadow-lg z-50 bg-primary hover:bg-primary/90 text-primary-foreground right-4"
     >
-      <Settings className="h-5 w-5 animate-spin-slow" />
+      <Settings className="h-4 w-4 animate-spin-slow" />
     </Button>
   )
 }
