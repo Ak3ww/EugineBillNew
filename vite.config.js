@@ -19,7 +19,8 @@ export default defineConfig({
             input: [
                 'resources/css/app.css', 
                 'resources/js/app.js',
-                'resources/js/Landing/main.tsx'
+                'resources/js/Landing/main.tsx',
+                'resources/js/Daftar/main.tsx',
             ],
             refresh: true,
         }),

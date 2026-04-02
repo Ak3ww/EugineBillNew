@@ -552,6 +552,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
     });
 });
 
+// Public Registration (1:1 Clone Style)
+Route::get('/daftar/{referral_code?}', [App\Http\Controllers\Landing\DaftarController::class, 'index'])->name('daftar.index');
+Route::post('/daftar', [App\Http\Controllers\Landing\DaftarController::class, 'store'])->name('daftar.store');
+
+// Marketing & Referral (Unified)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/admin/marketing', [App\Http\Controllers\MarketingController::class, 'index'])->name('admin.marketing.dashboard');
+    Route::get('/technician/marketing', [App\Http\Controllers\MarketingController::class, 'index'])->name('technician.marketing.dashboard');
+});
+
 // Agent Routes
 Route::prefix('agent')->name('agent.')->group(function () {
     Route::get('/login', function () {

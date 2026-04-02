@@ -33,6 +33,13 @@ class Order extends Model
         'customer_notes',
         'admin_notes',
         'customer_id',
+        'wifi_ssid',
+        'wifi_password',
+        'referral_code',
+        'detected_source',
+        'utm_source',
+        'utm_medium',
+        'utm_campaign',
     ];
 
     protected $casts = [

@@ -144,6 +144,11 @@
         <div class="border-t border-white/5 my-4"></div>
         <p class="px-4 text-[10px] font-bold text-white/40 uppercase tracking-widest mb-2">Reports</p>
         
+        <a href="{{ route('admin.marketing.dashboard') }}" class="flex items-center px-4 py-3 text-gray-300 hover:bg-white/10 hover:text-white rounded-xl transition-all duration-200 {{ request()->routeIs('admin.marketing.*') ? 'bg-blue-500/20 text-white shadow-inner font-medium border border-blue-500/30' : '' }}">
+            <i class="fas fa-bullhorn w-5 mr-3 {{ request()->routeIs('admin.marketing.*') ? 'text-[#3b82f6]' : '' }}"></i>
+            <span>Marketing / REF</span>
+        </a>
+
         <a href="{{ route('admin.reports.index') }}" class="flex items-center px-4 py-3 text-gray-300 hover:bg-white/10 hover:text-white rounded-xl transition-all duration-200 {{ request()->routeIs('admin.reports.index') ? 'bg-blue-500/20 text-white shadow-inner font-medium border border-blue-500/30' : '' }}">
             <i class="fas fa-chart-bar w-5 mr-3 {{ request()->routeIs('admin.reports.index') ? 'text-[#3b82f6]' : '' }}"></i>
             <span>Overview</span>

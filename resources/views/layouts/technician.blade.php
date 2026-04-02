@@ -52,6 +52,10 @@
                 <i class="fas fa-map-marked-alt w-5 mr-3 {{ request()->routeIs('technician.map*') ? 'text-eugine-azure' : '' }}"></i>
                 <span>Peta Jaringan</span>
             </a>
+            <a href="{{ route('technician.marketing.dashboard') }}" class="flex items-center px-4 py-3 text-gray-300 rounded-xl hover:bg-white/10 hover:text-white transition-all duration-200 {{ request()->routeIs('technician.marketing.*') ? 'bg-eugine-azure/20 text-white shadow-inner font-medium border border-eugine-azure/30' : '' }}">
+                <i class="fas fa-bullhorn w-5 mr-3 {{ request()->routeIs('technician.marketing.*') ? 'text-eugine-azure' : '' }}"></i>
+                <span>Marketing / REF</span>
+            </a>
             <a href="{{ route('technician.profile') }}" class="flex items-center px-4 py-3 text-gray-300 rounded-xl hover:bg-white/10 hover:text-white transition-all duration-200 {{ request()->routeIs('technician.profile*') ? 'bg-eugine-azure/20 text-white shadow-inner font-medium border border-eugine-azure/30' : '' }}">
                 <i class="fas fa-user-cog w-5 mr-3 {{ request()->routeIs('technician.profile*') ? 'text-eugine-azure' : '' }}"></i>
                 <span>Profil</span>

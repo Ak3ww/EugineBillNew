@@ -19,6 +19,7 @@ class Technician extends Model
         'join_date',
         'last_login',
         'whatsapp_group_id',
+        'referral_code',
     ];
 
     protected $hidden = [
