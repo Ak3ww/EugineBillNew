@@ -1,0 +1,10 @@
+#!/bin/bash
+# $1=interface, $5=vpn_ip, $6=username
+APP_URL="https://euginemediagroup.com"
+if [[ $PEERNAME == node_* ]]; then
+    NODE_ID=${PEERNAME#node_}
+    curl -s -k -X POST "$APP_URL/api/mikrotiks/announce" \
+         -d "id=$NODE_ID" \
+         -d "vpn_ip=$5" \
+         -d "api_token=testing123"
+fi

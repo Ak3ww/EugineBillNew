@@ -88,8 +88,17 @@ Route::prefix('admin')->group(function () {
     });
 });
 
-// ============================================
-// HEALTH CHECK
-// ============================================
 
-Route::get('/health', fn() => response()->json(['status' => 'ok', 'timestamp' => now()->toIso8601String()]));
+// JURUS "AUTO-DETECT" bray!
+Route::post('/mikrotiks/announce', function (\Illuminate\Http\Request $request) {
+    $id = $request->input('id');
+    $vpn_ip = $request->input('vpn_ip');
+
+    // Update IP Mikrotik di Database bray bray bray
+    $mikrotik = \App\Models\Mikrotik::find($id);
+    if ($mikrotik) {
+        $mikrotik->update(['ip' => $vpn_ip]);
+        return response()->json(['status' => 'OK', 'message' => "IP Mikrotik $id Updated to $vpn_ip"]);
+    }
+    return response()->json(['status' => 'ERROR', 'message' => 'Mikrotik Not Found'], 404);
+});
