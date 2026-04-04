@@ -157,6 +157,26 @@
 <?php $component = $__componentOriginalab59b7d39682146ae990242dc67cca5a; ?>
 <?php unset($__componentOriginalab59b7d39682146ae990242dc67cca5a); ?>
 <?php endif; ?>
+                <?php if (isset($component)) { $__componentOriginalab59b7d39682146ae990242dc67cca5a = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginalab59b7d39682146ae990242dc67cca5a = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.enterprise.nav-item','data' => ['icon' => 'megaphone','label' => 'Marketing & UTM','route' => 'admin.marketing.dashboard','active' => request()->routeIs('admin.marketing.*'),'collapsed' => 'sidebarCollapsed']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('enterprise.nav-item'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['icon' => 'megaphone','label' => 'Marketing & UTM','route' => 'admin.marketing.dashboard','active' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(request()->routeIs('admin.marketing.*')),'collapsed' => 'sidebarCollapsed']); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginalab59b7d39682146ae990242dc67cca5a)): ?>
+<?php $attributes = $__attributesOriginalab59b7d39682146ae990242dc67cca5a; ?>
+<?php unset($__attributesOriginalab59b7d39682146ae990242dc67cca5a); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginalab59b7d39682146ae990242dc67cca5a)): ?>
+<?php $component = $__componentOriginalab59b7d39682146ae990242dc67cca5a; ?>
+<?php unset($__componentOriginalab59b7d39682146ae990242dc67cca5a); ?>
+<?php endif; ?>
             </div>
 
             <!-- Group: Infrastructure -->

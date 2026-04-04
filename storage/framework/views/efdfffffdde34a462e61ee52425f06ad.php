@@ -41,7 +41,10 @@ foreach ($attributes->all() as $__key => $__value) {
 unset($__defined_vars, $__key, $__value); ?>
 
 <?php
-    $finalHref = $route ? route($route) : ($href ?? 'javascript:history.back()');
+    // If route is already a URL, use it directly as href. Otherwise, use route() helper.
+    $finalHref = ($route && !\Illuminate\Support\Str::startsWith($route, ['http://', 'https://', '/'])) 
+        ? route($route) 
+        : ($route ?? ($href ?? 'javascript:history.back()'));
 ?>
 
 <?php if (isset($component)) { $__componentOriginal7ac8d5dbed2d4c11207c11f9aa4ad04f = $component; } ?>
