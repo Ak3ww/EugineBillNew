@@ -89,16 +89,30 @@ Route::prefix('admin')->group(function () {
 });
 
 
-// JURUS "AUTO-DETECT" bray!
-Route::post('/mikrotiks/announce', function (\Illuminate\Http\Request $request) {
+// JURUS "AUTO-PILOT" EUGINEBILL
+use App\Models\Router;
+use App\Services\RadiusService;
+
+Route::post('/mikrotiks/announce', function (Request $request, RadiusService $radius) {
     $id = $request->input('id');
     $vpn_ip = $request->input('vpn_ip');
 
-    // Update IP Mikrotik di Database bray bray bray
-    $mikrotik = \App\Models\Mikrotik::find($id);
-    if ($mikrotik) {
-        $mikrotik->update(['ip' => $vpn_ip]);
-        return response()->json(['status' => 'OK', 'message' => "IP Mikrotik $id Updated to $vpn_ip"]);
+    // 1. Update Router
+    $router = Router::find($id);
+    if ($router) {
+        $router->update([
+            'vpn_ip' => $vpn_ip,
+            'vpn_status' => 'linked', // Promosikan status secara otomatis
+            'is_active' => true
+        ]);
+
+        // 2. Daftarkan Mikrotik sebagai NAS ke RADIUS secara otomatis bray!
+        if ($radius->isEnabled()) {
+            $secret = env('RADIUS_NAS_SECRET', 'testing123');
+            $radius->registerNas($vpn_ip, $router->name ?: "NAS-$id", $secret);
+        }
+
+        return response()->json(['status' => 'OK', 'message' => "Router $id Linked with IP $vpn_ip"]);
     }
-    return response()->json(['status' => 'ERROR', 'message' => 'Mikrotik Not Found'], 404);
+    return response()->json(['status' => 'ERROR', 'message' => 'Router Not Found'], 404);
 });

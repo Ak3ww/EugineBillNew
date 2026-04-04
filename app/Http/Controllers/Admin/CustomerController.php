@@ -13,6 +13,13 @@ use Illuminate\Database\Eloquent\Builder;
 class CustomerController extends Controller
 {
     protected $mikrotik;
+    protected $radius;
+
+    public function __construct(MikrotikService $mikrotik, \App\Services\RadiusService $radius)
+    {
+        $this->mikrotik = $mikrotik;
+        $this->radius = $radius;
+    }
 
     public function index(Request $request)
     {
@@ -197,59 +204,16 @@ class CustomerController extends Controller
                         throw new \Exception($trapMsg);
                     }
 
-                    // Initialize RadiusService to dynamically bind the DB connection
-                    $radiusMessage = '';
-                    try {
-                        $radiusService = app(\App\Services\RadiusService::class);
-    
-                        if ($radiusService->isEnabled()) {
-                            // Delete existing to essentially "upsert" gracefully
-                            DB::connection('radius')->table('radcheck')->where('username', $customer->pppoe_username)->delete();
-                            DB::connection('radius')->table('radreply')->where('username', $customer->pppoe_username)->delete();
-                            DB::connection('radius')->table('radusergroup')->where('username', $customer->pppoe_username)->delete();
-
-                            DB::connection('radius')->table('radcheck')->insert([
-                                'username' => $customer->pppoe_username,
-                                'attribute' => 'Cleartext-Password',
-                                'op' => ':=',
-                                'value' => $customer->pppoe_password,
-                            ]);
-
-                            DB::connection('radius')->table('radusergroup')->insert([
-                                'username' => $customer->pppoe_username,
-                                'groupname' => $validated['mikrotik_profile'],
-                                'priority' => 1,
-                            ]);
-        
-                            DB::connection('radius')->table('radreply')->insert([
-                                'username' => $customer->pppoe_username,
-                                'attribute' => 'Mikrotik-Group',
-                                'op' => ':=',
-                                'value' => $validated['mikrotik_profile'],
-                            ]);
-                            
-                            if (!empty($validated['remote_address'])) {
-                                if (filter_var($validated['remote_address'], FILTER_VALIDATE_IP)) {
-                                   DB::connection('radius')->table('radreply')->insert([
-                                       'username' => $customer->pppoe_username,
-                                       'attribute' => 'Framed-IP-Address',
-                                       'op' => ':=',
-                                       'value' => $validated['remote_address'],
-                                   ]);
-                                } else {
-                                   DB::connection('radius')->table('radreply')->insert([
-                                       'username' => $customer->pppoe_username,
-                                       'attribute' => 'Framed-Pool',
-                                       'op' => ':=',
-                                       'value' => $validated['remote_address'],
-                                   ]);
-                                }
-                            }
-                            $radiusMessage = ' & RADIUS DB';
-                        }
-                    } catch (\Exception $e) {
-                        \Log::warning('Radius sync failed silently during creation: ' . $e->getMessage());
-                        $radiusMessage = ' (Peringatan: Radius Gagal: Timeout/Koneksi Mati)';
+                    // SYNC RADIUS ACCESS bray!
+                    if ($this->radius->isEnabled()) {
+                        $this->radius->deleteUser($customer->pppoe_username);
+                        $this->radius->createUser($customer->pppoe_username, $customer->pppoe_password, [
+                            'Mikrotik-Group' => $validated['mikrotik_profile'],
+                            'Framed-IP-Address' => $validated['remote_address'] ?? null,
+                            'Framed-Pool' => $validated['remote_address'] ? null : ($validated['mikrotik_profile'] ?? 'POOL-PPPOE'),
+                        ]);
+                        $this->radius->assignGroup($customer->pppoe_username, $validated['mikrotik_profile']);
+                        $radiusMessage = ' & RADIUS DB';
                     }
                     
                     $mikrotikMessage = ' Ditulis ke Secret Mikrotik (Aktif)' . $radiusMessage . '.';
@@ -412,26 +376,16 @@ class CustomerController extends Controller
                 \Log::warning('Mikrotik sync failed: ' . $e->getMessage());
             }
 
-            // UPDATE RADIUS GROUP
-            try {
-                $radiusService = app(\App\Services\RadiusService::class);
-                if ($radiusService->isEnabled()) {
-                    $newProfile = $customer->package->mikrotik_profile ?? 'default';
-
-                    \Illuminate\Support\Facades\DB::connection('radius')->table('radusergroup')
-                        ->updateOrInsert(
-                            ['username' => $customer->pppoe_username],
-                            ['groupname' => $newProfile, 'priority' => 1]
-                        );
-
-                    \Illuminate\Support\Facades\DB::connection('radius')->table('radreply')
-                        ->updateOrInsert(
-                            ['username' => $customer->pppoe_username, 'attribute' => 'Mikrotik-Group'],
-                            ['op' => ':=', 'value' => $newProfile]
-                        );
-                }
-            } catch (\Exception $e) {
-                \Log::warning('Radius sync failed silently during update: ' . $e->getMessage());
+            // UPDATE RADIUS GROUP bray!
+            if ($this->radius->isEnabled()) {
+                $newProfile = $customer->package->mikrotik_profile ?? 'default';
+                $this->radius->assignGroup($customer->pppoe_username, $newProfile);
+                
+                // Update specific reply attributes
+                DB::connection('radius')->table('radreply')->updateOrInsert(
+                    ['username' => $customer->pppoe_username, 'attribute' => 'Mikrotik-Group'],
+                    ['op' => ':=', 'value' => $newProfile]
+                );
             }
         }
 
@@ -472,19 +426,9 @@ class CustomerController extends Controller
         }
 
         // 3. Remove RADIUS Access
-        try {
-            $radiusService = app(\App\Services\RadiusService::class);
-            if ($radiusService->isEnabled()) {
-                \Illuminate\Support\Facades\DB::connection('radius')->table('radcheck')
-                    ->where('username', $customer->pppoe_username)->delete();
-                \Illuminate\Support\Facades\DB::connection('radius')->table('radreply')
-                    ->where('username', $customer->pppoe_username)->delete();
-                \Illuminate\Support\Facades\DB::connection('radius')->table('radusergroup')
-                    ->where('username', $customer->pppoe_username)->delete();
-                $sysMessage .= ' [RADIUS Access Revoked]';
-            }
-        } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::warning('Radius sync failed silently during deletion: ' . $e->getMessage());
+        if ($this->radius->isEnabled()) {
+            $this->radius->deleteUser($customer->pppoe_username);
+            $sysMessage .= ' [RADIUS Access Revoked]';
         }
 
         $customer->delete();

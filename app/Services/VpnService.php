@@ -12,10 +12,12 @@ class VpnService
 {
     protected $vpsPublicIp;
     protected $vpsWgPublicKey;
+    protected $radius;
     protected $baseSubnet = '192.168.100';
 
-    public function __construct()
+    public function __construct(RadiusService $radius)
     {
+        $this->radius = $radius;
         $this->vpsPublicIp = env('VPN_PUBLIC_IP', '46.250.230.102');
         $this->vpsWgPublicKey = env('VPN_WG_PUBLIC_KEY');
     }
@@ -95,7 +97,7 @@ class VpnService
         $router->update([
             'vpn_protocol' => 'l2tp',
             'vpn_ip' => $tunnelIp,
-            'vpn_status' => $router->has_public_ip ? 'linked' : 'pending',
+            'vpn_status' => 'pending', // Always start as pending until first phone-home
             'vpn_details' => [
                 'username' => $username,
                 'password' => $password,
@@ -103,7 +105,12 @@ class VpnService
             ]
         ]);
 
-        // Sync to Host Filesystem (chap-secrets)
+        // Register to RADIUS (The most important part!)
+        if ($this->radius->isEnabled()) {
+            $this->radius->createUser($username, $password);
+        }
+
+        // Sync local secrets as fallback
         $this->syncVpnSecrets();
 
         return true;
@@ -114,7 +121,8 @@ class VpnService
      */
     public function syncVpnSecrets()
     {
-        $routers = Router::where('vpn_protocol', 'l2tp')->where('vpn_status', 'linked')->get();
+        // Now including pending routers so they can establish the first connection
+        $routers = Router::where('vpn_protocol', 'l2tp')->whereIn('vpn_status', ['linked', 'pending'])->get();
         $content = "# Managed by EugineBill Central\n";
         
         // Add default admin from .env
