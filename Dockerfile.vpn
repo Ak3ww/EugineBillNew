@@ -1,7 +1,7 @@
 FROM hwdsl2/ipsec-vpn-server:latest
 
-# Install PPP RADIUS plugin and System Dictionary
-RUN apk update && apk add --no-cache ppp-radius getent
+# Install PPP RADIUS plugin
+RUN apk update && apk add --no-cache ppp-radius
 COPY entrypoint-vpn-hwdsl2.sh /usr/local/bin/entrypoint-vpn-hwdsl2.sh
 RUN chmod +x /usr/local/bin/entrypoint-vpn-hwdsl2.sh
 ENTRYPOINT ["/usr/local/bin/entrypoint-vpn-hwdsl2.sh"]
