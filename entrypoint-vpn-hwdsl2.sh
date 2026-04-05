@@ -1,11 +1,10 @@
 #!/bin/bash
 set -e
 
-echo "🚀 Starting EugineBill hwdsl2 IPsec/L2TP Gateway with RADIUS (Persistent Mode)..."
+echo "🚀 Starting EugineBill hwdsl2 IPsec/L2TP Gateway with RADIUS (Universal Mapping)..."
 
 # 1. Background Guard (INTEL GERILYA)
 # Terus memaksa buka pintu Firewall di OUTPUT/INPUT UDP 1812
-# hwdsl2 script often flushes iptables, so we fight back every 2 seconds.
 (
     while true; do
         # Check if rule exists before adding to avoid bloating iptables
@@ -17,15 +16,22 @@ echo "🚀 Starting EugineBill hwdsl2 IPsec/L2TP Gateway with RADIUS (Persistent
     done
 ) &
 
-# 2. Configure RADIUS Client
-# Use the direct service name 'radius' which is mapped automatically in the bridge network.
-RADIUS_HOST="radius"
+# 2. Configure RADIUS Client (IP + HOSTNAME FORCE)
+# Get the IP and the FQDN to cover all bases in the secret dictionary
+PING_OUT=$(ping -c 1 radius | head -n 1)
+RADIUS_IP=$(echo "$PING_OUT" | grep -E -o "([0-9]{1,3}[\.]){3}[0-9]{1,3}" | head -n 1)
+RADIUS_FQDN=$(echo "$PING_OUT" | cut -d' ' -f4 | sed 's/($//;s/)$//;s/://' | head -n 1)
+
+if [ -z "$RADIUS_IP" ]; then
+    echo "Warning: Cannot resolve 'radius'. Using fallback."
+    RADIUS_IP="radius"
+fi
+
 mkdir -p /etc/ppp/radius
 
-# Ensure dictionary exists (standard Alpine path)
+# Ensure dictionary exists
 DICT_PATH="/etc/radiusclient/dictionary"
 if [ ! -f "$DICT_PATH" ]; then
-    # Fallback to find dictionary if missing from standard path
     DICT_PATH=$(find /usr/share/radiusclient -name dictionary | head -n 1)
     [ -z "$DICT_PATH" ] && DICT_PATH="/etc/radiusclient/dictionary"
 fi
@@ -38,8 +44,8 @@ fi
 cat > /etc/ppp/radiusclient.conf <<EOR
 auth_order radius
 login_tries 4
-authserver $RADIUS_HOST:1812
-acctserver $RADIUS_HOST:1813
+authserver $RADIUS_IP:1812
+acctserver $RADIUS_IP:1813
 servers /etc/ppp/radius/servers
 dictionary $DICT_PATH
 seqfile /var/run/radius.seq
@@ -48,11 +54,16 @@ radius_timeout 5
 radius_retries 3
 EOR
 
-# radiusclient.conf expects the server secret to match the hostname exactly
-echo "$RADIUS_HOST  testing123" > /etc/ppp/radius/servers
+# KAMUS LENGKAP: Daftarkan rahasia untuk semua kemungkinan identitas!
+# Seringkali pppd memanggil dengan IP tapi mencari secret dengan FQDN atau sebaliknya.
+{
+  echo "$RADIUS_IP  testing123"
+  echo "radius  testing123"
+  [ -n "$RADIUS_FQDN" ] && [ "$RADIUS_FQDN" != "$RADIUS_IP" ] && echo "$RADIUS_FQDN  testing123"
+} > /etc/ppp/radius/servers
 chmod 600 /etc/ppp/radius/servers
 
-# 3. Modify the hwdsl2 run.sh behavior
+# 3. Modify the pppd behavior
 RADIUS_SO=$(find /usr -name radius.so | head -n 1)
 
 if [ -n "$RADIUS_SO" ]; then
@@ -64,7 +75,7 @@ if [ -n "$RADIUS_SO" ]; then
 #!/bin/sh
 # Hapus paksaan CHAP agar Mikrotik bebas pakai PAP!
 ARGS=$(echo "$@" | sed 's/require-chap //g' | sed 's/refuse-pap //g')
-echo "[GERILYA] PPPD DIPANGGIL: $ARGS" >> /var/log/debug-pppd.log
+echo "[UNIVERSAL] PPPD DIPANGGIL: $ARGS" >> /var/log/debug-pppd.log
 /usr/sbin/pppd.real $ARGS >> /var/log/debug-pppd.log 2>&1
 EOW
     chmod +x /usr/sbin/pppd
@@ -82,8 +93,6 @@ EOW
         echo "refuse-mschap-v2" >> /etc/ppp/options.xl2tpd
         
         echo "RADIUS Injection complete!"
-        
-        # FINAL KICK to ensure connectivity after xl2tpd reload
         killall -HUP xl2tpd || true
     ) &
 
