@@ -123,22 +123,6 @@
                 </div>
             </div>
             @endforeach
-
-            <!-- Final Note -->
-            <div class="bg-gradient-to-br from-brand-indigo to-indigo-800 text-white p-12 rounded-[3.5rem] shadow-2xl relative overflow-hidden group">
-                <div class="absolute -right-24 -bottom-24 w-80 h-80 bg-white/10 rounded-full blur-[100px] group-hover:bg-white/20 transition-colors duration-1000"></div>
-                <div class="relative flex flex-col md:flex-row items-center gap-8 text-center md:text-left">
-                    <div class="p-5 bg-white/10 rounded-3xl shrink-0 backdrop-blur-md border border-white/10">
-                        <i data-lucide="shield-check" class="w-10 h-10 text-white"></i>
-                    </div>
-                    <div class="space-y-3">
-                        <h4 class="text-2xl font-black italic tracking-tight font-outfit">{{ __('messages.deployment_finalization') }}</h4>
-                        <p class="text-white/70 text-sm font-medium leading-relaxed italic max-w-xl">
-                            {{ __('messages.finalization_desc') }}
-                        </p>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 </div>
