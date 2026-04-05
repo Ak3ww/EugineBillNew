@@ -124,6 +124,7 @@
                     <th class="px-10 py-5 text-[9px] font-outfit font-extrabold text-saas-text-muted uppercase tracking-[0.2em] italic">Signal</th>
                     <th class="px-10 py-5 text-[9px] font-outfit font-extrabold text-saas-text-muted uppercase tracking-[0.2em] italic">IP Segment</th>
                     <th class="px-10 py-5 text-[9px] font-outfit font-extrabold text-saas-text-muted uppercase tracking-[0.2em] italic">Identity Node</th>
+                    <th class="px-10 py-5 text-[9px] font-outfit font-extrabold text-saas-text-muted uppercase tracking-[0.2em] italic text-center">Traffic Matrix</th>
                     <th class="px-10 py-5 text-[9px] font-outfit font-extrabold text-saas-text-muted uppercase tracking-[0.2em] italic">Telemetry Pulse</th>
                     <th class="px-10 py-5 text-[9px] font-outfit font-extrabold text-saas-text-muted uppercase tracking-[0.2em] italic">Link Age</th>
                     <th class="px-10 py-5 text-[9px] font-outfit font-extrabold text-saas-text-muted uppercase tracking-[0.2em] italic">Relay</th>
@@ -154,16 +155,38 @@
                             @endif
                         </div>
                     </td>
+                    <td class="px-10 py-7">
+                        <div class="flex flex-col items-center gap-1.5">
+                            <div class="flex items-center gap-3">
+                                <div class="flex flex-col items-end">
+                                    <span class="text-[10px] font-geist font-black text-success-emerald tabular-nums leading-none">↑ {{ $monitor->upload_mb }} <small class="text-[7px] opacity-60">MB</small></span>
+                                    <span class="text-[10px] font-geist font-black text-brand-indigo tabular-nums leading-none mt-1">↓ {{ $monitor->download_mb }} <small class="text-[7px] opacity-60">MB</small></span>
+                                </div>
+                                <div class="w-10 h-10 bg-slate-50 rounded-full border border-slate-100 flex items-center justify-center text-slate-300">
+                                    <i data-lucide="activity" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
                     <td class="px-10 py-7" id="latency-{{ $monitor->id }}">
-                        <div class="flex items-center gap-3">
-                            <div class="w-1.5 h-1.5 rounded-full bg-slate-200"></div>
-                            <span class="text-[10px] font-outfit font-extrabold text-slate-300 uppercase tracking-widest italic leading-none">LISTENING...</span>
+                        <div class="flex flex-col gap-1">
+                            @if($monitor->source === 'radius')
+                            <div class="inline-flex items-center gap-2">
+                                <div class="w-2 h-2 bg-success-emerald rounded-full"></div>
+                                <span class="text-[9px] font-outfit font-black text-saas-text-heading uppercase italic tracking-widest leading-none">ACTIVE_RADIUS</span>
+                            </div>
+                            @else
+                            <div class="inline-flex items-center gap-2">
+                                <div class="w-2 h-2 bg-slate-300 rounded-full"></div>
+                                <span class="text-[9px] font-outfit font-black text-slate-400 uppercase italic tracking-widest leading-none">API_PROBE</span>
+                            </div>
+                            @endif
                         </div>
                     </td>
                     <td class="px-10 py-7">
                         <div class="flex flex-col gap-0.5">
                             <span class="text-[11px] font-geist font-bold text-saas-text-muted tabular-nums italic">{{ $monitor->uptime }}</span>
-                            <span class="text-[8px] font-outfit font-bold text-slate-300 uppercase tracking-widest leading-none">{{ $monitor->acctstarttime }}</span>
+                            <span class="text-[9px] font-outfit font-extrabold text-brand-indigo uppercase tracking-widest leading-none italic">{{ $monitor->acctstarttime }}</span>
                         </div>
                     </td>
                     <td class="px-10 py-7">

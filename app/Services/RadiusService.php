@@ -23,7 +23,7 @@ class RadiusService
             $database = $setting->getConfig('database', 'radius');
             $username = $setting->getConfig('username');
             $password = $setting->getConfig('password');
-            $this->nasSecret = $setting->getConfig('nas_secret', 'testing123');
+            $this->nasSecret = $setting->getConfig('nas_secret', 'EugineBill_Secure_Core_2026_!@#');
             $this->enabled = true;
         } else {
             // Fallback to config file
@@ -32,7 +32,7 @@ class RadiusService
             $database = config('services.radius.database', 'radius');
             $username = config('services.radius.username', 'radius');
             $password = config('services.radius.password', '');
-            $this->nasSecret = config('services.radius.nas_secret', 'testing123');
+            $this->nasSecret = config('services.radius.nas_secret', 'EugineBill_Secure_Core_2026_!@#');
             $this->enabled = config('services.radius.enabled', false);
         }
         
@@ -228,13 +228,33 @@ class RadiusService
                     'acctinputoctets',
                     'acctoutputoctets',
                     'callingstationid',
+                    'acctsessionid',
                 ])
                 ->get()
+                ->map(function($session) {
+                    // Calculate human readable metrics
+                    $download = round(($session->acctoutputoctets ?? 0) / (1024 * 1024), 2); // Out for Server = Download for Client
+                    $upload = round(($session->acctinputoctets ?? 0) / (1024 * 1024), 2);   // In for Server = Upload for Client
+                    $uptime_seconds = now()->diffInSeconds(\Carbon\Carbon::parse($session->acctstarttime));
+                    
+                    $session->download_mb = $download;
+                    $session->upload_mb = $upload;
+                    $session->uptime_human = $this->secondsToHuman($uptime_seconds);
+                    return $session;
+                })
                 ->toArray();
         } catch (\Exception $e) {
             Log::error('RADIUS get online users failed: ' . $e->getMessage());
             return [];
         }
+    }
+
+    private function secondsToHuman($seconds)
+    {
+        $h = floor($seconds / 3600);
+        $m = floor(($seconds / 60) % 60);
+        $s = $seconds % 60;
+        return sprintf("%02d:%02d:%02d", $h, $m, $s);
     }
 
     /**

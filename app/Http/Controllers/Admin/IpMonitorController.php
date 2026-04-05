@@ -27,43 +27,54 @@ class IpMonitorController extends Controller
         $perPage = $request->input('per_page', 20);
         $search = $request->input('search');
 
+        $radiusService = app(\App\Services\RadiusService::class);
+        $radiusEnabled = $radiusService->isEnabled();
+        
         $mikrotikService = app(\App\Services\MikrotikService::class);
         $routers = \App\Models\Router::where('is_active', true)->get();
 
-        $activeSessionsCollection = \Illuminate\Support\Facades\Cache::remember('mikrotik_active_sessions_v2', 30, function() use ($routers, $mikrotikService) {
+        $activeSessionsCollection = \Illuminate\Support\Facades\Cache::remember('radius_active_sessions_v1', 30, function() use ($routers, $mikrotikService, $radiusService, $radiusEnabled) {
             $collection = collect();
-            foreach ($routers as $router) {
-                // Skip if not active
-                if (!$router->is_active) continue;
+            
+            // PRIORITY: If Radius is enabled, get sessions from Database (Fast!)
+            if ($radiusEnabled) {
+                $onlineUsers = $radiusService->getOnlineUsers();
+                foreach ($onlineUsers as $s) {
+                    $collection->push([
+                        'username' => $s->username,
+                        'ip_address' => $s->framedipaddress,
+                        'uptime' => $s->uptime_human,
+                        'acctstarttime' => \Carbon\Carbon::parse($s->acctstarttime)->format('d M H:i'),
+                        'nasipaddress' => $s->nasipaddress,
+                        'service' => 'L2TP/Radius',
+                        'download_mb' => $s->download_mb,
+                        'upload_mb' => $s->upload_mb,
+                        'source' => 'radius',
+                    ]);
+                }
+            }
 
-                // Temporary override timeout to 2 seconds for this intensive loop
-                $mikrotikService->setRouter($router, 2);
-                if ($mikrotikService->isConnected()) {
-                    // Get PPPoE
-                    $pppActive = collect($mikrotikService->getPPPoEActive())->map(function($s) use ($router) {
-                        return [
-                            'username' => $s['name'] ?? 'Unknown',
-                            'ip_address' => $s['address'] ?? '',
-                            'uptime' => $s['uptime'] ?? '0s',
-                            'acctstarttime' => 'Uptime: ' . ($s['uptime'] ?? '0s'),
-                            'nasipaddress' => $router->host,
-                            'service' => $s['service'] ?? 'PPP',
-                        ];
-                    });
-                    
-                    // Get Hotspot as well if it exists
-                    $hotspotActive = collect($mikrotikService->getHotspotActive())->map(function($s) use ($router) {
-                        return [
-                            'username' => $s['user'] ?? 'Unknown',
-                            'ip_address' => $s['address'] ?? '',
-                            'uptime' => $s['uptime'] ?? '0s',
-                            'acctstarttime' => 'Uptime: ' . ($s['uptime'] ?? '0s'),
-                            'nasipaddress' => $router->host,
-                            'service' => 'Hotspot',
-                        ];
-                    });
-
-                    $collection = $collection->merge($pppActive)->merge($hotspotActive);
+            // FALLBACK / SUPPLEMENT: Get sessions from Mikrotik routers for non-Radius accounts
+            if ($collection->isEmpty()) {
+                foreach ($routers as $router) {
+                    if (!$router->is_active) continue;
+                    $mikrotikService->setRouter($router, 2);
+                    if ($mikrotikService->isConnected()) {
+                        $pppActive = collect($mikrotikService->getPPPoEActive())->map(function($s) use ($router) {
+                            return [
+                                'username' => $s['name'] ?? 'Unknown',
+                                'ip_address' => $s['address'] ?? '',
+                                'uptime' => $s['uptime'] ?? '0s',
+                                'acctstarttime' => 'Uptime: ' . ($s['uptime'] ?? '0s'),
+                                'nasipaddress' => $router->host,
+                                'service' => $s['service'] ?? 'PPP',
+                                'download_mb' => 0,
+                                'upload_mb' => 0,
+                                'source' => 'mikrotik',
+                            ];
+                        });
+                        $collection = $collection->merge($pppActive);
+                    }
                 }
             }
             return $collection;
@@ -113,6 +124,9 @@ class IpMonitorController extends Controller
                 'acctstarttime' => $s['acctstarttime'],
                 'nasipaddress' => $s['nasipaddress'],
                 'service' => $s['service'],
+                'download_mb' => $s['download_mb'] ?? 0,
+                'upload_mb' => $s['upload_mb'] ?? 0,
+                'source' => $s['source'] ?? 'unknown',
             ];
         });
 

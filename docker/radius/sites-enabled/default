@@ -1,0 +1,85 @@
+server default {
+	listen {
+		type = auth
+		ipaddr = *
+		port = 0
+		limit {
+			max_connections = 16
+			lifetime = 0
+			idle_timeout = 30
+		}
+	}
+
+	listen {
+		ipaddr = *
+		port = 0
+		type = acct
+		limit {
+			max_requests = 8192
+			max_queued_requests = 1024
+			cleanup_delay = 5
+		}
+	}
+
+	authorize {
+		filter_username
+		preprocess
+		#  If you are using a database for authentication, then
+		#  un-comment the "sql" line below.
+		sql
+		# expiration
+		# logintime
+		pap
+	}
+
+	authenticate {
+		Auth-Type PAP {
+			pap
+		}
+		Auth-Type MS-CHAP {
+			mschap
+		}
+		mschap
+		# eap
+	}
+
+	preacct {
+		preprocess
+		acct_unique
+		suffix
+	}
+
+	accounting {
+		detail
+		#  Create a 'write-only' sql instance, and use it here.
+		sql
+		# exec
+		attr_filter.accounting_response
+	}
+
+	session {
+		sql
+	}
+
+	post-auth {
+		update {
+			&reply: += &session-state:
+		}
+		#  If the SQL module failed to find the user, then the post-auth
+		#  section will NOT be called.
+		sql
+		exec
+		remove_reply_message_if_eap
+		Post-Auth-Type REJECT {
+			# log_failed_auth
+			attr_filter.access_reject
+		}
+	}
+
+	pre-proxy {
+	}
+
+	post-proxy {
+		eap
+	}
+}
