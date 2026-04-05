@@ -162,6 +162,31 @@ class VpnService
     }
 
     /**
+     * DEPROVISION: Cleanup when a Router is being deleted
+     */
+    public function deprovision(Router $router)
+    {
+        $details = $router->vpn_details;
+        $username = $details['username'] ?? null;
+
+        // 1. Remove from RADIUS
+        if ($username && $this->radius->isEnabled()) {
+            $this->radius->deleteUser($username);
+        }
+
+        // 2. Clear sync files based on protocol
+        if ($router->vpn_protocol === 'wireguard') {
+            // We need to delete the model first OR filter it out in sync
+            // For now, we'll assume the model is about to be deleted.
+            // But to be safe, we'll force a sync after deletion in the Controller.
+        } else {
+            // L2TP
+        }
+
+        return true;
+    }
+
+    /**
      * SYNC: Write wg0.conf from all linked routers
      */
     public function syncWgConfig()

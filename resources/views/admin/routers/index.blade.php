@@ -23,6 +23,33 @@
 <div class="space-y-10 animate-in fade-in slide-in-from-bottom-5 duration-1000 pb-24">
 
     <!-- Telemetry Pulse -->
+    @if(session('cleanup_script'))
+        <div class="p-6 bg-warning-amber/10 border border-warning-amber/20 rounded-2xl animate-in slide-in-from-top-4 duration-700">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 bg-warning-amber/20 rounded-xl flex items-center justify-center text-warning-amber shrink-0">
+                    <i data-lucide="shield-alert" class="w-7 h-7"></i>
+                </div>
+                <div class="space-y-4 w-full">
+                    <div class="space-y-1">
+                        <h4 class="text-sm font-outfit font-black text-warning-amber uppercase tracking-widest leading-none">CLEANUP_REQUIRED: {{ session('router_name') }}</h4>
+                        <p class="text-[11px] font-outfit font-bold text-slate-500 uppercase tracking-tighter opacity-70">Router berhasil dihapus dari Dashboard & VPN. Gunakan perintah berikut di Terminal Mikrotik untuk menghapus sisa settingan:</p>
+                    </div>
+                    
+                    <div class="bg-black/90 p-4 rounded-xl border border-white/10 font-mono text-[10px] text-emerald-400/90 overflow-x-auto shadow-inner">
+                        @foreach(session('cleanup_script') as $cmd)
+                            <div class="flex gap-2">
+                                <span class="text-white/20 shrink-0 select-none">></span>
+                                <code class="whitespace-nowrap">{{ $cmd }}</code>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <button onclick="this.parentElement.parentElement.parentElement.remove()" class="text-[9px] font-outfit font-black text-slate-400 hover:text-slate-600 uppercase tracking-widest border-b border-transparent hover:border-slate-300 transition-all pb-0.5">X [Tutup Notifikasi]</button>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <x-enterprise.premium-card class="group hover:border-brand-indigo/20 transition-all">
             <div class="flex items-center justify-between mb-4">

@@ -109,22 +109,51 @@ class RouterController extends Controller
 
     public function destroy(Router $router)
     {
-        // Don't allow if active customers map to it?
-        if($router->customers()->count() > 0) {
-            return redirect()->route('admin.settings.mikrotik')->with('error', 'Gagal hapus: Router ini masih mengikat ' . $router->customers()->count() . ' Customer!');
+        // 1. Validasi: Jangan hapus jika masih ada pelanggan terikat
+        if ($router->customers()->count() > 0) {
+            return redirect()->route('admin.settings.mikrotik')
+                ->with('error', 'Gagal hapus: Router ini masih melayani ' . $router->customers()->count() . ' Pelanggan!');
         }
-        // 🔑 Hapus NAS dari RADIUS database
+
+        /** @var \App\Services\VpnService $vpn */
+        $vpn = app(\App\Services\VpnService::class);
+        $radius = new RadiusService();
+
+        // 2. Generate Cleanup Script (SEBELUM HAPUS MODEL)
+        $cleanupScript = [
+            "/interface l2tp-client remove [find comment~\"EB-\"]",
+            "/interface l2tp-client remove [find name=\"l2tp-euginebill\"]",
+            "/radius remove [find comment~\"EB-\"]",
+            "/radius remove [find comment=\"EugineBill-Radius\"]",
+            "/ip service set api address=\"\" disabled=yes",
+            "/system identity set name=MikroTik"
+        ];
+
         try {
-            $radius = new RadiusService();
+            // 3. Deprovision (Hapus User RADIUS & VPN Secrets)
+            $vpn->deprovision($router);
+            
             if ($radius->isEnabled()) {
                 $radius->removeNas($router->host);
             }
-        } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::warning('Gagal hapus NAS dari RADIUS: ' . $e->getMessage());
-        }
 
-        $router->delete();
-        return redirect()->route('admin.settings.mikrotik')->with('success', 'Router NAS berhasil dihapus.');
+            // 4. Hapus Model
+            $router->delete();
+
+            // 5. Sync Ulang (Agar file chap-secrets / wg0.conf benar-benar bersih)
+            $vpn->syncVpnSecrets();
+            $vpn->syncWgConfig();
+
+            return redirect()->route('admin.settings.mikrotik')->with([
+                'success' => 'Router NAS berhasil dilupakan dari sitem & ditendang dari VPN!',
+                'cleanup_script' => $cleanupScript,
+                'router_name' => $router->name
+            ]);
+
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Router Deletion Error: ' . $e->getMessage());
+            return redirect()->route('admin.settings.mikrotik')->with('error', 'Terjadi kesalahan saat penghapusan: ' . $e->getMessage());
+        }
     }
 
     public function syncRadius(Request $request, Router $router)
