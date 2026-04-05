@@ -1,8 +1,12 @@
 FROM freeradius/freeradius-server:latest
 
-# Explicitly enable SQL in the default authorization modules
-# We only target the specific `-sql` blocks without breaking `# sql_log` or other comments!
-RUN sed -i '/^[[:space:]]*#[[:space:]]*-sql/s/^.*$/        -sql/' /etc/freeradius/sites-enabled/default
-RUN sed -i '/^[[:space:]]*#[[:space:]]*-sql/s/^.*$/        -sql/' /etc/freeradius/sites-enabled/inner-tunnel
+# 1. Enable SQL module by symlinking
+RUN ln -s /etc/freeradius/mods-available/sql /etc/freeradius/mods-enabled/sql || true
 
+# 2. Patch sites to USE sql instead of -sql (remove the hyphen to force check)
+RUN sed -i 's/^[[:space:]]*#[[:space:]]*-sql/        sql/' /etc/freeradius/sites-enabled/default
+RUN sed -i 's/^[[:space:]]*#[[:space:]]*-sql/        sql/' /etc/freeradius/sites-enabled/inner-tunnel
+
+# 3. Ensure accounting and session also use sql
+RUN sed -i 's/^[[:space:]]*#[[:space:]]*sql/        sql/' /etc/freeradius/sites-enabled/default || true
 
