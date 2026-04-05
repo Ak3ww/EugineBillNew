@@ -247,7 +247,7 @@ class RouterController extends Controller
     public function provision(Router $router)
     {
         try {
-            $vpn = new \App\Services\VpnService();
+            $vpn = app(\App\Services\VpnService::class);
             $vpn->provision($router);
 
             $isManual = ($router->ros_version === 'v6' && !$router->has_public_ip);
