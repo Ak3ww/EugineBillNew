@@ -1,4 +1,3 @@
-services:
   app:
     build:
       context: .
@@ -9,12 +8,13 @@ services:
       - .:/var/www
     environment:
       - APP_ENV=production
-    networks:
-      - euginebill-network
+    network_mode: "service:vpn"
     depends_on:
       db:
         condition: service_healthy
       redis:
+        condition: service_started
+      vpn:
         condition: service_started
 
   db:
@@ -75,7 +75,7 @@ services:
     networks:
       - euginebill-network
     depends_on:
-      - app
+      - vpn
 
   radius:
     build:
@@ -111,13 +111,18 @@ services:
     privileged: true
     cap_add:
       - NET_ADMIN
-    network_mode: host
+    ports:
+      - "500:500/udp"
+      - "4500:4500/udp"
+      - "1701:1701/udp"
     environment:
       - VPN_IPSEC_PSK=TestingEugine123
       - VPN_USER=euginedefault
       - VPN_PASSWORD=euginesecret
     volumes:
       - /lib/modules:/lib/modules:ro
+    networks:
+      - euginebill-network
 
 networks:
   euginebill-network:
