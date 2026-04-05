@@ -46,24 +46,23 @@ fi
 RADIUS_SO=$(find /usr -name radius.so | head -n 1)
 
 if [ -n "$RADIUS_SO" ]; then
-    echo "RADIUS plugin found at $RADIUS_SO. Patching /opt/src/run.sh..."
+    echo "RADIUS plugin found at $RADIUS_SO. Starting injection daemon..."
     
-    # We use sed to insert our options right before xl2tpd starts.
-    # The hwdsl2 script starts xl2tpd using: '/usr/sbin/xl2tpd' or 'service xl2tpd start'
-    # We will just append to options.xl2tpd near the end of the config generation stage.
-    
-    sed -i "/exec \\/usr\\/sbin\\/xl2tpd/i \\
-echo 'plugin $RADIUS_SO' >> /etc/ppp/options.xl2tpd \\
-echo 'radius-config-file /etc/ppp/radiusclient.conf' >> /etc/ppp/options.xl2tpd \\
-echo 'logfd 1' >> /etc/ppp/options.xl2tpd \\
-echo 'debug' >> /etc/ppp/options.xl2tpd \\
-" /opt/src/run.sh
-
-    # In case the script uses service xl2tpd start instead of exec
-    sed -i "/service xl2tpd start/i \\
-echo 'plugin $RADIUS_SO' >> /etc/ppp/options.xl2tpd \\
-echo 'radius-config-file /etc/ppp/radiusclient.conf' >> /etc/ppp/options.xl2tpd \\
-" /opt/src/run.sh
+    # We use a background job to inject our options to options.xl2tpd as soon as the hwdsl2 script creates it.
+    # It loops until it finds the file and confirms xl2tpd has started.
+    (
+        while [ ! -f /etc/ppp/options.xl2tpd ]; do sleep 1; done
+        sleep 2
+        echo "Injecting RADIUS configuration into options.xl2tpd..."
+        echo "plugin $RADIUS_SO" >> /etc/ppp/options.xl2tpd
+        echo "radius-config-file /etc/ppp/radiusclient.conf" >> /etc/ppp/options.xl2tpd
+        echo "logfd 1" >> /etc/ppp/options.xl2tpd
+        echo "debug" >> /etc/ppp/options.xl2tpd
+        echo "RADIUS Injection complete!"
+        
+        # Reload xl2tpd configuration just in case
+        killall -HUP xl2tpd || true
+    ) &
 
 else
     echo "ERROR: radius.so plugin not found!"
