@@ -325,4 +325,6 @@ return [
     'tunnel_active' => 'Terowongan Aktif',
     'provision_vpn' => 'Provisi VPN',
     'unprovisioned' => 'Belum Terprovisi',
+    'vpn_tunnel_active' => 'VPN Tunnel Aktif',
+    'deploying_tunnel' => 'Menyebarkan Tunnel...',
 ];

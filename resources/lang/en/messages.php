@@ -321,4 +321,6 @@ return [
     'tunnel_active' => 'Tunnel Active',
     'provision_vpn' => 'Provision VPN',
     'unprovisioned' => 'Unprovisioned',
+    'vpn_tunnel_active' => 'VPN Tunnel Active',
+    'deploying_tunnel' => 'Deploying Tunnel...',
 ];

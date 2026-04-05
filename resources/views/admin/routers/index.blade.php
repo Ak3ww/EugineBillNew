@@ -113,12 +113,15 @@
                             </div>
                         </div>
                     @else
-                        <div class="flex flex-col gap-1.5">
+                        <div class="flex flex-col gap-1.5 p-4 bg-success-emerald/5 border border-success-emerald/10 rounded-xl">
                             <div class="flex items-center gap-2">
-                                <span class="text-[8px] font-black text-success-emerald uppercase tracking-widest leading-none bg-success-emerald/10 px-1.5 py-0.5 rounded-md border border-success-emerald/20">TUNNEL_ACTIVE</span>
+                                <span class="w-2 h-2 rounded-full bg-success-emerald animate-pulse"></span>
+                                <span class="text-[9px] font-black text-success-emerald uppercase tracking-widest leading-none">{{ __('messages.vpn_tunnel_active') }}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="shield" class="w-3 h-3 text-success-emerald opacity-60"></i>
                                 <span class="text-[10px] font-geist font-black text-slate-900 font-mono tracking-tighter">{{ $router->vpn_ip }}</span>
                             </div>
-                            <p class="text-[8px] font-outfit font-medium text-slate-400 uppercase tracking-tighter italic opacity-60">Optimized Link via {{ $router->vpn_protocol }}</p>
                         </div>
                     @endif
                 </td>
