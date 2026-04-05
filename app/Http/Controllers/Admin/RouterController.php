@@ -119,12 +119,10 @@ class RouterController extends Controller
         $vpn = app(\App\Services\VpnService::class);
         $radius = new RadiusService();
 
-        // 2. Generate Cleanup Script (SEBELUM HAPUS MODEL)
+        // 2. Generate Cleanup Script (Sangat Simpel & Universal)
         $cleanupScript = [
-            "/interface l2tp-client remove [find comment~\"EB-\"]",
-            "/interface l2tp-client remove [find name=\"l2tp-euginebill\"]",
-            "/radius remove [find comment~\"EB-\"]",
-            "/radius remove [find comment=\"EugineBill-Radius\"]",
+            "/interface l2tp-client remove [find comment~\"EugineBill\"]",
+            "/radius remove [find comment~\"EugineBill\"]",
             "/ip service set api address=\"\" disabled=yes",
             "/system identity set name=MikroTik"
         ];
