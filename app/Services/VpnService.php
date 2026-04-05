@@ -155,10 +155,13 @@ class VpnService
         }
 
         $path = base_path('vpn/l2tp/chap-secrets');
-        File::ensureDirectoryExists(dirname($path));
-        File::put($path, $content);
-        
-        $this->restartVpnContainer();
+        try {
+            File::ensureDirectoryExists(dirname($path));
+            File::put($path, $content);
+            $this->restartVpnContainer();
+        } catch (\Exception $e) {
+            Log::warning('Failed to sync VPN secrets (Permission/IO): ' . $e->getMessage());
+        }
     }
 
     /**
@@ -210,10 +213,13 @@ class VpnService
         }
 
         $path = base_path('vpn/wireguard/wg0.conf');
-        File::ensureDirectoryExists(dirname($path));
-        File::put($path, $content);
-
-        $this->restartVpnContainer();
+        try {
+            File::ensureDirectoryExists(dirname($path));
+            File::put($path, $content);
+            $this->restartVpnContainer();
+        } catch (\Exception $e) {
+            Log::warning('Failed to sync WireGuard config (Permission/IO): ' . $e->getMessage());
+        }
     }
 
     /**

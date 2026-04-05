@@ -22,32 +22,57 @@
 @section('content')
 <div class="space-y-10 animate-in fade-in slide-in-from-bottom-5 duration-1000 pb-24">
 
-    <!-- Telemetry Pulse -->
+    <!-- TERMINATION CLEANUP MODAL -->
     @if(session('cleanup_script'))
-        <div class="p-6 bg-warning-amber/10 border border-warning-amber/20 rounded-2xl animate-in slide-in-from-top-4 duration-700">
-            <div class="flex items-start gap-4">
-                <div class="w-12 h-12 bg-warning-amber/20 rounded-xl flex items-center justify-center text-warning-amber shrink-0">
-                    <i data-lucide="shield-alert" class="w-7 h-7"></i>
-                </div>
-                <div class="space-y-4 w-full">
-                    <div class="space-y-1">
-                        <h4 class="text-sm font-outfit font-black text-warning-amber uppercase tracking-widest leading-none">CLEANUP_REQUIRED: {{ session('router_name') }}</h4>
-                        <p class="text-[11px] font-outfit font-bold text-slate-500 uppercase tracking-tighter opacity-70">Router berhasil dihapus dari Dashboard & VPN. Gunakan perintah berikut di Terminal Mikrotik untuk menghapus sisa settingan:</p>
-                    </div>
-                    
-                    <div class="bg-black/90 p-4 rounded-xl border border-white/10 font-mono text-[10px] text-emerald-400/90 overflow-x-auto shadow-inner">
-                        @foreach(session('cleanup_script') as $cmd)
-                            <div class="flex gap-2">
-                                <span class="text-white/20 shrink-0 select-none">></span>
-                                <code class="whitespace-nowrap">{{ $cmd }}</code>
-                            </div>
-                        @endforeach
+        <div id="cleanup-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-300">
+            <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-in zoom-in-95 duration-300">
+                <div class="px-8 py-10">
+                    <div class="flex items-center gap-4 mb-8">
+                        <div class="w-14 h-14 bg-danger-rose/10 rounded-2xl flex items-center justify-center text-danger-rose shimmer border border-danger-rose/20">
+                            <i data-lucide="shield-alert" class="w-8 h-8"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-outfit font-black text-saas-text-heading uppercase tracking-widest italic leading-none">NODE_TERMINATED_SUCCESSFULLY</h3>
+                            <p class="text-[11px] font-outfit font-bold text-slate-400 uppercase tracking-tighter mt-2 opacity-80">Router <strong>{{ session('router_name') }}</strong> telah dihapus dari sistem & ditendang dari VPN.</p>
+                        </div>
                     </div>
 
-                    <button onclick="this.parentElement.parentElement.parentElement.remove()" class="text-[9px] font-outfit font-black text-slate-400 hover:text-slate-600 uppercase tracking-widest border-b border-transparent hover:border-slate-300 transition-all pb-0.5">X [Tutup Notifikasi]</button>
+                    <div class="space-y-6">
+                        <div class="p-6 bg-warning-amber/5 border border-warning-amber/20 rounded-2xl">
+                            <p class="text-[10px] font-outfit font-black text-warning-amber uppercase tracking-widest mb-4 flex items-center gap-2">
+                                <i data-lucide="terminal" class="w-3.5 h-3.5 text-warning-amber"></i> Lakukan Pembersihan Manual di MikroTik:
+                            </p>
+                            
+                            <div class="bg-black/90 p-5 rounded-2xl border border-white/10 font-mono text-[11px] text-emerald-400/90 shadow-2xl relative group">
+                                <button onclick="copyCleanupScript()" class="absolute top-3 right-3 text-[9px] font-bold text-white/40 hover:text-white transition-colors uppercase">Copy_to_Clipboard</button>
+                                <div id="raw-cleanup-script" class="hidden">@foreach(session('cleanup_script') as $cmd){{ $cmd . "\n" }}@endforeach</div>
+                                <div class="space-y-1">
+                                    @foreach(session('cleanup_script') as $cmd)
+                                        <div class="flex gap-3">
+                                            <span class="text-white/20 select-none">$</span>
+                                            <code class="whitespace-nowrap">{{ $cmd }}</code>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end gap-3">
+                            <button onclick="document.getElementById('cleanup-modal').remove()" class="px-8 py-3 bg-slate-900 text-white rounded-xl font-outfit font-black uppercase text-[10px] tracking-widest hover:bg-slate-800 transition-all shadow-glow-indigo">SAYA MENGERTI & LANJUT</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
+
+        <script>
+            function copyCleanupScript() {
+                const text = document.getElementById('raw-cleanup-script').innerText;
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('✅ Script Copy To Clipboard! Silakan paste di Terminal Winbox.');
+                });
+            }
+        </script>
     @endif
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
