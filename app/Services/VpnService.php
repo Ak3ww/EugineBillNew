@@ -101,7 +101,8 @@ class VpnService
     protected function provisionL2tp(Router $router, $tunnelIp)
     {
         $username = "node_" . $router->id;
-        $password = Str::random(16);
+        $existingDetails = $router->vpn_details;
+        $password = $existingDetails['password'] ?? Str::random(16);
 
         // Branch: Auto-Push vs Manual Script
         if ($router->has_public_ip) {
@@ -232,6 +233,10 @@ class VpnService
             [
                 'tip' => __('messages.vpn_step_4_tip', [], 'id') ?: "Aktifkan Sinkronisasi Billing (Interim Update)",
                 'cmd' => "/ppp aaa set use-radius=yes interim-update=2m"
+            ],
+            [
+                'tip' => __('messages.vpn_step_5_tip', [], 'id') ?: "Buka Akses API Mikrotik untuk Dashboard",
+                'cmd' => "/ip service set api address=192.168.42.0/24 disabled=no"
             ]
         ];
     }

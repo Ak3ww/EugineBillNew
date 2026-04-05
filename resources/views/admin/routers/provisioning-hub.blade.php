@@ -195,7 +195,7 @@
                     pulse.classList.add('bg-success-emerald');
                     
                     if (sentinelText) {
-                        sentinelText.innerHTML = `Tunnel Established! Internal IP: <span class="text-brand-indigo font-black mono">${data.ip}</span>`;
+                        sentinelText.innerHTML = `Tunnel Established! Internal IP: <span id="internal-vpn-ip" class="text-brand-indigo font-black mono">${data.ip}</span>`;
                     }
 
                     document.getElementById('test-connection-container').classList.remove('hidden');
@@ -219,7 +219,7 @@
         lucide.createIcons();
 
         // Get the IP from the sentinel text we just set
-        const ip = document.querySelector('.text-brand-indigo.font-black.mono').innerText;
+        const ip = document.getElementById('internal-vpn-ip').innerText;
 
         fetch('{{ route('admin.settings.mikrotik.routers.test_connection', $router->id) }}', {
             method: 'POST',
