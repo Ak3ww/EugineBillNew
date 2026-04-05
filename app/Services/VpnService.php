@@ -276,19 +276,19 @@ class VpnService
             ],
             [
                 'tip' => "Firewall: Izinkan Dashboard memanggil API MikroTik melalui jalur aman.",
-                'cmd' => "/ip firewall filter add chain=input protocol=tcp dst-port=8728,8729 src-address=192.168.0.0/16 comment=\"EugineBill-API-Protection\" place-before=0"
+                'cmd' => "/ip firewall filter add chain=input protocol=tcp dst-port=8728,8729 src-address=192.168.0.0/16 comment=\"Managed by EugineBill [API]\" place-before=0"
             ],
             [
                 'tip' => "Isolir System: Rule untuk memutus koneksi internet pelanggan yang menunggak secara otomatis.",
-                'cmd' => "/ip firewall filter add chain=forward action=drop src-address-list=EB-ISOLIR comment=\"EugineBill-Isolir-Traffic\" place-before=0"
+                'cmd' => "/ip firewall filter add chain=forward action=drop src-address-list=EB-ISOLIR comment=\"Managed by EugineBill [ISOLIR]\" place-before=0"
             ],
             [
                 'tip' => "NAT Tunnel: Memastikan trafik manajemen dapat mengalir lancar melalui VPN.",
-                'cmd' => "/ip firewall nat add chain=srcnat action=masquerade out-interface=l2tp-euginebill comment=\"EugineBill-NAT-VPN\""
+                'cmd' => "/ip firewall nat add chain=srcnat action=masquerade out-interface=l2tp-euginebill comment=\"Managed by EugineBill [NAT-VPN]\""
             ],
             [
                 'tip' => "Walled Garden: Redirection pelanggan yang di-isolir ke info penagihan (Opsional).",
-                'cmd' => "/ip firewall nat add chain=dstnat action=redirect to-ports=80 protocol=tcp dst-port=80 src-address-list=EB-ISOLIR comment=\"EugineBill-Isolir-Redirect\""
+                'cmd' => "/ip firewall nat add chain=dstnat action=redirect to-ports=80 protocol=tcp dst-port=80 src-address-list=EB-ISOLIR comment=\"Managed by EugineBill [REDIRECT]\""
             ]
         ];
     }
@@ -345,15 +345,15 @@ class VpnService
             ],
             [
                 'tip' => "Firewall Security for ROS v7 API.",
-                'cmd' => "/ip firewall filter add chain=input protocol=tcp dst-port=8728,8729 src-address=192.168.0.0/16 comment=\"EugineBill-API-Protection\" place-before=0"
+                'cmd' => "/ip firewall filter add chain=input protocol=tcp dst-port=8728,8729 src-address=192.168.0.0/16 comment=\"Managed by EugineBill [API-V7]\" place-before=0"
             ],
             [
                 'tip' => "Isolir Layer: Blokir trafik pelanggan menunggak di ROS v7.",
-                'cmd' => "/ip firewall filter add chain=forward action=drop src-address-list=EB-ISOLIR comment=\"EugineBill-Isolir-Traffic\" place-before=0"
+                'cmd' => "/ip firewall filter add chain=forward action=drop src-address-list=EB-ISOLIR comment=\"Managed by EugineBill [ISOLIR-V7]\" place-before=0"
             ],
             [
                 'tip' => "NAT Masquerade for WireGuard tunnel.",
-                'cmd' => "/ip firewall nat add chain=srcnat action=masquerade out-interface=wg-euginebill comment=\"EugineBill-NAT-VPN\""
+                'cmd' => "/ip firewall nat add chain=srcnat action=masquerade out-interface=wg-euginebill comment=\"Managed by EugineBill [NAT-V7]\""
             ]
         ];
     }
