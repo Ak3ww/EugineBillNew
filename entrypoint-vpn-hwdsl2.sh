@@ -48,16 +48,28 @@ RADIUS_SO=$(find /usr -name radius.so | head -n 1)
 if [ -n "$RADIUS_SO" ]; then
     echo "RADIUS plugin found at $RADIUS_SO. Starting injection daemon..."
     
+    # KITA BUAT KAMERA CCTV (Wrapper PPPD)
+    mv /usr/sbin/pppd /usr/sbin/pppd.real
+    cat << 'EOW' > /usr/sbin/pppd
+#!/bin/sh
+echo "PPPD DIPANGGIL: \$@" >> /var/log/debug-pppd.log
+/usr/sbin/pppd.real "\$@" 2>> /var/log/debug-pppd.log
+exit_code=\$?
+echo "PPPD KELUAR DENGAN KODE: \$exit_code" >> /var/log/debug-pppd.log
+exit \$exit_code
+EOW
+    chmod +x /usr/sbin/pppd
+
     # We use a background job to inject our options to options.xl2tpd as soon as the hwdsl2 script creates it.
-    # It loops until it finds the file and confirms xl2tpd has started.
     (
         while [ ! -f /etc/ppp/options.xl2tpd ]; do sleep 1; done
         sleep 2
         echo "Injecting RADIUS configuration into options.xl2tpd..."
         echo "plugin $RADIUS_SO" >> /etc/ppp/options.xl2tpd
+        
+        # We tell RADIUS where to find its config
         echo "radius-config-file /etc/ppp/radiusclient.conf" >> /etc/ppp/options.xl2tpd
-        echo "logfd 1" >> /etc/ppp/options.xl2tpd
-        echo "debug" >> /etc/ppp/options.xl2tpd
+        
         echo "RADIUS Injection complete!"
         
         # Reload xl2tpd configuration just in case
