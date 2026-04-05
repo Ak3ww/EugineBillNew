@@ -9,7 +9,8 @@ services:
       - .:/var/www
     environment:
       - APP_ENV=production
-    network_mode: "service:vpn"
+    networks:
+      - euginebill-network
     depends_on:
       db:
         condition: service_healthy

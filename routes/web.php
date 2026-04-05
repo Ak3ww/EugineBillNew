@@ -334,6 +334,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Mikrotik Management
         Route::prefix('mikrotik')->name('mikrotik.')->group(function () {
             Route::get('/', [\App\Http\Controllers\Admin\MikrotikController::class, 'index'])->name('index');
+            Route::get('/cleanup-manual', function() {
+                return view('admin.settings.clear-command');
+            })->name('clearcommand');
             Route::get('/pppoe-active', [\App\Http\Controllers\Admin\MikrotikController::class, 'pppoeActive'])->name('pppoe.active');
             Route::get('/hotspot-active', [\App\Http\Controllers\Admin\MikrotikController::class, 'hotspotActive'])->name('hotspot.active');
             Route::post('/disconnect', [\App\Http\Controllers\Admin\MikrotikController::class, 'disconnect'])->name('disconnect');

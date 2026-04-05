@@ -222,6 +222,34 @@
 
 @push('scripts')
 <script>
+    // CONFIRM DELETE
+    function confirmDelete(id, name) {
+        Swal.fire({
+            title: 'LUPAKAN MIKROTIK?',
+            html: `<div class="text-[10px] font-black uppercase text-slate-400 mb-2 italic tracking-widest">NAS_NODE: ${name}</div>
+                   <div class="text-[11px] text-slate-500 italic leading-relaxed font-outfit">
+                       Router akan ditendang dari VPN Hub. Pastikan Anda menjalankan <a href="{{ route('admin.settings.mikrotik.clearcommand') }}" class="text-brand-indigo font-black underline decoration-brand-indigo/30">CLEANUP_COMMANDS</a> di Winbox untuk membersihkan sisa konfigurasi secara manual.
+                   </div>`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#4f46e5',
+            cancelButtonColor: '#f43f5e',
+            confirmButtonText: 'YA, TENDANG & HAPUS',
+            cancelButtonText: 'BATALKAN',
+            background: '#ffffff',
+            customClass: {
+                title: 'font-outfit font-black text-slate-900 italic tracking-tight uppercase',
+                popup: 'rounded-[3rem] border border-slate-200 shadow-2xl p-10',
+                confirmButton: 'rounded-2xl px-10 py-4 text-[10px] font-black uppercase tracking-widest shadow-xl shadow-brand-indigo/20',
+                cancelButton: 'rounded-2xl px-10 py-4 text-[10px] font-black uppercase tracking-widest'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('delete-form-' + id).submit();
+            }
+        });
+    }
+
     // PROVISION VPN
     function provisionRouter(routerId, version = null, hasPublic = null) {
         // Skip confirmation ONLY for v6 NAT (Manual)

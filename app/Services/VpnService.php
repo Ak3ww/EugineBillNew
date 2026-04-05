@@ -272,7 +272,7 @@ class VpnService
             ],
             [
                 'tip' => __('messages.vpn_step_5_tip', [], 'id') ?: "Buka Akses API Mikrotik untuk Dashboard",
-                'cmd' => "/ip service set api address=0.0.0.0/0 port=8728 disabled=no"
+                'cmd' => "/ip service set api address=\"\" port=8728 disabled=no"
             ],
             [
                 'tip' => "Firewall Security: Izinkan Dashboard memanggil API melalui jalur VPN.",
