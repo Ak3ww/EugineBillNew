@@ -23,7 +23,7 @@ class RadiusService
             $database = $setting->getConfig('database', 'radius');
             $username = $setting->getConfig('username');
             $password = $setting->getConfig('password');
-            $this->nasSecret = $setting->getConfig('nas_secret', 'EugineBill_Secure_Core_2026_!@#');
+            $this->nasSecret = $setting->getConfig('nas_secret', 'EugineRadiusCore2026');
             $this->enabled = true;
         } else {
             // Fallback to config file
@@ -32,7 +32,7 @@ class RadiusService
             $database = config('services.radius.database', 'radius');
             $username = config('services.radius.username', 'radius');
             $password = config('services.radius.password', '');
-            $this->nasSecret = config('services.radius.nas_secret', 'EugineBill_Secure_Core_2026_!@#');
+            $this->nasSecret = config('services.radius.nas_secret', 'EugineRadiusCore2026');
             $this->enabled = config('services.radius.enabled', false);
         }
         
