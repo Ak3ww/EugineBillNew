@@ -16,30 +16,23 @@ if [ -z "$RADIUS_IP" ]; then
 else
     mkdir -p /etc/ppp/radius
     
-    cat > /etc/ppp/radiusclient.conf <<EOR
-authserver $RADIUS_IP:1812
-acctserver $RADIUS_IP:1813
-servers /etc/ppp/radius/servers
-dictionary /etc/ppp/radius/dictionary
-seqfile /var/run/radius.seq
-mapfile /etc/ppp/radius/port-id-map
-radius_timeout 10
-radius_retries 3
-EOR
-    echo "$RADIUS_IP  testing123" > /etc/ppp/radius/servers
-    chmod 600 /etc/ppp/radius/servers
-
     # Use standard freeradius-client dictionary installed via apk
     DICT_PATH="/etc/radiusclient/dictionary"
-
-    cat << EOF > /etc/ppp/radiusclient.conf
+    
+    cat > /etc/ppp/radiusclient.conf <<EOR
 auth_order radius
 login_tries 4
 authserver $RADIUS_IP:1812
 acctserver $RADIUS_IP:1813
 servers /etc/ppp/radius/servers
 dictionary $DICT_PATH
-EOF
+seqfile /var/run/radius.seq
+mapfile /etc/radiusclient/port-id-map
+radius_timeout 10
+radius_retries 3
+EOR
+    echo "$RADIUS_IP  testing123" > /etc/ppp/radius/servers
+    chmod 600 /etc/ppp/radius/servers
 fi
 
 # 3. Modify the hwdsl2 run.sh to inject RADIUS plugin into options.xl2tpd BEFORE starting xl2tpd!
