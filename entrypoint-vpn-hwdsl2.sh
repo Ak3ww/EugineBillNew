@@ -52,11 +52,11 @@ if [ -n "$RADIUS_SO" ]; then
     mv /usr/sbin/pppd /usr/sbin/pppd.real
     cat << 'EOW' > /usr/sbin/pppd
 #!/bin/sh
-echo "PPPD DIPANGGIL: \$@" >> /var/log/debug-pppd.log
-/usr/sbin/pppd.real "\$@" 2>> /var/log/debug-pppd.log
-exit_code=\$?
-echo "PPPD KELUAR DENGAN KODE: \$exit_code" >> /var/log/debug-pppd.log
-exit \$exit_code
+echo "PPPD DIPANGGIL: $@" >> /var/log/debug-pppd.log
+/usr/sbin/pppd.real "$@" 2>> /var/log/debug-pppd.log
+exit_code=$?
+echo "PPPD KELUAR DENGAN KODE: $exit_code" >> /var/log/debug-pppd.log
+exit $exit_code
 EOW
     chmod +x /usr/sbin/pppd
 
