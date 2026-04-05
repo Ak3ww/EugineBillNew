@@ -53,7 +53,7 @@ if [ -n "$RADIUS_SO" ]; then
     cat << 'EOW' > /usr/sbin/pppd
 #!/bin/sh
 echo "PPPD DIPANGGIL: $@" >> /var/log/debug-pppd.log
-/usr/sbin/pppd.real "$@" 2>> /var/log/debug-pppd.log
+/usr/sbin/pppd.real "$@" >> /var/log/debug-pppd.log 2>&1
 exit_code=$?
 echo "PPPD KELUAR DENGAN KODE: $exit_code" >> /var/log/debug-pppd.log
 exit $exit_code
@@ -65,10 +65,16 @@ EOW
         while [ ! -f /etc/ppp/options.xl2tpd ]; do sleep 1; done
         sleep 2
         echo "Injecting RADIUS configuration into options.xl2tpd..."
-        echo "plugin $RADIUS_SO" >> /etc/ppp/options.xl2tpd
         
-        # We tell RADIUS where to find its config
+        # Override chap dengan mschap-v2 agar sesuai dengan Mikrotik
+        sed -i 's/require chap = yes/require authentication = yes/g' /etc/xl2tpd/xl2tpd.conf || true
+        sed -i 's/refuse pap = yes//g' /etc/xl2tpd/xl2tpd.conf || true
+        
+        echo "plugin $RADIUS_SO" >> /etc/ppp/options.xl2tpd
         echo "radius-config-file /etc/ppp/radiusclient.conf" >> /etc/ppp/options.xl2tpd
+        echo "require-mschap-v2" >> /etc/ppp/options.xl2tpd
+        echo "refuse-chap" >> /etc/ppp/options.xl2tpd
+        echo "refuse-pap" >> /etc/ppp/options.xl2tpd
         
         echo "RADIUS Injection complete!"
         
