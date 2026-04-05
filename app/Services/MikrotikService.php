@@ -14,7 +14,7 @@ class MikrotikService
 
     protected $currentRouter;
 
-    public function __construct(array $config = null)
+    public function __construct(?array $config = null)
     {
         if ($config) {
             $this->connectWithConfig($config);
@@ -51,7 +51,7 @@ class MikrotikService
 
     public $lastError = null;
 
-    protected function connectWithConfig(array $config, int $timeout = 3)
+    protected function connectWithConfig(array $config, int $timeout = 10)
     {
         try {
             if ($this->client) {

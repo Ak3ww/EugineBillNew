@@ -259,12 +259,8 @@ class RouterController extends Controller
     {
         try {
             /** @var \App\Services\MikrotikService $mikrotik */
-            $mikrotik = new \App\Services\MikrotikService([
-                'host' => $router->vpn_ip ?: $router->host,
-                'username' => $router->username,
-                'password' => $router->password,
-                'port' => $router->port,
-            ]);
+            $mikrotik = new \App\Services\MikrotikService();
+            $mikrotik->setRouter($router, 10); // Sabar: 10 detik
 
             if ($mikrotik->connect()) {
                 $hardware = $mikrotik->detectHardware();
