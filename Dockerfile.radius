@@ -3,9 +3,12 @@ FROM freeradius/freeradius-server:latest
 # 1. Enable SQL module by symlinking
 RUN ln -s /etc/freeradius/mods-available/sql /etc/freeradius/mods-enabled/sql || true
 
-# 2. FORCE SQL Driver to MySQL (Ganti Supir!)
+# 2. FORCE SQL Driver and Connection details (Beri Alamat Benar!)
 RUN sed -i 's/driver = "rlm_sql_null"/driver = "rlm_sql_mysql"/' /etc/freeradius/mods-available/sql
 RUN sed -i 's/dialect = "sqlite"/dialect = "mysql"/' /etc/freeradius/mods-available/sql
+RUN sed -i 's/server = "localhost"/server = "db"/' /etc/freeradius/mods-available/sql
+RUN sed -i 's/login = "radius"/login = "euginebill"/' /etc/freeradius/mods-available/sql
+RUN sed -i 's/password = "radpass"/password = "secret"/' /etc/freeradius/mods-available/sql
 
 # 3. DISABLE SSL/TLS in SQL to prevent "my_ca.crt not found" crash
 RUN sed -i 's/ca_file =/#ca_file =/' /etc/freeradius/mods-available/sql
