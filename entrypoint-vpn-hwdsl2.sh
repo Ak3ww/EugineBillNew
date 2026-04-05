@@ -8,11 +8,14 @@ echo "🚀 Starting EugineBill hwdsl2 IPsec/L2TP Gateway with RADIUS (Universal 
 (
     while true; do
         # Check if rule exists before adding to avoid bloating iptables
-        iptables -C OUTPUT -p udp --dport 1812 -j ACCEPT 2>/dev/null || iptables -I OUTPUT -p udp --dport 1812 -j ACCEPT
-        iptables -C INPUT -p udp --sport 1812 -j ACCEPT 2>/dev/null || iptables -I INPUT -p udp --sport 1812 -j ACCEPT
-        iptables -C OUTPUT -p udp --dport 1813 -j ACCEPT 2>/dev/null || iptables -I OUTPUT -p udp --dport 1813 -j ACCEPT
-        iptables -C INPUT -p udp --sport 1813 -j ACCEPT 2>/dev/null || iptables -I INPUT -p udp --sport 1813 -j ACCEPT
-        sleep 2
+        iptables -C OUTPUT -p udp --dport 1812:1813 -j ACCEPT 2>/dev/null || iptables -I OUTPUT -p udp --dport 1812:1813 -j ACCEPT
+        iptables -C INPUT -p udp --sport 1812:1813 -j ACCEPT 2>/dev/null || iptables -I INPUT -p udp --sport 1812:1813 -j ACCEPT
+        
+        # [NEW] Allow Management API (Mikrotik TCP 8728, 8729) to reach VPN Clients
+        iptables -C FORWARD -p tcp --dport 8728:8729 -j ACCEPT 2>/dev/null || iptables -I FORWARD -p tcp --dport 8728:8729 -j ACCEPT
+        iptables -C OUTPUT -p tcp --dport 8728:8729 -j ACCEPT 2>/dev/null || iptables -I OUTPUT -p tcp --dport 8728:8729 -j ACCEPT
+        
+        sleep 5
     done
 ) &
 
