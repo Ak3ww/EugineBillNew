@@ -82,38 +82,6 @@
 
         <!-- Main Guide -->
         <div class="lg:col-span-8 space-y-8 pb-24">
-            <!-- MASTER SCRIPT (UPGRADED) -->
-            <div class="bg-white border border-slate-200 p-8 rounded-[2.5rem] shadow-xl relative group overflow-hidden">
-                <div class="absolute inset-0 bg-brand-indigo/[0.02] opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                <div class="relative space-y-6">
-                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div class="flex items-center gap-5">
-                            <div class="w-14 h-14 bg-brand-indigo/5 rounded-2xl flex items-center justify-center text-brand-indigo border border-brand-indigo/10">
-                                <i data-lucide="zap" class="w-7 h-7"></i>
-                            </div>
-                            <div>
-                                <h3 class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 italic mb-1">PROVISIONING_SHORTCUT</h3>
-                                <p class="text-lg font-black text-slate-900 uppercase italic leading-none font-outfit">UNIFIED_SETUP_MASTER_SCRIPT</p>
-                            </div>
-                        </div>
-                        <button onclick="copyMasterScript()" class="w-full sm:w-auto bg-brand-indigo hover:bg-brand-indigo-dark text-white px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all shadow-xl shadow-brand-indigo/20 hover:scale-[1.02] active:scale-95">
-                            COPY_ALL_COMMANDS
-                        </button>
-                    </div>
-                    
-                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 font-mono text-[10px] text-slate-600 overflow-hidden line-clamp-3 italic shadow-inner">
-                        {{ $masterScript }}
-                    </div>
-                    <div class="flex items-start gap-3 p-4 bg-brand-indigo/5 rounded-2xl border border-brand-indigo/10">
-                        <i data-lucide="info" class="w-4 h-4 text-brand-indigo shrink-0"></i>
-                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-tighter italic leading-relaxed">
-                            ⚡ Tip: Gunakan tombol di atas untuk menyalin seluruh settingan dalam sekali klik. Buka Terminal Winbox dan tekan <span class="bg-white px-1.5 py-0.5 rounded border border-slate-200 text-brand-indigo font-black">Ctrl+V</span> (Paste).
-                        </p>
-                    </div>
-                </div>
-                <div id="master-script-raw" class="hidden">{{ $masterScript }}</div>
-            </div>
-
             @foreach($script as $index => $item)
             @php $stepNum = str_pad($index + 1, 2, '0', STR_PAD_LEFT); @endphp
             <div class="bg-white border border-slate-200 p-8 rounded-[2.5rem] shadow-sm hover:shadow-xl hover:border-brand-indigo/20 transition-all duration-500 group relative overflow-hidden">
