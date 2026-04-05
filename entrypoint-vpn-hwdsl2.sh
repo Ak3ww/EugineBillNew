@@ -26,19 +26,31 @@ mapfile /etc/ppp/radius/port-id-map
 radius_timeout 10
 radius_retries 3
 EOR
-
     echo "$RADIUS_IP  testing123" > /etc/ppp/radius/servers
     chmod 600 /etc/ppp/radius/servers
 
     # Create RADIUS Dictionary (Essential Attributes)
-    cat << 'EOD' > /etc/ppp/radius/dictionary
-ATTRIBUTE User-Name 1 string
-ATTRIBUTE Password 2 string
-ATTRIBUTE NAS-IP-Address 4 ipaddr
-ATTRIBUTE Framed-IP-Address 8 ipaddr
-ATTRIBUTE Framed-Protocol 7 integer
-VALUE Framed-Protocol PPP 1
-EOD
+    # Find standard dictionary or download if missing
+    SYS_DICT=$(find /etc /usr -type f -name dictionary | grep -E "radius|radiusclient" | head -n 1)
+    if [ -n "$SYS_DICT" ]; then
+        echo "Using system dictionary at $SYS_DICT"
+        DICT_PATH="$SYS_DICT"
+    else
+        echo "System dictionary not found, fetching standard radiusclient dictionary..."
+        wget -qO /etc/ppp/radius/dictionary https://raw.githubusercontent.com/FreeRADIUS/radiusclient-ng/master/dictionary
+        wget -qO /etc/ppp/radius/dictionary.microsoft https://raw.githubusercontent.com/FreeRADIUS/radiusclient-ng/master/dictionary.microsoft
+        echo "$INCLUDE /etc/ppp/radius/dictionary.microsoft" >> /etc/ppp/radius/dictionary
+        DICT_PATH="/etc/ppp/radius/dictionary"
+    fi
+
+    cat << EOF > /etc/ppp/radiusclient.conf
+auth_order radius
+login_tries 4
+authserver $RADIUS_IP:1812
+acctserver $RADIUS_IP:1813
+servers /etc/ppp/radius/servers
+dictionary $DICT_PATH
+EOF
 fi
 
 # 3. Modify the hwdsl2 run.sh to inject RADIUS plugin into options.xl2tpd BEFORE starting xl2tpd!
