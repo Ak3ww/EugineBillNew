@@ -178,6 +178,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/', [\App\Http\Controllers\Admin\RouterController::class, 'index'])->name('index');
             Route::post('/global-update', [\App\Http\Controllers\Admin\RouterController::class, 'updateSettings'])->name('update_global');
             
+            // Legacy / Standard Resource compatibility
+            Route::resource('routers', \App\Http\Controllers\Admin\RouterController::class)->except(['index']);
+            Route::delete('routers/{router}/alias-destroy', [\App\Http\Controllers\Admin\RouterController::class, 'destroy'])->name('destroy');
+            
             Route::group(['prefix' => 'routers', 'as' => 'routers.'], function () {
                 Route::post('{router}/provision', [\App\Http\Controllers\Admin\RouterController::class, 'provision'])->name('provision');
                 Route::get('{router}/provisioning-hub', [\App\Http\Controllers\Admin\RouterController::class, 'provisioningHub'])->name('provisioning_hub');
@@ -185,7 +189,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 Route::get('{router}/ping', [\App\Http\Controllers\Admin\RouterController::class, 'ping'])->name('ping');
                 Route::post('{router}/test-connection', [\App\Http\Controllers\Admin\RouterController::class, 'testExistingConnection'])->name('test_connection_secure');
                 Route::post('{router}/sync-radius', [\App\Http\Controllers\Admin\RouterController::class, 'syncRadius'])->name('sync_radius');
-                Route::delete('{router}/alias-destroy', [\App\Http\Controllers\Admin\RouterController::class, 'destroy'])->name('destroy');
             });
         });
         Route::post('routers/emergency-stop', [\App\Http\Controllers\Admin\RouterController::class, 'emergencyStop'])->name('routers.emergency_stop');
