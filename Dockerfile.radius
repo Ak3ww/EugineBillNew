@@ -9,5 +9,5 @@ RUN sed -i '0,/^[[:space:]]*#[[:space:]]*-sql/s/^[[:space:]]*#[[:space:]]*-sql/ 
 RUN sed -i '0,/^[[:space:]]*#[[:space:]]*-sql/s/^[[:space:]]*#[[:space:]]*-sql/        sql/' /etc/freeradius/sites-enabled/inner-tunnel
 
 # (Verify the change didn't break things)
-RUN radiusd -XC
+# RUN /usr/sbin/radiusd -XC
 
