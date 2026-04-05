@@ -110,12 +110,15 @@ services:
     cap_add:
       - NET_ADMIN
     ports:
-      - "51820:51820/udp"
+      - "500:500/udp"
+      - "4500:4500/udp"
       - "1701:1701/udp"
     environment:
-      - USERNAME=${VPN_USER:-admin}
-      - PASSWORD=${VPN_PASS:-admin_pass}
-      - LOCAL_IP=192.168.100.1
+      - VPN_IPSEC_PSK=TestingEugine123
+      - VPN_USER=euginedefault
+      - VPN_PASSWORD=euginesecret
+    volumes:
+      - /lib/modules:/lib/modules:ro
     networks:
       - euginebill-network
 
