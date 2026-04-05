@@ -16,42 +16,42 @@
 
 @section('content')
 <div class="p-8 space-y-12 animate-in fade-in duration-1000">
-    <!-- Global Tunnel Registry (NEW) -->
+    <!-- Global Tunnel Registry (RESTORED LIGHT) -->
     @php $mikrotikSetting = \App\Models\IntegrationSetting::mikrotik(); @endphp
-    <x-enterprise.premium-card class="bg-slate-900 border border-white/10 shadow-2xl relative overflow-hidden group">
-        <div class="absolute inset-0 bg-brand-indigo/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-        <div class="p-8 relative">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
-                <div class="flex items-center gap-6">
-                    <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center text-white border border-white/10">
-                        <i data-lucide="shield-chevron" class="w-8 h-8"></i>
+    <div class="bg-white border border-slate-200 p-10 rounded-[3rem] shadow-xl relative overflow-hidden group">
+        <div class="absolute inset-0 bg-brand-indigo/[0.01] opacity-0 group-hover:opacity-100 transition-opacity"></div>
+        <div class="relative">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-10">
+                <div class="flex items-center gap-8">
+                    <div class="w-20 h-20 bg-brand-indigo/5 rounded-[2rem] flex items-center justify-center text-brand-indigo border border-brand-indigo/10 shadow-inner">
+                        <i data-lucide="shield-check" class="w-10 h-10"></i>
                     </div>
                     <div>
-                        <h2 class="text-xl font-headings font-black text-white italic tracking-tight uppercase leading-none">GLOBAL_TUNNEL_REGISTRY</h2>
-                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2 italic">Infrastructure Gateway Parameters</p>
+                        <h2 class="text-2xl font-black text-slate-900 italic tracking-tight uppercase leading-none font-outfit">GLOBAL_TUNNEL_REGISTRY</h2>
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-3 italic">Infrastructure Gateway Parameters</p>
                     </div>
                 </div>
 
-                <form action="{{ route('admin.settings.mikrotik.update_global') }}" method="POST" class="flex flex-wrap items-end gap-6 w-full md:w-auto">
+                <form action="{{ route('admin.settings.mikrotik.update_global') }}" method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full lg:w-auto items-end">
                     @csrf
-                    <div class="space-y-2">
-                        <label class="text-[9px] font-black text-slate-400 uppercase tracking-widest italic">VPS_PUBLIC_IP</label>
-                        <input type="text" name="vps_public_ip" value="{{ $mikrotikSetting?->config['vps_public_ip'] ?? env('VPN_PUBLIC_IP') }}" class="w-48 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-[11px] font-mono text-emerald-400 focus:border-brand-indigo outline-none transition-all">
+                    <div class="space-y-3">
+                        <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest italic ml-1">VPS_PUBLIC_IP</label>
+                        <input type="text" name="vps_public_ip" value="{{ $mikrotikSetting?->config['vps_public_ip'] ?? env('VPN_PUBLIC_IP') }}" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-4 text-xs font-mono font-bold text-brand-indigo focus:ring-4 focus:ring-brand-indigo/5 focus:border-brand-indigo transition-all outline-none">
                     </div>
-                    <div class="space-y-2">
-                        <label class="text-[9px] font-black text-slate-400 uppercase tracking-widest italic">WG_PUBLIC_KEY</label>
-                        <input type="text" name="vps_wg_public_key" value="{{ $mikrotikSetting?->config['vps_wg_public_key'] ?? env('VPN_WG_PUBLIC_KEY') }}" class="w-64 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-[11px] font-mono text-slate-300 focus:border-brand-indigo outline-none transition-all" placeholder="Optional for L2TP">
+                    <div class="space-y-3">
+                        <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest italic ml-1">WG_PUBLIC_KEY</label>
+                        <input type="text" name="vps_wg_public_key" value="{{ $mikrotikSetting?->config['vps_wg_public_key'] ?? env('VPN_WG_PUBLIC_KEY') }}" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-4 text-xs font-mono font-bold text-slate-500 focus:ring-4 focus:ring-brand-indigo/5 focus:border-brand-indigo transition-all outline-none" placeholder="Optional for L2TP">
                     </div>
-                    <button type="submit" class="bg-brand-indigo hover:bg-brand-indigo/80 text-white px-8 py-3.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-glow-indigo">
+                    <button type="submit" class="bg-brand-indigo hover:bg-brand-indigo-dark text-white px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all shadow-xl shadow-brand-indigo/20 hover:scale-[1.02] active:scale-95">
                         UPDATE_REGISTRY
                     </button>
                 </form>
             </div>
         </div>
-    </x-enterprise.premium-card>
+    </div>
 
     <!-- Main Fleet Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
         @forelse($routers as $r)
         <x-enterprise.premium-card class="group flex flex-col h-full bg-white border-slate-200/60 transition-all duration-500 hover:shadow-layered-indigo hover:-translate-y-1">
             <!-- Header Glow -->

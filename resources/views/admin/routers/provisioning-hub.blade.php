@@ -81,75 +81,75 @@
         </div>
 
         <!-- Main Guide -->
-        <div class="lg:col-span-8 space-y-6 pb-24">
-            <!-- MASTER SCRIPT (NEW) -->
-            <div class="bg-slate-900 border border-white/10 p-8 rounded-[2.5rem] shadow-2xl relative group overflow-hidden">
-                <div class="absolute inset-0 bg-brand-indigo/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+        <div class="lg:col-span-8 space-y-8 pb-24">
+            <!-- MASTER SCRIPT (UPGRADED) -->
+            <div class="bg-white border border-slate-200 p-8 rounded-[2.5rem] shadow-xl relative group overflow-hidden">
+                <div class="absolute inset-0 bg-brand-indigo/[0.02] opacity-0 group-hover:opacity-100 transition-opacity"></div>
                 <div class="relative space-y-6">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-white">
-                                <i data-lucide="layers" class="w-6 h-6"></i>
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="flex items-center gap-5">
+                            <div class="w-14 h-14 bg-brand-indigo/5 rounded-2xl flex items-center justify-center text-brand-indigo border border-brand-indigo/10">
+                                <i data-lucide="zap" class="w-7 h-7"></i>
                             </div>
                             <div>
-                                <h3 class="text-[10px] font-black uppercase tracking-widest text-slate-400 italic mb-1">PROVISIONING_SHORTCUT</h3>
-                                <p class="text-sm font-black text-white uppercase italic leading-none">UNIFIED_SETUP_MASTER_SCRIPT</p>
+                                <h3 class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 italic mb-1">PROVISIONING_SHORTCUT</h3>
+                                <p class="text-lg font-black text-slate-900 uppercase italic leading-none font-outfit">UNIFIED_SETUP_MASTER_SCRIPT</p>
                             </div>
                         </div>
-                        <button onclick="copyMasterScript()" class="bg-brand-indigo hover:bg-brand-indigo/80 text-white px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-glow-indigo">
+                        <button onclick="copyMasterScript()" class="w-full sm:w-auto bg-brand-indigo hover:bg-brand-indigo-dark text-white px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all shadow-xl shadow-brand-indigo/20 hover:scale-[1.02] active:scale-95">
                             COPY_ALL_COMMANDS
                         </button>
                     </div>
                     
-                    <div class="bg-black/40 p-4 rounded-xl border border-white/5 font-mono text-[9px] text-emerald-400/70 overflow-hidden line-clamp-3 italic">
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 font-mono text-[10px] text-slate-600 overflow-hidden line-clamp-3 italic shadow-inner">
                         {{ $masterScript }}
                     </div>
-                    <p class="text-[9px] font-bold text-slate-500 uppercase tracking-tighter opacity-70 italic leading-relaxed">
-                        ⚡ Tip: Gunakan tombol di atas untuk menyalin seluruh settingan dalam sekali klik. Buka Terminal Winbox dan tekan <span class="bg-white/10 px-1 rounded text-slate-300">Ctrl+V</span> (Paste).
-                    </p>
+                    <div class="flex items-start gap-3 p-4 bg-brand-indigo/5 rounded-2xl border border-brand-indigo/10">
+                        <i data-lucide="info" class="w-4 h-4 text-brand-indigo shrink-0"></i>
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-tighter italic leading-relaxed">
+                            ⚡ Tip: Gunakan tombol di atas untuk menyalin seluruh settingan dalam sekali klik. Buka Terminal Winbox dan tekan <span class="bg-white px-1.5 py-0.5 rounded border border-slate-200 text-brand-indigo font-black">Ctrl+V</span> (Paste).
+                        </p>
+                    </div>
                 </div>
                 <div id="master-script-raw" class="hidden">{{ $masterScript }}</div>
             </div>
 
             @foreach($script as $index => $item)
             @php $stepNum = str_pad($index + 1, 2, '0', STR_PAD_LEFT); @endphp
-            <div class="bg-white/80 backdrop-blur-md border border-slate-200/60 p-8 rounded-[2.5rem] shadow-sm hover:shadow-md hover:border-brand-indigo/20 transition-all duration-500 group">
-                <div class="flex flex-col md:flex-row gap-6">
+            <div class="bg-white border border-slate-200 p-8 rounded-[2.5rem] shadow-sm hover:shadow-xl hover:border-brand-indigo/20 transition-all duration-500 group relative overflow-hidden">
+                <div class="absolute inset-0 bg-brand-indigo/[0.01] opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div class="flex flex-col md:flex-row gap-8 relative">
                     <div class="shrink-0">
-                        <div class="w-14 h-14 rounded-2xl bg-brand-indigo/5 border border-brand-indigo/10 flex items-center justify-center text-xl font-black text-brand-indigo font-mono italic group-hover:scale-110 transition-transform duration-500">
+                        <div class="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-2xl font-black text-slate-400 font-outfit italic group-hover:bg-brand-indigo/10 group-hover:text-brand-indigo group-hover:border-brand-indigo/20 transition-all duration-500">
                             {{ $stepNum }}
                         </div>
                     </div>
-                    <div class="flex-1 space-y-4 min-w-0"> <!-- Added min-w-0 for better wrapping -->
-                        <div class="flex flex-col sm:flex-row justify-between items-start gap-3">
+                    <div class="flex-1 space-y-6 min-w-0">
+                        <div class="flex flex-col sm:flex-row justify-between items-start gap-4">
                             <div class="min-w-0 flex-1">
-                                <h3 class="text-[10px] font-black uppercase tracking-widest text-slate-400 italic mb-1">{{ __('messages.execution_step') }}</h3>
-                                <p class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed font-outfit italic px-1 break-words">{{ $item['tip'] }}</p>
+                                <h3 class="text-[10px] font-black uppercase tracking-widest text-slate-400 italic mb-2">{{ __('messages.execution_step') }}</h3>
+                                <p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed font-outfit italic break-words">{{ $item['tip'] }}</p>
                             </div>
-                            <button onclick="copyCmd(this)" class="shrink-0 flex items-center gap-2 bg-slate-50 hover:bg-brand-indigo/10 text-brand-indigo border border-slate-100 hover:border-brand-indigo/20 px-4 py-2.5 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all group/btn w-full sm:w-auto justify-center">
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <button onclick="copyCmd(this)" class="shrink-0 flex items-center gap-2 bg-slate-50 hover:bg-brand-indigo text-slate-400 hover:text-white border border-slate-100 hover:border-brand-indigo px-5 py-3 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all w-full sm:w-auto justify-center shadow-sm">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
                                 <span>{{ __('messages.copy_cmd') }}</span>
                             </button>
                         </div>
 
-                        <!-- Enhanced Terminal Code Block -->
-                        <div class="relative overflow-hidden rounded-2xl border border-slate-900 bg-[#0d1117] shadow-2xl group/terminal">
-                            <!-- Terminal Header -->
-                            <div class="flex items-center justify-between px-4 py-2 bg-slate-800/50 border-b border-white/5">
-                                <div class="flex gap-1.5">
-                                    <div class="w-2 h-2 rounded-full bg-danger-rose/40"></div>
-                                    <div class="w-2 h-2 rounded-full bg-warning-amber/40"></div>
-                                    <div class="w-2 h-2 rounded-full bg-success-emerald/40"></div>
+                        <!-- Terminal Block (Light Optimized) -->
+                        <div class="relative overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 shadow-inner group/terminal">
+                            <div class="flex items-center justify-between px-5 py-3 bg-white border-b border-slate-200">
+                                <div class="flex gap-2">
+                                    <div class="w-2.5 h-2.5 rounded-full bg-slate-200"></div>
+                                    <div class="w-2.5 h-2.5 rounded-full bg-slate-200"></div>
+                                    <div class="w-2.5 h-2.5 rounded-full bg-slate-200"></div>
                                 </div>
-                                <span class="text-[8px] font-bold text-slate-500 uppercase tracking-widest italic">bash — mikrotik_shell</span>
+                                <span class="text-[9px] font-black text-slate-300 uppercase tracking-widest italic">routeros — shell</span>
                             </div>
                             
-                            <div class="p-5 sm:p-7 overflow-x-auto custom-scrollbar">
-                                <pre class="cmd-text text-slate-100 text-[10px] sm:text-[11px] font-mono leading-relaxed whitespace-pre-wrap break-all">{{ $item['cmd'] }}</pre>
+                            <div class="p-6 sm:p-8 overflow-x-auto custom-scrollbar">
+                                <pre class="cmd-text text-brand-indigo text-[11px] sm:text-xs font-mono font-bold leading-relaxed whitespace-pre-wrap break-all">{{ $item['cmd'] }}</pre>
                             </div>
-                            
-                            <!-- Subtle Glow -->
-                            <div class="absolute inset-0 bg-brand-indigo/5 opacity-0 group-hover/terminal:opacity-100 transition-opacity pointer-events-none"></div>
                         </div>
                     </div>
                 </div>
@@ -157,15 +157,15 @@
             @endforeach
 
             <!-- Final Note -->
-            <div class="bg-brand-indigo text-white p-10 rounded-[2.5rem] shadow-2xl shadow-brand-indigo/20 relative overflow-hidden group">
-                <div class="absolute -right-12 -bottom-12 w-64 h-64 bg-white/5 rounded-full blur-3xl group-hover:bg-white/10 transition-colors duration-1000"></div>
-                <div class="relative flex items-start gap-6">
-                    <div class="p-4 bg-white/10 rounded-2xl shrink-0">
-                        <i data-lucide="shield-check" class="w-8 h-8 text-white"></i>
+            <div class="bg-gradient-to-br from-brand-indigo to-indigo-800 text-white p-12 rounded-[3.5rem] shadow-2xl relative overflow-hidden group">
+                <div class="absolute -right-24 -bottom-24 w-80 h-80 bg-white/10 rounded-full blur-[100px] group-hover:bg-white/20 transition-colors duration-1000"></div>
+                <div class="relative flex flex-col md:flex-row items-center gap-8 text-center md:text-left">
+                    <div class="p-5 bg-white/10 rounded-3xl shrink-0 backdrop-blur-md border border-white/10">
+                        <i data-lucide="shield-check" class="w-10 h-10 text-white"></i>
                     </div>
-                    <div class="space-y-2">
-                        <h4 class="text-lg font-black italic tracking-tight">{{ __('messages.deployment_finalization') }}</h4>
-                        <p class="text-brand-indigo-light text-sm font-medium leading-relaxed italic opacity-80">
+                    <div class="space-y-3">
+                        <h4 class="text-2xl font-black italic tracking-tight font-outfit">{{ __('messages.deployment_finalization') }}</h4>
+                        <p class="text-white/70 text-sm font-medium leading-relaxed italic max-w-xl">
                             {{ __('messages.finalization_desc') }}
                         </p>
                     </div>

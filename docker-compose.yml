@@ -122,6 +122,8 @@ services:
       - VPN_PASSWORD=euginesecret
     volumes:
       - /lib/modules:/lib/modules:ro
+      - ./vpn/l2tp:/etc/ppp
+      - ./vpn/wireguard:/etc/wireguard
     networks:
       - euginebill-network
 
