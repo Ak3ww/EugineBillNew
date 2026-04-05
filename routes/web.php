@@ -182,6 +182,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('settings/mikrotik/routers/{router}/provisioning-hub', [\App\Http\Controllers\Admin\RouterController::class, 'provisioningHub'])->name('settings.mikrotik.routers.provisioning_hub');
         Route::get('settings/mikrotik/routers/{router}/check-status', [\App\Http\Controllers\Admin\RouterController::class, 'checkStatus'])->name('settings.mikrotik.routers.check_status');
         Route::get('settings/mikrotik/routers/{router}/ping', [\App\Http\Controllers\Admin\RouterController::class, 'ping'])->name('settings.mikrotik.routers.ping');
+        Route::post('settings/mikrotik/routers/{router}/test-connection', [\App\Http\Controllers\Admin\RouterController::class, 'testExistingConnection'])->name('settings.mikrotik.routers.test_connection_secure');
         Route::post('settings/mikrotik/routers/{router}/sync-radius', [\App\Http\Controllers\Admin\RouterController::class, 'syncRadius'])->name('settings.mikrotik.sync_radius');
         
         // Customer Management

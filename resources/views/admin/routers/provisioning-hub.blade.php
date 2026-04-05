@@ -233,18 +233,13 @@
         // Get the IP from the sentinel text we just set
         const ip = document.getElementById('internal-vpn-ip').innerText;
 
-        fetch('{{ route('admin.settings.mikrotik.routers.test_connection', $router->id) }}', {
+        fetch('{{ route('admin.settings.mikrotik.routers.test_connection_secure', $router->id) }}', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
             },
-            body: JSON.stringify({
-                host: ip,
-                port: '{{ $router->port }}',
-                username: '{{ $router->username }}',
-                password: '{{ $router->password }}'
-            })
+            body: JSON.stringify({}) // No payload needed! Securely handled on server.
         })
         .then(res => res.json())
         .then(data => {
