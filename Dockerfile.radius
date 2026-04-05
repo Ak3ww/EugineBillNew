@@ -1,7 +1,8 @@
 FROM freeradius/freeradius-server:latest
 
-# 1. Enable SQL module by symlinking
+# 1. Enable SQL and SQL IP Pool modules by symlinking
 RUN ln -s /etc/freeradius/mods-available/sql /etc/freeradius/mods-enabled/sql || true
+RUN ln -s /etc/freeradius/mods-available/sqlippool /etc/freeradius/mods-enabled/sqlippool || true
 
 # 2. FORCE SQL Driver and Connection details (Beri Alamat Benar via Regex!)
 RUN sed -i 's/driver = "rlm_sql_null"/driver = "rlm_sql_mysql"/' /etc/freeradius/mods-available/sql
