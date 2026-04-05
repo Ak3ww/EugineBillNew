@@ -13,10 +13,9 @@ RUN sed -i 's/^[[:space:]]*#\?[[:space:]]*login[[:space:]]*=.*/login = "euginebi
 RUN sed -i 's/^[[:space:]]*#\?[[:space:]]*password[[:space:]]*=.*/password = "secret"/' /etc/freeradius/mods-available/sql
 RUN sed -i 's/^[[:space:]]*#\?[[:space:]]*radius_db[[:space:]]*=.*/radius_db = "radius"/' /etc/freeradius/mods-available/sql
 
-# 3. DISABLE SSL/TLS in SQL to prevent "my_ca.crt not found" crash
-RUN sed -i 's/ca_file =/#ca_file =/' /etc/freeradius/mods-available/sql
-RUN sed -i 's/certificate_file =/#certificate_file =/' /etc/freeradius/mods-available/sql
-RUN sed -i 's/private_key_file =/#private_key_file =/' /etc/freeradius/mods-available/sql
+# 3. DISABLE SSL/TLS in SQL - HAPUS BLOK TLS TOTAL!
+# Menghapus seluruh blok tls { ... } agar tidak mencoba handshake SSL
+RUN sed -i '/tls {/,/}/d' /etc/freeradius/mods-available/sql
 
 # 4. Patch sites to USE sql instead of -sql (Uncomment and remove hyphen)
 RUN sed -i 's/^[[:space:]]*#[[:space:]]*-sql/        sql/' /etc/freeradius/sites-enabled/default
