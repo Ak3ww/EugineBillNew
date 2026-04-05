@@ -192,11 +192,6 @@ class VpnService
         $radiusIp = '192.168.42.1'; // hwdsl2 L2TP Gateway IP
         $radiusSecret = $this->radius->getNasSecret();
         
-        // Anti-Jelek Protection: Force strong secret if database/env still has old defaults
-        if ($radiusSecret === 'testing123' || empty($radiusSecret)) {
-            $radiusSecret = 'EugineBill_Secure_Core_2026_!@#';
-        }
-        
         $nasUid = "NAS-" . str_pad($router->id, 3, '0', STR_PAD_LEFT);
         $identity = "EB-" . strtoupper(Str::slug($router->name));
         $comment = "Managed by EugineBill [$nasUid] - $router->name";
@@ -208,7 +203,7 @@ class VpnService
             ],
             [
                 'tip' => __('messages.vpn_step_2_tip', [], 'id') ?: "Buat L2TP Client beserta Sandi IPsec",
-                'cmd' => "/interface l2tp-client add name=l2tp-euginebill connect-to=$vps user=$user password=$pass profile=default-encryption allow=pap use-ipsec=yes ipsec-secret=\"EugineIPsecUltra2026\" add-default-route=no comment=\"$comment\""
+                'cmd' => "/interface l2tp-client add name=l2tp-euginebill connect-to=$vps user=$user password=$pass profile=default-encryption allow=pap use-ipsec=yes ipsec-secret=\"TestingEugine123\" add-default-route=no comment=\"$comment\""
             ],
             [
                 'tip' => __('messages.vpn_step_3_tip', [], 'id') ?: "Sambungkan ke Server FreeRADIUS",
