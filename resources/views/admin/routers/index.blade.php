@@ -79,8 +79,16 @@
                         <div class="space-y-1">
                             <span class="text-[14px] font-outfit font-extrabold text-saas-text-heading group-hover:text-brand-indigo transition-colors uppercase italic tracking-tight leading-none">{{ $router->name }}</span>
                             <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-2">
                                 <span class="px-1.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[8px] font-black text-slate-400 uppercase tracking-widest italic">OS_{{ $router->os_version ?: 'V6_LEGACY' }}</span>
-                                <span class="text-[9px] font-geist font-bold text-slate-400/80">{{ $router->host }}</span>
+                                @if($router->vpn_status === 'linked' && $router->vpn_ip)
+                                    <span class="text-[9px] font-geist font-black text-success-emerald uppercase tracking-tighter bg-success-emerald/5 px-1.5 py-0.5 rounded-md border border-success-emerald/10 flex items-center gap-1.5">
+                                        <i data-lucide="shield-check" class="w-3 h-3"></i> SECURE_LINK: {{ $router->vpn_ip }}
+                                    </span>
+                                @else
+                                    <span class="text-[9px] font-geist font-bold text-slate-400/80">{{ $router->host }}</span>
+                                @endif
+                            </div>
                             </div>
                         </div>
                     </div>

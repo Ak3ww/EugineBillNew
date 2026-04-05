@@ -14,6 +14,17 @@ class RouterController extends Controller
     public function index()
     {
         $routers = Router::all();
+        
+        // ✨ Enrich with Live status from Radius
+        $vpn = app(\App\Services\VpnService::class);
+        foreach ($routers as $router) {
+            $status = $vpn->checkProvisioningStatus($router);
+            if ($status['status'] === 'connected') {
+                $router->vpn_status = 'linked'; // Force UI to show as linked
+                $router->vpn_ip = $status['ip']; // Use actual framed IP
+            }
+        }
+        
         return view('admin.routers.index', compact('routers'));
     }
 

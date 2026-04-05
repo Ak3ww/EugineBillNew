@@ -321,4 +321,6 @@ return [
     'vpn_step_3' => 'Radius AAA',
     'vpn_step_4' => 'Billing Sync',
     'vpn_step_5' => 'Buka Akses API',
+    'awaiting_connection' => 'Menunggu Koneksi',
+    'tunnel_active' => 'Terowongan Aktif',
 ];
