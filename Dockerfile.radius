@@ -8,10 +8,10 @@ RUN sed -i 's/driver = "rlm_sql_null"/driver = "rlm_sql_mysql"/' /etc/freeradius
 RUN sed -i 's/dialect = "sqlite"/dialect = "mysql"/' /etc/freeradius/mods-available/sql
 
 # Gunakan regex untuk paksa ganti walau di-comment atau beda spasi
-RUN sed -i 's/^[[:space:]]*#\?[:space:]*server[[:space:]]*=.*/server = "db"/' /etc/freeradius/mods-available/sql
-RUN sed -i 's/^[[:space:]]*#\?[:space:]*login[[:space:]]*=.*/login = "euginebill"/' /etc/freeradius/mods-available/sql
-RUN sed -i 's/^[[:space:]]*#\?[:space:]*password[[:space:]]*=.*/password = "secret"/' /etc/freeradius/mods-available/sql
-RUN sed -i 's/^[[:space:]]*#\?[:space:]*radius_db[[:space:]]*=.*/radius_db = "radius"/' /etc/freeradius/mods-available/sql
+RUN sed -i 's/^[[:space:]]*#\?[[:space:]]*server[[:space:]]*=.*/server = "db"/' /etc/freeradius/mods-available/sql
+RUN sed -i 's/^[[:space:]]*#\?[[:space:]]*login[[:space:]]*=.*/login = "euginebill"/' /etc/freeradius/mods-available/sql
+RUN sed -i 's/^[[:space:]]*#\?[[:space:]]*password[[:space:]]*=.*/password = "secret"/' /etc/freeradius/mods-available/sql
+RUN sed -i 's/^[[:space:]]*#\?[[:space:]]*radius_db[[:space:]]*=.*/radius_db = "radius"/' /etc/freeradius/mods-available/sql
 
 # 3. DISABLE SSL/TLS in SQL to prevent "my_ca.crt not found" crash
 RUN sed -i 's/ca_file =/#ca_file =/' /etc/freeradius/mods-available/sql
