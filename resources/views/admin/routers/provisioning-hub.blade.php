@@ -34,7 +34,7 @@
                         <div id="connection-pulse" class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden relative">
                             <div class="absolute inset-y-0 left-0 bg-brand-indigo animate-[shimmer_2s_infinite] w-1/3 rounded-full"></div>
                         </div>
-                        <p class="text-[11px] text-slate-400 font-medium italic">{{ __('messages.sentinel_listening') }}</p>
+                        <p id="sentinel-status-text" class="text-[11px] text-slate-400 font-medium italic">{{ __('messages.sentinel_listening') }}</p>
                     </div>
 
                     <hr class="border-slate-100">
@@ -185,7 +185,7 @@
                     // Trigger Celebration & Status Update
                     const badge = document.getElementById('connection-status-badge');
                     const pulse = document.getElementById('connection-pulse').children[0];
-                    const sentinelText = document.querySelector('.text-\[11px\].text-slate-400.font-medium.italic');
+                    const sentinelText = document.getElementById('sentinel-status-text');
                     
                     badge.innerText = '{{ __('messages.connected_success') }}';
                     badge.classList.remove('bg-warning-amber/10', 'text-warning-amber');
