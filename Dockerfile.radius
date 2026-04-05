@@ -3,10 +3,11 @@ FROM freeradius/freeradius-server:latest
 # 1. Enable SQL module by symlinking
 RUN ln -s /etc/freeradius/mods-available/sql /etc/freeradius/mods-enabled/sql || true
 
-# 2. Patch sites to USE sql instead of -sql (remove the hyphen to force check)
-RUN sed -i 's/^[[:space:]]*#[[:space:]]*-sql/        sql/' /etc/freeradius/sites-enabled/default
-RUN sed -i 's/^[[:space:]]*#[[:space:]]*-sql/        sql/' /etc/freeradius/sites-enabled/inner-tunnel
+# 2. Patch sites to USE sql instead of -sql for AUTHORIZATION only
+# (We only uncomment the FIRST occurrence of -sql which is usually in the authorize block)
+RUN sed -i '0,/^[[:space:]]*#[[:space:]]*-sql/s/^[[:space:]]*#[[:space:]]*-sql/        sql/' /etc/freeradius/sites-enabled/default
+RUN sed -i '0,/^[[:space:]]*#[[:space:]]*-sql/s/^[[:space:]]*#[[:space:]]*-sql/        sql/' /etc/freeradius/sites-enabled/inner-tunnel
 
-# 3. Ensure accounting and session also use sql
-RUN sed -i 's/^[[:space:]]*#[[:space:]]*sql/        sql/' /etc/freeradius/sites-enabled/default || true
+# (Verify the change didn't break things)
+RUN radiusd -XC
 
