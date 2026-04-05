@@ -4,11 +4,15 @@ FROM freeradius/freeradius-server:latest
 RUN ln -s /etc/freeradius/mods-available/sql /etc/freeradius/mods-enabled/sql || true
 
 # 2. FORCE SQL Driver to MySQL (Ganti Supir!)
-# This ensures it doesn't use the 'null' driver seen in the logs
 RUN sed -i 's/driver = "rlm_sql_null"/driver = "rlm_sql_mysql"/' /etc/freeradius/mods-available/sql
 RUN sed -i 's/dialect = "sqlite"/dialect = "mysql"/' /etc/freeradius/mods-available/sql
 
-# 3. Patch sites to USE sql instead of -sql (Uncomment and remove hyphen)
+# 3. DISABLE SSL/TLS in SQL to prevent "my_ca.crt not found" crash
+RUN sed -i 's/ca_file =/#ca_file =/' /etc/freeradius/mods-available/sql
+RUN sed -i 's/certificate_file =/#certificate_file =/' /etc/freeradius/mods-available/sql
+RUN sed -i 's/private_key_file =/#private_key_file =/' /etc/freeradius/mods-available/sql
+
+# 4. Patch sites to USE sql instead of -sql (Uncomment and remove hyphen)
 RUN sed -i 's/^[[:space:]]*#[[:space:]]*-sql/        sql/' /etc/freeradius/sites-enabled/default
 RUN sed -i 's/^[[:space:]]*#[[:space:]]*sql/        sql/' /etc/freeradius/sites-enabled/default
 RUN sed -i 's/^[[:space:]]*-sql/        sql/' /etc/freeradius/sites-enabled/default
