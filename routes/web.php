@@ -173,17 +173,23 @@ Route::prefix('admin')->name('admin.')->group(function () {
         
         // --- DESIGN COMPATIBILITY ALIASES (Focus Mode) ---
         // Exposing exact names called by Approved Design (8e37397)
+        // --- Infrastructure & Automation Matrix ---
+        Route::prefix('settings/mikrotik')->name('settings.mikrotik.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Admin\RouterController::class, 'index'])->name('index');
+            Route::post('/global-update', [\App\Http\Controllers\Admin\RouterController::class, 'updateSettings'])->name('update_global');
+            
+            Route::group(['prefix' => 'routers', 'as' => 'routers.'], function () {
+                Route::post('{router}/provision', [\App\Http\Controllers\Admin\RouterController::class, 'provision'])->name('provision');
+                Route::get('{router}/provisioning-hub', [\App\Http\Controllers\Admin\RouterController::class, 'provisioningHub'])->name('provisioning_hub');
+                Route::get('{router}/check-status', [\App\Http\Controllers\Admin\RouterController::class, 'checkStatus'])->name('check_status');
+                Route::get('{router}/ping', [\App\Http\Controllers\Admin\RouterController::class, 'ping'])->name('ping');
+                Route::post('{router}/test-connection', [\App\Http\Controllers\Admin\RouterController::class, 'testExistingConnection'])->name('test_connection_secure');
+                Route::post('{router}/sync-radius', [\App\Http\Controllers\Admin\RouterController::class, 'syncRadius'])->name('sync_radius');
+                Route::delete('{router}/alias-destroy', [\App\Http\Controllers\Admin\RouterController::class, 'destroy'])->name('destroy');
+            });
+        });
         Route::post('routers/emergency-stop', [\App\Http\Controllers\Admin\RouterController::class, 'emergencyStop'])->name('routers.emergency_stop');
-        Route::delete('settings/mikrotik/routers/{router}/alias-destroy', [\App\Http\Controllers\Admin\RouterController::class, 'destroy'])->name('settings.mikrotik.destroy');
         Route::get('settings/mikrotik/routers/{router}/sync-radius-fix', [\App\Http\Controllers\Admin\RouterController::class, 'syncRadius'])->name('settings.mikrotik.sync_radius_action');
-        
-        // Restore Zero-Touch Infrastructure Routes
-        Route::post('settings/mikrotik/routers/{router}/provision', [\App\Http\Controllers\Admin\RouterController::class, 'provision'])->name('settings.mikrotik.routers.provision');
-        Route::get('settings/mikrotik/routers/{router}/provisioning-hub', [\App\Http\Controllers\Admin\RouterController::class, 'provisioningHub'])->name('settings.mikrotik.routers.provisioning_hub');
-        Route::get('settings/mikrotik/routers/{router}/check-status', [\App\Http\Controllers\Admin\RouterController::class, 'checkStatus'])->name('settings.mikrotik.routers.check_status');
-        Route::get('settings/mikrotik/routers/{router}/ping', [\App\Http\Controllers\Admin\RouterController::class, 'ping'])->name('settings.mikrotik.routers.ping');
-        Route::post('settings/mikrotik/routers/{router}/test-connection', [\App\Http\Controllers\Admin\RouterController::class, 'testExistingConnection'])->name('settings.mikrotik.routers.test_connection_secure');
-        Route::post('settings/mikrotik/routers/{router}/sync-radius', [\App\Http\Controllers\Admin\RouterController::class, 'syncRadius'])->name('settings.mikrotik.sync_radius');
         
         // Customer Management
         Route::get('/customers/mikrotik-options/{router}', [CustomerController::class, 'getMikrotikOptions'])->name('customers.mikrotik-options');
@@ -216,10 +222,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         
         // Voucher Management
         Route::prefix('vouchers')->name('vouchers.')->group(function () {
-            Route::get('/', [VoucherController::class, 'index'])->name('index');
-            Route::get('/pricing', [VoucherController::class, 'pricing'])->name('pricing');
-            Route::get('/pricing/create', [VoucherController::class, 'createPricing'])->name('pricing.create');
-            Route::post('/pricing/store', [VoucherController::class, 'storePricing'])->name('pricing.store');
+             Route::get('/', [VoucherController::class, 'index'])->name('index');
+             Route::get('/pricing', [VoucherController::class, 'pricing'])->name('pricing');
+             Route::get('/pricing/create', [VoucherController::class, 'createPricing'])->name('pricing.create');
+             Route::post('/pricing/store', [VoucherController::class, 'storePricing'])->name('pricing.store');
             Route::post('/pricing/update', [VoucherController::class, 'updatePricing'])->name('pricing.update');
             Route::post('/pricing/seed', [VoucherController::class, 'seedPricing'])->name('pricing.seed');
             Route::delete('/pricing/{pricing}', [VoucherController::class, 'deletePricing'])->name('pricing.delete');

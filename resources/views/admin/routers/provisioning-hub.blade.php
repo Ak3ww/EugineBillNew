@@ -82,6 +82,35 @@
 
         <!-- Main Guide -->
         <div class="lg:col-span-8 space-y-6 pb-24">
+            <!-- MASTER SCRIPT (NEW) -->
+            <div class="bg-slate-900 border border-white/10 p-8 rounded-[2.5rem] shadow-2xl relative group overflow-hidden">
+                <div class="absolute inset-0 bg-brand-indigo/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div class="relative space-y-6">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-white">
+                                <i data-lucide="layers" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-[10px] font-black uppercase tracking-widest text-slate-400 italic mb-1">PROVISIONING_SHORTCUT</h3>
+                                <p class="text-sm font-black text-white uppercase italic leading-none">UNIFIED_SETUP_MASTER_SCRIPT</p>
+                            </div>
+                        </div>
+                        <button onclick="copyMasterScript()" class="bg-brand-indigo hover:bg-brand-indigo/80 text-white px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-glow-indigo">
+                            COPY_ALL_COMMANDS
+                        </button>
+                    </div>
+                    
+                    <div class="bg-black/40 p-4 rounded-xl border border-white/5 font-mono text-[9px] text-emerald-400/70 overflow-hidden line-clamp-3 italic">
+                        {{ $masterScript }}
+                    </div>
+                    <p class="text-[9px] font-bold text-slate-500 uppercase tracking-tighter opacity-70 italic leading-relaxed">
+                        ⚡ Tip: Gunakan tombol di atas untuk menyalin seluruh settingan dalam sekali klik. Buka Terminal Winbox dan tekan <span class="bg-white/10 px-1 rounded text-slate-300">Ctrl+V</span> (Paste).
+                    </p>
+                </div>
+                <div id="master-script-raw" class="hidden">{{ $masterScript }}</div>
+            </div>
+
             @foreach($script as $index => $item)
             @php $stepNum = str_pad($index + 1, 2, '0', STR_PAD_LEFT); @endphp
             <div class="bg-white/80 backdrop-blur-md border border-slate-200/60 p-8 rounded-[2.5rem] shadow-sm hover:shadow-md hover:border-brand-indigo/20 transition-all duration-500 group">
@@ -157,6 +186,15 @@
 
 @push('scripts')
 <script>
+    function copyMasterScript() {
+        const text = document.getElementById('master-script-raw').innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            window.dispatchEvent(new CustomEvent('toast', {
+                detail: { message: 'Master Setup Script Copied to Clipboard!', type: 'success' }
+            }));
+        });
+    }
+
     function copyCmd(btn) {
         const card = btn.closest('.group');
         const text = card.querySelector('.cmd-text').innerText;

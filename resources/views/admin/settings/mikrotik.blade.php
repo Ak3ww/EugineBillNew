@@ -16,6 +16,40 @@
 
 @section('content')
 <div class="p-8 space-y-12 animate-in fade-in duration-1000">
+    <!-- Global Tunnel Registry (NEW) -->
+    @php $mikrotikSetting = \App\Models\IntegrationSetting::mikrotik(); @endphp
+    <x-enterprise.premium-card class="bg-slate-900 border border-white/10 shadow-2xl relative overflow-hidden group">
+        <div class="absolute inset-0 bg-brand-indigo/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+        <div class="p-8 relative">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+                <div class="flex items-center gap-6">
+                    <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center text-white border border-white/10">
+                        <i data-lucide="shield-chevron" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-headings font-black text-white italic tracking-tight uppercase leading-none">GLOBAL_TUNNEL_REGISTRY</h2>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2 italic">Infrastructure Gateway Parameters</p>
+                    </div>
+                </div>
+
+                <form action="{{ route('admin.settings.mikrotik.update_global') }}" method="POST" class="flex flex-wrap items-end gap-6 w-full md:w-auto">
+                    @csrf
+                    <div class="space-y-2">
+                        <label class="text-[9px] font-black text-slate-400 uppercase tracking-widest italic">VPS_PUBLIC_IP</label>
+                        <input type="text" name="vps_public_ip" value="{{ $mikrotikSetting?->config['vps_public_ip'] ?? env('VPN_PUBLIC_IP') }}" class="w-48 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-[11px] font-mono text-emerald-400 focus:border-brand-indigo outline-none transition-all">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[9px] font-black text-slate-400 uppercase tracking-widest italic">WG_PUBLIC_KEY</label>
+                        <input type="text" name="vps_wg_public_key" value="{{ $mikrotikSetting?->config['vps_wg_public_key'] ?? env('VPN_WG_PUBLIC_KEY') }}" class="w-64 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-[11px] font-mono text-slate-300 focus:border-brand-indigo outline-none transition-all" placeholder="Optional for L2TP">
+                    </div>
+                    <button type="submit" class="bg-brand-indigo hover:bg-brand-indigo/80 text-white px-8 py-3.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-glow-indigo">
+                        UPDATE_REGISTRY
+                    </button>
+                </form>
+            </div>
+        </div>
+    </x-enterprise.premium-card>
+
     <!-- Main Fleet Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         @forelse($routers as $r)

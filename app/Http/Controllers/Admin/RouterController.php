@@ -364,10 +364,31 @@ class RouterController extends Controller
 
     public function provisioningHub(Router $router)
     {
-        $vpnService = app(\App\Services\VpnService::class);
-        $script = $vpnService->generateMikrotikScript($router);
-        
-        return view('admin.routers.provisioning-hub', compact('router', 'script'));
+        /** @var \App\Services\VpnService $vpn */
+        $vpn = app(\App\Services\VpnService::class);
+        $script = $vpn->generateMikrotikScript($router);
+        $masterScript = $vpn->generateMasterSetupScript($router);
+
+        return view('admin.routers.provisioning-hub', compact('router', 'script', 'masterScript'));
+    }
+
+    /**
+     * Update Global VPN/Mikrotik Settings (UI Driven)
+     */
+    public function updateSettings(Request $request)
+    {
+        $request->validate([
+            'vps_public_ip' => 'required|ip',
+            'vps_wg_public_key' => 'nullable|string',
+            'vps_ipsec_psk' => 'nullable|string'
+        ]);
+
+        $setting = \App\Models\IntegrationSetting::firstOrCreate(['type' => 'mikrotik']);
+        $setting->updateConfig('vps_public_ip', $request->vps_public_ip);
+        if ($request->vps_wg_public_key) $setting->updateConfig('vps_wg_public_key', $request->vps_wg_public_key);
+        if ($request->vps_ipsec_psk) $setting->updateConfig('vps_ipsec_psk', $request->vps_ipsec_psk);
+
+        return back()->with('success', 'Global Tunnel Registry updated! VPS endpoint is now: ' . $request->vps_public_ip);
     }
 
     /**

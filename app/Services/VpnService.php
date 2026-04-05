@@ -18,8 +18,17 @@ class VpnService
     public function __construct(RadiusService $radius)
     {
         $this->radius = $radius;
-        $this->vpsPublicIp = env('VPN_PUBLIC_IP', '46.250.230.102');
-        $this->vpsWgPublicKey = env('VPN_WG_PUBLIC_KEY');
+        
+        // 1. Get from Database preferentially
+        $setting = \App\Models\IntegrationSetting::mikrotik();
+        if ($setting && isset($setting->config['vps_public_ip'])) {
+            $this->vpsPublicIp = $setting->config['vps_public_ip'];
+            $this->vpsWgPublicKey = $setting->config['vps_wg_public_key'] ?? env('VPN_WG_PUBLIC_KEY');
+        } else {
+            // 2. Fallback to ENV
+            $this->vpsPublicIp = env('VPN_PUBLIC_IP', '46.250.230.102');
+            $this->vpsWgPublicKey = env('VPN_WG_PUBLIC_KEY');
+        }
     }
 
     public function checkProvisioningStatus(Router $router)
@@ -264,8 +273,39 @@ class VpnService
             [
                 'tip' => __('messages.vpn_step_5_tip', [], 'id') ?: "Buka Akses API Mikrotik untuk Dashboard",
                 'cmd' => "/ip service set api address=192.168.42.0/24 disabled=no"
+            ],
+            [
+                'tip' => "Firewall: Izinkan Dashboard memanggil API MikroTik melalui jalur aman.",
+                'cmd' => "/ip firewall filter add chain=input protocol=tcp dst-port=8728,8729 src-address=192.168.0.0/16 comment=\"EugineBill-API-Protection\" place-before=0"
+            ],
+            [
+                'tip' => "Isolir System: Rule untuk memutus koneksi internet pelanggan yang menunggak secara otomatis.",
+                'cmd' => "/ip firewall filter add chain=forward action=drop src-address-list=EB-ISOLIR comment=\"EugineBill-Isolir-Traffic\" place-before=0"
+            ],
+            [
+                'tip' => "NAT Tunnel: Memastikan trafik manajemen dapat mengalir lancar melalui VPN.",
+                'cmd' => "/ip firewall nat add chain=srcnat action=masquerade out-interface=l2tp-euginebill comment=\"EugineBill-NAT-VPN\""
+            ],
+            [
+                'tip' => "Walled Garden: Redirection pelanggan yang di-isolir ke info penagihan (Opsional).",
+                'cmd' => "/ip firewall nat add chain=dstnat action=redirect to-ports=80 protocol=tcp dst-port=80 src-address-list=EB-ISOLIR comment=\"EugineBill-Isolir-Redirect\""
             ]
         ];
+    }
+
+    /**
+     * GENERATE MASTER SETUP SCRIPT: Consolidate all steps into one copy-pasteable block
+     */
+    public function generateMasterSetupScript(Router $router)
+    {
+        $steps = $this->generateMikrotikScript($router);
+        $masterStr = "/# EugineBill Unified Node Deployment Script \n";
+        
+        foreach ($steps as $step) {
+            $masterStr .= "{$step['cmd']};\n";
+        }
+
+        return trim($masterStr);
     }
 
     /**
@@ -302,6 +342,18 @@ class VpnService
             [
                 'tip' => "Ambil Public Key MikroTik Anda untuk dimasukkan ke Dashboard (PENTING!).",
                 'cmd' => "/interface wireguard print"
+            ],
+            [
+                'tip' => "Firewall Security for ROS v7 API.",
+                'cmd' => "/ip firewall filter add chain=input protocol=tcp dst-port=8728,8729 src-address=192.168.0.0/16 comment=\"EugineBill-API-Protection\" place-before=0"
+            ],
+            [
+                'tip' => "Isolir Layer: Blokir trafik pelanggan menunggak di ROS v7.",
+                'cmd' => "/ip firewall filter add chain=forward action=drop src-address-list=EB-ISOLIR comment=\"EugineBill-Isolir-Traffic\" place-before=0"
+            ],
+            [
+                'tip' => "NAT Masquerade for WireGuard tunnel.",
+                'cmd' => "/ip firewall nat add chain=srcnat action=masquerade out-interface=wg-euginebill comment=\"EugineBill-NAT-VPN\""
             ]
         ];
     }
