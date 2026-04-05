@@ -90,10 +90,10 @@ services:
       - DB_PORT=3306
       - DB_USER=euginebill
       - DB_PASS=secret
-      - DB_NAME=radius
     volumes:
+      - ./docker/radius/mods-enabled/sql:/etc/freeradius/mods-enabled/sql
       - ./docker/radius/clients.conf:/etc/freeradius/clients.conf
-    command: /bin/sh -c "sed -i 's/^[ \\t]*#[ \\t]*-sql/-sql/' /etc/freeradius/sites-enabled/default && sed -i 's/^[ \\t]*#[ \\t]*sql/sql/' /etc/freeradius/sites-enabled/default && radiusd -f"
+      - ./docker/radius/queries.conf:/etc/freeradius/mods-config/sql/main/mysql/queries.conf
     depends_on:
       - db
     networks:
