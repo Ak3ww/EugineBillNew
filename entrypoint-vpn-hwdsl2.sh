@@ -10,7 +10,7 @@ export VPN_USER=${VPN_USER:-"euginedefault"}
 export VPN_PASSWORD=${VPN_PASSWORD:-"euginesecret"}
 
 # 2. Configure RADIUS Client
-RADIUS_IP=$(getent hosts radius | awk '{ print $1 }')
+RADIUS_IP=$(ping -c 1 radius | head -n 1 | grep -E -o "([0-9]{1,3}[\.]){3}[0-9]{1,3}" | head -n 1)
 if [ -z "$RADIUS_IP" ]; then
     echo "Warning: Cannot resolve 'radius' hostname. RADIUS might not be ready."
 else
