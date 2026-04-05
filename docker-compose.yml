@@ -93,6 +93,7 @@ services:
       - DB_NAME=radius
     volumes:
       - ./docker/radius/clients.conf:/etc/freeradius/clients.conf
+    command: radiusd -X
     depends_on:
       - db
     networks:
