@@ -29,19 +29,8 @@ EOR
     echo "$RADIUS_IP  testing123" > /etc/ppp/radius/servers
     chmod 600 /etc/ppp/radius/servers
 
-    # Create RADIUS Dictionary (Essential Attributes)
-    # Find standard dictionary or download if missing
-    SYS_DICT=$(find /etc /usr -type f -name dictionary | grep -E "radius|radiusclient" | head -n 1)
-    if [ -n "$SYS_DICT" ]; then
-        echo "Using system dictionary at $SYS_DICT"
-        DICT_PATH="$SYS_DICT"
-    else
-        echo "System dictionary not found, fetching standard radiusclient dictionary..."
-        wget -qO /etc/ppp/radius/dictionary https://raw.githubusercontent.com/FreeRADIUS/radiusclient-ng/master/dictionary
-        wget -qO /etc/ppp/radius/dictionary.microsoft https://raw.githubusercontent.com/FreeRADIUS/radiusclient-ng/master/dictionary.microsoft
-        echo "$INCLUDE /etc/ppp/radius/dictionary.microsoft" >> /etc/ppp/radius/dictionary
-        DICT_PATH="/etc/ppp/radius/dictionary"
-    fi
+    # Use standard freeradius-client dictionary installed via apk
+    DICT_PATH="/etc/radiusclient/dictionary"
 
     cat << EOF > /etc/ppp/radiusclient.conf
 auth_order radius
@@ -64,8 +53,10 @@ if [ -n "$RADIUS_SO" ]; then
     mv /usr/sbin/pppd /usr/sbin/pppd.real
     cat << 'EOW' > /usr/sbin/pppd
 #!/bin/sh
-echo "PPPD DIPANGGIL: $@" >> /var/log/debug-pppd.log
-/usr/sbin/pppd.real "$@" >> /var/log/debug-pppd.log 2>&1
+# Hapus paksaan CHAP dari xl2tpd agar Mikrotik bebas pakai MSCHAPv2!
+ARGS=$(echo "$@" | sed 's/require-chap //g' | sed 's/refuse-pap //g')
+echo "PPPD DIPANGGIL: $ARGS" >> /var/log/debug-pppd.log
+/usr/sbin/pppd.real $ARGS >> /var/log/debug-pppd.log 2>&1
 exit_code=$?
 echo "PPPD KELUAR DENGAN KODE: $exit_code" >> /var/log/debug-pppd.log
 exit $exit_code
@@ -78,10 +69,6 @@ EOW
         sleep 2
         echo "Injecting RADIUS configuration into options.xl2tpd..."
         
-        # Override chap dengan mschap-v2 agar sesuai dengan Mikrotik
-        sed -i 's/require chap = yes/require authentication = yes/g' /etc/xl2tpd/xl2tpd.conf || true
-        sed -i 's/refuse pap = yes//g' /etc/xl2tpd/xl2tpd.conf || true
-        
         echo "plugin $RADIUS_SO" >> /etc/ppp/options.xl2tpd
         echo "radius-config-file /etc/ppp/radiusclient.conf" >> /etc/ppp/options.xl2tpd
         echo "require-mschap-v2" >> /etc/ppp/options.xl2tpd
@@ -89,8 +76,6 @@ EOW
         echo "refuse-pap" >> /etc/ppp/options.xl2tpd
         
         echo "RADIUS Injection complete!"
-        
-        # Reload xl2tpd configuration just in case
         killall -HUP xl2tpd || true
     ) &
 
