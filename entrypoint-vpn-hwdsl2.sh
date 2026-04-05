@@ -71,9 +71,10 @@ EOW
         
         echo "plugin $RADIUS_SO" >> /etc/ppp/options.xl2tpd
         echo "radius-config-file /etc/ppp/radiusclient.conf" >> /etc/ppp/options.xl2tpd
-        echo "require-mschap-v2" >> /etc/ppp/options.xl2tpd
+        echo "require-pap" >> /etc/ppp/options.xl2tpd
         echo "refuse-chap" >> /etc/ppp/options.xl2tpd
-        echo "refuse-pap" >> /etc/ppp/options.xl2tpd
+        echo "refuse-mschap" >> /etc/ppp/options.xl2tpd
+        echo "refuse-mschap-v2" >> /etc/ppp/options.xl2tpd
         
         echo "RADIUS Injection complete!"
         killall -HUP xl2tpd || true
