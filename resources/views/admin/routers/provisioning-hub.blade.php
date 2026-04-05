@@ -55,10 +55,18 @@
                     </div>
 
                     <!-- Cancel / Back -->
-                    <div class="pt-4">
-                        <a href="{{ route('admin.mikrotik.index') }}" class="flex items-center justify-center gap-2 w-full py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-danger-rose transition-colors border border-dashed border-slate-200 rounded-2xl">
+                    <div id="abort-container" class="pt-4">
+                        <a href="{{ route('admin.settings.mikrotik') }}" class="flex items-center justify-center gap-2 w-full py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-danger-rose transition-colors border border-dashed border-slate-200 rounded-2xl">
                             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                             {{ __('messages.abort_deployment') }}
+                        </a>
+                    </div>
+                    
+                    <!-- Finish / Success -->
+                    <div id="finish-container" class="pt-4 hidden animate-in zoom-in-95 duration-500">
+                        <a href="{{ route('admin.settings.mikrotik') }}" class="flex items-center justify-center gap-2 w-full py-5 bg-brand-indigo text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-brand-indigo/30 hover:scale-[1.02] active:scale-95 transition-all">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i>
+                            FINISH & BACK TO DASHBOARD
                         </a>
                     </div>
                     
@@ -199,6 +207,10 @@
                     }
 
                     document.getElementById('test-connection-container').classList.remove('hidden');
+                    
+                    // Hide Abort, Show Finish
+                    document.getElementById('abort-container').classList.add('hidden');
+                    document.getElementById('finish-container').classList.remove('hidden');
 
                     window.dispatchEvent(new CustomEvent('toast', {
                         detail: { message: '{{ __('messages.link_established_msg') }}', type: 'success' }

@@ -290,6 +290,14 @@ class RouterController extends Controller
         $vpn = app(\App\Services\VpnService::class);
         $result = $vpn->checkProvisioningStatus($router);
 
+        // 💾 PERSIST: If we see it's connected, save it so other pages (Index) know!
+        if ($result['status'] === 'connected') {
+            $router->update([
+                'vpn_status' => 'linked',
+                'vpn_ip' => $result['ip']
+            ]);
+        }
+
         return response()->json($result);
     }
 
