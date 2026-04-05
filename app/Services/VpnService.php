@@ -189,7 +189,7 @@ class VpnService
         $user = $details['username'] ?? 'temp';
         $pass = $details['password'] ?? 'temp';
         $vps = $this->vpsPublicIp;
-        $radiusIp = $this->baseSubnet . '.1'; // The VPN Gateway / Radius IP
+        $radiusIp = '192.168.42.1'; // hwdsl2 L2TP Gateway IP
         $radiusSecret = env('RADIUS_NAS_SECRET', 'testing123');
         
         $nasUid = "NAS-" . str_pad($router->id, 3, '0', STR_PAD_LEFT);
@@ -198,19 +198,19 @@ class VpnService
 
         return [
             [
-                'tip' => __('messages.vpn_step_1_tip'),
+                'tip' => __('messages.vpn_step_1_tip', [], 'id') ?: "Ubah Nama Router Anda",
                 'cmd' => "/system identity set name=\"$identity\""
             ],
             [
-                'tip' => __('messages.vpn_step_2_tip'),
-                'cmd' => "/interface l2tp-client add name=l2tp-euginebill connect-to=$vps user=$user password=$pass profile=default-encryption add-default-route=no comment=\"$comment\""
+                'tip' => __('messages.vpn_step_2_tip', [], 'id') ?: "Buat L2TP Client beserta Sandi IPsec",
+                'cmd' => "/interface l2tp-client add name=l2tp-euginebill connect-to=$vps user=$user password=$pass profile=default-encryption allow=pap use-ipsec=yes ipsec-secret=\"TestingEugine123\" add-default-route=no comment=\"$comment\""
             ],
             [
-                'tip' => __('messages.vpn_step_3_tip'),
+                'tip' => __('messages.vpn_step_3_tip', [], 'id') ?: "Sambungkan ke Server FreeRADIUS",
                 'cmd' => "/radius add address=$radiusIp secret=\"$radiusSecret\" service=ppp,hotspot timeout=2s comment=\"EugineBill-Radius\""
             ],
             [
-                'tip' => __('messages.vpn_step_4_tip'),
+                'tip' => __('messages.vpn_step_4_tip', [], 'id') ?: "Aktifkan Sinkronisasi Billing (Interim Update)",
                 'cmd' => "/ppp aaa set use-radius=yes interim-update=2m"
             ]
         ];
