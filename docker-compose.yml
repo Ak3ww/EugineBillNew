@@ -78,7 +78,9 @@ services:
       - app
 
   radius:
-    image: freeradius/freeradius-server:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.radius
     container_name: euginebill-radius
     restart: unless-stopped
     ports:
@@ -93,7 +95,6 @@ services:
       - DB_NAME=radius
     volumes:
       - ./docker/radius/clients.conf:/etc/freeradius/clients.conf
-    command: radiusd -X
     depends_on:
       - db
     networks:
