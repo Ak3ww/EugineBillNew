@@ -59,12 +59,19 @@ class RadiusService
     {
         if (!$this->enabled) return null;
 
-        return DB::connection($this->connection)
+        $session = DB::connection('radius')
             ->table('radacct')
             ->where('username', $username)
-            ->whereNull('acctstoptime')
             ->orderBy('acctstarttime', 'desc')
             ->first();
+
+        if (!$session) return null;
+
+        return [
+            'status' => is_null($session->acctstoptime) ? 'connected' : 'waiting',
+            'ip' => $session->framedipaddress,
+            'started_at' => $session->acctstarttime
+        ];
     }
 
     public function getNasSecret()

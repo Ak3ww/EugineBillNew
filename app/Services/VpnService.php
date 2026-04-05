@@ -32,11 +32,7 @@ class VpnService
         $session = $this->radius->getLatestVpnSession($username);
         
         if ($session) {
-            return [
-                'status' => 'connected',
-                'ip' => $session->framedipaddress,
-                'started_at' => $session->acctstarttime
-            ];
+            return $session; // Already contains status, ip, and started_at
         }
 
         return ['status' => 'waiting', 'ip' => null];
