@@ -17,12 +17,17 @@ RUN sed -i 's/^[[:space:]]*#\?[[:space:]]*radius_db[[:space:]]*=.*/radius_db = "
 # Menghapus seluruh blok tls { ... } agar tidak mencoba handshake SSL
 RUN sed -i '/tls {/,/}/d' /etc/freeradius/mods-available/sql
 
-# 4. Patch sites to USE sql instead of -sql (Uncomment and remove hyphen)
-RUN sed -i 's/^[[:space:]]*#[[:space:]]*-sql/        sql/' /etc/freeradius/sites-enabled/default
-RUN sed -i 's/^[[:space:]]*#[[:space:]]*sql/        sql/' /etc/freeradius/sites-enabled/default
-RUN sed -i 's/^[[:space:]]*-sql/        sql/' /etc/freeradius/sites-enabled/default
+# 4. Patch sites to USE sql ONLY in AUTHORIZE section (Simple Mode / "Biasa")
+# Step 1: Ensure all sql references are commented out (Reset)
+RUN sed -i 's/^[[:space:]]*sql/#        sql/' /etc/freeradius/sites-enabled/default
+RUN sed -i 's/^[[:space:]]*-sql/#        -sql/' /etc/freeradius/sites-enabled/default
+# Step 2: Specifically enable ONLY the first occurrence (Authorize)
+RUN sed -i '0,/^[[:space:]]*#[[:space:]]*sql/s/^[[:space:]]*#[[:space:]]*sql/        sql/' /etc/freeradius/sites-enabled/default
+RUN sed -i '0,/^[[:space:]]*#[[:space:]]*-sql/s/^[[:space:]]*#[[:space:]]*-sql/        sql/' /etc/freeradius/sites-enabled/default
 
-RUN sed -i 's/^[[:space:]]*#[[:space:]]*-sql/        sql/' /etc/freeradius/sites-enabled/inner-tunnel
-RUN sed -i 's/^[[:space:]]*#[[:space:]]*sql/        sql/' /etc/freeradius/sites-enabled/inner-tunnel
-RUN sed -i 's/^[[:space:]]*-sql/        sql/' /etc/freeradius/sites-enabled/inner-tunnel
+# (The same ritual for inner-tunnel)
+RUN sed -i 's/^[[:space:]]*sql/#        sql/' /etc/freeradius/sites-enabled/inner-tunnel
+RUN sed -i 's/^[[:space:]]*-sql/#        -sql/' /etc/freeradius/sites-enabled/inner-tunnel
+RUN sed -i '0,/^[[:space:]]*#[[:space:]]*sql/s/^[[:space:]]*#[[:space:]]*sql/        sql/' /etc/freeradius/sites-enabled/inner-tunnel
+RUN sed -i '0,/^[[:space:]]*#[[:space:]]*-sql/s/^[[:space:]]*#[[:space:]]*-sql/        sql/' /etc/freeradius/sites-enabled/inner-tunnel
 
