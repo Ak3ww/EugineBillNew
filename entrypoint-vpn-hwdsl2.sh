@@ -19,6 +19,12 @@ else
     # Use standard freeradius-client dictionary installed via apk
     DICT_PATH="/etc/radiusclient/dictionary"
     
+    # Fix for FreeRADIUS 3 sending Message-Authenticator (Attribute 80)
+    # If the Alpine dictionary doesn't have it, radius.so drops Access-Accept!
+    if ! grep -q "Message-Authenticator" $DICT_PATH; then
+        echo "ATTRIBUTE Message-Authenticator 80 string" >> $DICT_PATH
+    fi
+    
     cat > /etc/ppp/radiusclient.conf <<EOR
 auth_order radius
 login_tries 4
