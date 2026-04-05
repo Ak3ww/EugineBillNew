@@ -109,3 +109,20 @@ CREATE TABLE IF NOT EXISTS nas (
     PRIMARY KEY (id),
     KEY nasname (nasname)
 ) ENGINE=InnoDB;
+
+-- Table for IP pools
+CREATE TABLE IF NOT EXISTS radippool (
+    id                    int(11) unsigned NOT NULL auto_increment,
+    pool_name             varchar(30) NOT NULL,
+    framedipaddress       varchar(15) NOT NULL default '',
+    nasipaddress          varchar(15) NOT NULL default '',
+    calledstationid       VARCHAR(30) NOT NULL,
+    callingstationid      VARCHAR(30) NOT NULL,
+    expiry_time           DATETIME NULL default NULL,
+    username              varchar(64) NOT NULL default '',
+    pool_key              varchar(30) NOT NULL,
+    PRIMARY KEY (id),
+    KEY poolname_ipaddr (pool_name, framedipaddress),
+    KEY poolname_expire (pool_name, expiry_time),
+    KEY pool_key (pool_key)
+) ENGINE=InnoDB;
