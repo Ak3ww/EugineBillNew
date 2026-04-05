@@ -116,7 +116,7 @@ services:
       - "4500:4500/udp"
       - "1701:1701/udp"
     environment:
-      - VPN_IPSEC_PSK=TestingEugine123
+      - VPN_IPSEC_PSK=EugineBill_IPsec_Ultra_2026_!@#
       - VPN_USER=euginedefault
       - VPN_PASSWORD=euginesecret
     volumes:
