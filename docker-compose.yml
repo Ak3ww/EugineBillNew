@@ -111,18 +111,13 @@ services:
     privileged: true
     cap_add:
       - NET_ADMIN
-    ports:
-      - "500:500/udp"
-      - "4500:4500/udp"
-      - "1701:1701/udp"
+    network_mode: host
     environment:
       - VPN_IPSEC_PSK=TestingEugine123
       - VPN_USER=euginedefault
       - VPN_PASSWORD=euginesecret
     volumes:
       - /lib/modules:/lib/modules:ro
-    networks:
-      - euginebill-network
 
 networks:
   euginebill-network:
