@@ -55,6 +55,11 @@ class RadiusService
         }
     }
 
+    public function getNasSecret()
+    {
+        return $this->nasSecret;
+    }
+
     public function isEnabled()
     {
         return $this->enabled;

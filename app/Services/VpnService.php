@@ -190,7 +190,12 @@ class VpnService
         $pass = $details['password'] ?? 'temp';
         $vps = $this->vpsPublicIp;
         $radiusIp = '192.168.42.1'; // hwdsl2 L2TP Gateway IP
-        $radiusSecret = env('RADIUS_NAS_SECRET', 'EugineBill_Secure_Core_2026_!@#');
+        $radiusSecret = $this->radius->getNasSecret();
+        
+        // Anti-Jelek Protection: Force strong secret if database/env still has old defaults
+        if ($radiusSecret === 'testing123' || empty($radiusSecret)) {
+            $radiusSecret = 'EugineBill_Secure_Core_2026_!@#';
+        }
         
         $nasUid = "NAS-" . str_pad($router->id, 3, '0', STR_PAD_LEFT);
         $identity = "EB-" . strtoupper(Str::slug($router->name));
