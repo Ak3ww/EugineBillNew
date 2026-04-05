@@ -57,9 +57,9 @@ EOR
 # KAMUS LENGKAP: Daftarkan rahasia untuk semua kemungkinan identitas!
 # Seringkali pppd memanggil dengan IP tapi mencari secret dengan FQDN atau sebaliknya.
 {
-  echo "$RADIUS_IP  testing123"
-  echo "radius  testing123"
-  [ -n "$RADIUS_FQDN" ] && [ "$RADIUS_FQDN" != "$RADIUS_IP" ] && echo "$RADIUS_FQDN  testing123"
+  echo "$RADIUS_IP  EugineBill_Secure_Radius_2026"
+  echo "radius  EugineBill_Secure_Radius_2026"
+  [ -n "$RADIUS_FQDN" ] && [ "$RADIUS_FQDN" != "$RADIUS_IP" ] && echo "$RADIUS_FQDN  EugineBill_Secure_Radius_2026"
 } > /etc/ppp/radius/servers
 chmod 600 /etc/ppp/radius/servers
 
