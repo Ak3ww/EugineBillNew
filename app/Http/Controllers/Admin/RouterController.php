@@ -252,6 +252,44 @@ class RouterController extends Controller
     }
 
     /**
+     * TEST CONNECTION FOR EXISTING ROUTER
+     * Uses encrypted credentials from DB
+     */
+    public function testExistingConnection(Router $router)
+    {
+        try {
+            /** @var \App\Services\MikrotikService $mikrotik */
+            $mikrotik = new \App\Services\MikrotikService([
+                'host' => $router->vpn_ip ?: $router->host,
+                'username' => $router->username,
+                'password' => $router->password,
+                'port' => $router->port,
+            ]);
+
+            if ($mikrotik->connect()) {
+                $hardware = $mikrotik->detectHardware();
+                $identity = $mikrotik->getSystemIdentity();
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Connected to ' . $identity . ' successfully!',
+                    'data' => [
+                        'identity' => $identity,
+                        'version' => $hardware['version'] ?? 'Unknown',
+                    ]
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to connect to Mikrotik API at ' . ($router->vpn_ip ?: $router->host) . ' [Error: ' . ($mikrotik->lastError ?: 'Timeout') . ']'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 500);
+        }
+    }
+
+    /**
      * ONE-CLICK VPN PROVISIONING
      * The magical part that sets everything up.
      */
