@@ -317,4 +317,8 @@ return [
     'vpn_step_3' => 'Radius AAA',
     'vpn_step_4' => 'Billing Sync',
     'vpn_step_5' => 'Open API Access',
+    'awaiting_connection' => 'Awaiting Connection',
+    'tunnel_active' => 'Tunnel Active',
+    'provision_vpn' => 'Provision VPN',
+    'unprovisioned' => 'Unprovisioned',
 ];

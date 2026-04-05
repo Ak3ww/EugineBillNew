@@ -323,4 +323,6 @@ return [
     'vpn_step_5' => 'Buka Akses API',
     'awaiting_connection' => 'Menunggu Koneksi',
     'tunnel_active' => 'Terowongan Aktif',
+    'provision_vpn' => 'Provisi VPN',
+    'unprovisioned' => 'Belum Terprovisi',
 ];
