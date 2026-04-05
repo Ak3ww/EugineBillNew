@@ -22,6 +22,26 @@ class VpnService
         $this->vpsWgPublicKey = env('VPN_WG_PUBLIC_KEY');
     }
 
+    public function checkProvisioningStatus(Router $router)
+    {
+        $details = $router->vpn_details;
+        $username = $details['username'] ?? null;
+        
+        if (!$username) return ['status' => 'waiting', 'ip' => null];
+
+        $session = $this->radius->getLatestVpnSession($username);
+        
+        if ($session) {
+            return [
+                'status' => 'connected',
+                'ip' => $session->framedipaddress,
+                'started_at' => $session->acctstarttime
+            ];
+        }
+
+        return ['status' => 'waiting', 'ip' => null];
+    }
+
     /**
      * PROVISION: Main entry point for a Router
      */

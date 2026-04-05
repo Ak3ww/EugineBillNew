@@ -61,6 +61,13 @@
                             {{ __('messages.abort_deployment') }}
                         </a>
                     </div>
+                    
+                    <div id="test-connection-container" class="hidden animate-in fade-in slide-in-from-bottom-4 duration-1000">
+                        <button onclick="testVpnConnection()" class="flex items-center justify-center gap-3 w-full py-5 bg-success-emerald text-white text-[11px] font-black uppercase tracking-[0.2em] rounded-[1.5rem] shadow-xl shadow-success-emerald/20 hover:scale-[1.02] active:scale-95 transition-all">
+                            <i data-lucide="zap" class="w-4 h-4 fill-current"></i>
+                            {{ __('messages.test_connection_btn') }}
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -169,15 +176,16 @@
 
     // Live Connection Watcher (Sentinel Loop)
     let checkInterval = setInterval(() => {
-        fetch('{{ route('admin.settings.mikrotik.routers.ping', $router->id) }}')
+        fetch('{{ route('admin.settings.mikrotik.routers.check_status', $router->id) }}')
             .then(res => res.json())
             .then(data => {
-                if (data.status === 'online' || data.vpn_status === 'linked') {
+                if (data.status === 'connected') {
                     clearInterval(checkInterval);
                     
-                    // Trigger Celebration & Redirect
+                    // Trigger Celebration & Status Update
                     const badge = document.getElementById('connection-status-badge');
                     const pulse = document.getElementById('connection-pulse').children[0];
+                    const sentinelText = document.querySelector('.text-\[11px\].text-slate-400.font-medium.italic');
                     
                     badge.innerText = '{{ __('messages.connected_success') }}';
                     badge.classList.remove('bg-warning-amber/10', 'text-warning-amber');
@@ -186,17 +194,73 @@
                     pulse.classList.remove('bg-brand-indigo');
                     pulse.classList.add('bg-success-emerald');
                     
+                    if (sentinelText) {
+                        sentinelText.innerHTML = `Tunnel Established! Internal IP: <span class="text-brand-indigo font-black mono">${data.ip}</span>`;
+                    }
+
+                    document.getElementById('test-connection-container').classList.remove('hidden');
+
                     window.dispatchEvent(new CustomEvent('toast', {
                         detail: { message: '{{ __('messages.link_established_msg') }}', type: 'success' }
                     }));
 
-                    setTimeout(() => {
-                        window.location.href = '{{ route('admin.mikrotik.index') }}';
-                    }, 2500);
+                    // We stay on the page so the user can "Test Connection" if they want
+                    // or we can auto-redirect after a longer delay
                 }
             })
             .catch(err => console.error('{{ __('messages.sentinel_failed') }}', err));
-    }, 5000); // 5 Seconds poll
+    }, 3000); // 3 Seconds poll
+
+    function testVpnConnection() {
+        const btn = event.currentTarget;
+        const originalContent = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="w-4 h-4 animate-spin" data-lucide="loader-2"></i> Testing...';
+        lucide.createIcons();
+
+        // Get the IP from the sentinel text we just set
+        const ip = document.querySelector('.text-brand-indigo.font-black.mono').innerText;
+
+        fetch('{{ route('admin.settings.mikrotik.routers.test_connection', $router->id) }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({
+                host: ip,
+                port: '{{ $router->port }}',
+                username: '{{ $router->username }}',
+                password: '{{ $router->password }}'
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                window.dispatchEvent(new CustomEvent('toast', {
+                    detail: { message: 'API Connection Successful! Routing via Tunnel.', type: 'success' }
+                }));
+                setTimeout(() => {
+                    window.location.href = '{{ route('admin.settings.mikrotik') }}';
+                }, 2000);
+            } else {
+                window.dispatchEvent(new CustomEvent('toast', {
+                    detail: { message: 'API Failed: ' + data.message, type: 'error' }
+                }));
+                btn.disabled = false;
+                btn.innerHTML = originalContent;
+                lucide.createIcons();
+            }
+        })
+        .catch(err => {
+            window.dispatchEvent(new CustomEvent('toast', {
+                detail: { message: 'Network Error during Test', type: 'error' }
+            }));
+            btn.disabled = false;
+            btn.innerHTML = originalContent;
+            lucide.createIcons();
+        });
+    }
 </script>
 @endpush
 @endsection

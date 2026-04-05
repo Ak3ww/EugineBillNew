@@ -55,6 +55,18 @@ class RadiusService
         }
     }
 
+    public function getLatestVpnSession($username)
+    {
+        if (!$this->enabled) return null;
+
+        return DB::connection($this->connection)
+            ->table('radacct')
+            ->where('username', $username)
+            ->whereNull('acctstoptime')
+            ->orderBy('acctstarttime', 'desc')
+            ->first();
+    }
+
     public function getNasSecret()
     {
         return $this->nasSecret;

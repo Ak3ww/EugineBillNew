@@ -273,6 +273,15 @@ class RouterController extends Controller
     /**
      * Display the provisioning hub for manual setup.
      */
+    public function checkStatus(Router $router)
+    {
+        /** @var \App\Services\VpnService $vpn */
+        $vpn = app(\App\Services\VpnService::class);
+        $result = $vpn->checkProvisioningStatus($router);
+
+        return response()->json($result);
+    }
+
     public function provisioningHub(Router $router)
     {
         $vpnService = app(\App\Services\VpnService::class);
