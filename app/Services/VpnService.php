@@ -272,10 +272,10 @@ class VpnService
             ],
             [
                 'tip' => __('messages.vpn_step_5_tip', [], 'id') ?: "Buka Akses API Mikrotik untuk Dashboard",
-                'cmd' => "/ip service set api address=192.168.42.0/24 disabled=no"
+                'cmd' => "/ip service set api address=0.0.0.0/0 port=8728 disabled=no"
             ],
             [
-                'tip' => "Firewall: Izinkan Dashboard memanggil API MikroTik melalui jalur aman.",
+                'tip' => "Firewall Security: Izinkan Dashboard memanggil API melalui jalur VPN.",
                 'cmd' => "/ip firewall filter add chain=input protocol=tcp dst-port=8728,8729 src-address=192.168.0.0/16 comment=\"Managed by EugineBill [API]\" place-before=0"
             ],
             [
