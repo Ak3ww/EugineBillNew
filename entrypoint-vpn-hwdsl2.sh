@@ -49,7 +49,7 @@ nodefaultroute
 debug
 lock
 proxyarp
-auth
+noauth
 EOR
 
 # 4. PPPD HEALER v2: Hapus SEMUA larangan dari mesin hwdsl2
