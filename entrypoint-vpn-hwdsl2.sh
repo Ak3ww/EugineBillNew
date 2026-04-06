@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-echo "🚀 Starting EugineBill hwdsl2 IPsec/L2TP Gateway (Healed PAP Mode)..."
+echo "🚀 Starting EugineBill hwdsl2 IPsec/L2TP Gateway (Nuclear Compatibility Mode)..."
 
 # 1. Background Guard (INTEL GERILYA)
 (
@@ -26,16 +26,25 @@ mkdir -p /etc/ppp
 touch /etc/ppp/chap-secrets
 chmod 600 /etc/ppp/chap-secrets
 
-# 3. CONFIGURE OPTIONS: SEED FOR PPPD
+# 3. CONFIGURE OPTIONS: NUCLEAR COMPATIBILITY (Bisa PAP, bisa MS-CHAPv2)
 rm -f /etc/ppp/options.xl2tpd
 cat << 'EOR' > /etc/ppp/options.xl2tpd
+# Allow everything for maximum compatibility
+require-mschap-v2
+require-mschap
+require-chap
+require-pap
+
+# IP Assignment Flexibility
 ipcp-accept-local
 ipcp-accept-remote
+
+# Networking
 ms-dns 8.8.8.8
 ms-dns 8.8.4.4
 idle 1800
-mtu 1280
-mru 1280
+mtu 1400
+mru 1400
 nodefaultroute
 debug
 lock
@@ -43,18 +52,17 @@ proxyarp
 auth
 EOR
 
-# 4. DEBUG WRAPPER & HEALER (PENTING!)
-# Menyaring dan menghapus bisikan 'refuse-pap' dan 'require-chap' dari mesin hwdsl2
+# 4. PPPD HEALER v2: Hapus SEMUA larangan dari mesin hwdsl2
 mv /usr/sbin/pppd /usr/sbin/pppd.real || true
 cat << 'EOW' > /usr/sbin/pppd
 #!/bin/sh
-# HAPUS bisikan jahat yang menolak PAP
-ARGS=$(echo "$@" | sed 's/refuse-pap//g' | sed 's/require-chap//g' | sed 's/require-mschap-v2//g' | sed 's/auth//g')
-# TAMBAHKAN perintah wajib PAP
-NEW_ARGS="require-pap $ARGS"
+# HAPUS bisikan yang melarang-larang protokol
+ARGS=$(echo "$@" | sed 's/refuse-pap//g' | sed 's/refuse-chap//g' | sed 's/refuse-mschap//g' | sed 's/require-chap//g' | sed 's/require-mschap-v2//g' | sed 's/auth//g' | sed 's/lock//g')
+# PASANG Opsi Paling Ramah (Biar Mikrotik yang pilih)
+NEW_ARGS="file /etc/ppp/options.xl2tpd $ARGS"
 
-echo "[HEALED] PPPD DIPANGGIL ASLI: $@" >> /var/log/debug-pppd.log
-echo "[HEALED] PPPD DIPANGGIL MODIFIKASI: $NEW_ARGS" >> /var/log/debug-pppd.log
+echo "[NUCLEAR] PPPD DIPANGGIL ASLI: $@" >> /var/log/debug-pppd.log
+echo "[NUCLEAR] PPPD DIPANGGIL MODIFIKASI: $NEW_ARGS" >> /var/log/debug-pppd.log
 /usr/sbin/pppd.real $NEW_ARGS >> /var/log/debug-pppd.log 2>&1
 EOW
 chmod +x /usr/sbin/pppd
