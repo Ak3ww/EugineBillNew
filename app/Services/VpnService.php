@@ -276,11 +276,11 @@ class VpnService
             ],
             [
                 'tip' => "Firewall Security: Izinkan Dashboard memanggil API melalui jalur VPN.",
-                'cmd' => "/ip firewall filter add chain=input protocol=tcp dst-port=8728,8729 src-address=192.168.0.0/16 comment=\"Managed by EugineBill [API]\" place-before=0"
+                'cmd' => "/ip firewall filter add chain=input protocol=tcp dst-port=8728,8729 src-address=192.168.0.0/16 comment=\"Managed by EugineBill [API]\""
             ],
             [
                 'tip' => "Isolir System: Rule untuk memutus koneksi internet pelanggan yang menunggak secara otomatis.",
-                'cmd' => "/ip firewall filter add chain=forward action=drop src-address-list=EB-ISOLIR comment=\"Managed by EugineBill [ISOLIR]\" place-before=0"
+                'cmd' => "/ip firewall filter add chain=forward action=drop src-address-list=EB-ISOLIR comment=\"Managed by EugineBill [ISOLIR]\""
             ],
             [
                 'tip' => "NAT Tunnel: Memastikan trafik manajemen dapat mengalir lancar melalui VPN.",
