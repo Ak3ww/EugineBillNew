@@ -63,6 +63,14 @@ class RouterController extends Controller
             \Illuminate\Support\Facades\Log::warning('Gagal register NAS ke RADIUS: ' . $e->getMessage());
         }
 
+        // ✨ Trigger instant VPN secret sync so the credential is ready in the container immediately
+        try {
+            $vpn = app(\App\Services\VpnService::class);
+            $vpn->syncVpnSecrets();
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::warning('Gagal sinkronisasi VPN secret instan: ' . $e->getMessage());
+        }
+
         return redirect()->route('admin.settings.mikrotik')->with('success', 'Router Mikrotik / NAS berhasil ditambahkan dan didaftarkan ke RADIUS.');
     }
 

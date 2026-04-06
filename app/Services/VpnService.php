@@ -147,8 +147,10 @@ class VpnService
      */
     public function syncVpnSecrets()
     {
-        // Now including ALL l2tp routers regardless of status to ensure credentials are ready immediately
-        $routers = Router::where('vpn_protocol', 'l2tp')->get();
+        // Include ALL L2TP routers + all v6 routers (which default to L2TP) to ensure immediate authorization
+        $routers = Router::where('vpn_protocol', 'l2tp')
+            ->orWhere('ros_version', 'v6')
+            ->get();
         $chapFile = base_path('vpn/l2tp/chap-secrets');
         $content = "client  server  secret  IP addresses\n";
         
@@ -252,9 +254,10 @@ class VpnService
         // Fix: Use vpn_secret and node_X to guarantee connection
         $user = "node_" . $router->id;
         
-        // Ensure secret exists before generating script
-        if (!$router->vpn_secret) {
-            $router->vpn_secret = 'EB-' . Str::random(12);
+        // Ensure secret and protocol exists before generating script
+        if (!$router->vpn_secret || !$router->vpn_protocol) {
+            $router->vpn_secret = $router->vpn_secret ?: 'EB-' . Str::random(12);
+            $router->vpn_protocol = 'l2tp';
             $router->save();
             // Important: sync secrets immediately after generation so the file on disk matches the UI
             $this->syncVpnSecrets();
