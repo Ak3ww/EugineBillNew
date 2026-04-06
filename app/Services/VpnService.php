@@ -35,13 +35,35 @@ class VpnService
     {
         $details = $router->vpn_details;
         $username = $details['username'] ?? null;
+        $vpnIp = $router->vpn_ip;
         
         if (!$username) return ['status' => 'waiting', 'ip' => null];
 
-        $session = $this->radius->getLatestVpnSession($username);
+        // 1. Try RADIUS first (The most formal way)
+        $session = $this->radius->isEnabled() ? $this->radius->getLatestVpnSession($username) : null;
         
-        if ($session) {
-            return $session; // Already contains status, ip, and started_at
+        if ($session && $session['status'] === 'connected') {
+            return $session;
+        }
+
+        // 2. Fallback: Fast ICMP Ping (The most practical way for L2TP)
+        // If the tunnel IP responds, the tunnel IS established!
+        if ($vpnIp) {
+            $output = [];
+            $result = -1;
+            if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+                exec("ping -n 1 -w 500 $vpnIp", $output, $result);
+            } else {
+                exec("ping -c 1 -W 1 $vpnIp", $output, $result);
+            }
+
+            if ($result === 0) {
+                return [
+                    'status' => 'connected',
+                    'ip' => $vpnIp,
+                    'method' => 'icmp_pulse'
+                ];
+            }
         }
 
         return ['status' => 'waiting', 'ip' => null];
