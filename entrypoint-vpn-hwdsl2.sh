@@ -52,4 +52,4 @@ export VPN_USER=${VPN_USER:-euginedefault}
 export VPN_PASSWORD=${VPN_PASSWORD:-euginesecret}
 export VPN_IPSEC_PSK=${VPN_IPSEC_PSK:-TestingEugine123}
 
-exec /usr/local/bin/run.sh
+exec /opt/src/run.sh
