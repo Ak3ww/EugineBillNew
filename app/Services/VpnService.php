@@ -260,7 +260,7 @@ class VpnService
             ],
             [
                 'tip' => __('messages.vpn_step_2_tip', [], 'id') ?: "Buat L2TP Client beserta Sandi IPsec",
-                'cmd' => "/interface l2tp-client add name=l2tp-euginebill connect-to=$vps user=$user password=$pass profile=default-encryption allow=pap use-ipsec=yes ipsec-secret=\"TestingEugine123\" add-default-route=no dial-on-demand=no disabled=no comment=\"Managed by EugineBill [NODE]\""
+                'cmd' => "/interface l2tp-client add name=l2tp-euginebill connect-to=$vps user=$user password=$pass profile=default-encryption allow=pap use-ipsec=yes ipsec-secret=\"TestingEugine123\" add-default-route=no use-peer-dns=no dial-on-demand=no disabled=no comment=\"Managed by EugineBill [NODE]\""
             ],
             [
                 'tip' => __('messages.vpn_step_3_tip', [], 'id') ?: "Sambungkan ke Server FreeRADIUS",
