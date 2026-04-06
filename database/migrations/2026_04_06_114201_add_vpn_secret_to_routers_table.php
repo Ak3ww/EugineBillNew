@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('routers', function (Blueprint $table) {
             if (!Schema::hasColumn('routers', 'vpn_secret')) {
-                $table->string('vpn_secret')->nullable()->after('radius_secret');
+                $table->string('vpn_secret')->nullable()->after('password');
             }
         });
     }
