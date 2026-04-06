@@ -12,7 +12,7 @@ RUN sed -i 's/dialect = "sqlite"/dialect = "mysql"/' /etc/freeradius/mods-availa
 RUN sed -i 's/^[[:space:]]*#\?[[:space:]]*server[[:space:]]*=.*/server = "db"/' /etc/freeradius/mods-available/sql
 RUN sed -i 's/^[[:space:]]*#\?[[:space:]]*login[[:space:]]*=.*/login = "euginebill"/' /etc/freeradius/mods-available/sql
 RUN sed -i 's/^[[:space:]]*#\?[[:space:]]*password[[:space:]]*=.*/password = "secret"/' /etc/freeradius/mods-available/sql
-RUN sed -i 's/^[[:space:]]*#\?[[:space:]]*radius_db[[:space:]]*=.*/radius_db = "radius"/' /etc/freeradius/mods-available/sql
+RUN sed -i 's/^[[:space:]]*#\?[[:space:]]*radius_db[[:space:]]*=.*/radius_db = "euginebill"/' /etc/freeradius/mods-available/sql
 
 # 3. DISABLE SSL/TLS in SQL - HAPUS BLOK TLS TOTAL!
 # Menghapus seluruh blok tls { ... } agar tidak mencoba handshake SSL
