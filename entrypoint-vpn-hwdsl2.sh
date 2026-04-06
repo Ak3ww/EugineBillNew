@@ -1,10 +1,9 @@
 #!/bin/bash
 set -e
 
-echo "🚀 Starting EugineBill hwdsl2 IPsec/L2TP Gateway (Universal PAP Mode)..."
+echo "🚀 Starting EugineBill hwdsl2 IPsec/L2TP Gateway (Healed PAP Mode)..."
 
 # 1. Background Guard (INTEL GERILYA)
-# Memastikan IP Forwarding dan NAT aktif untuk pelanggan VPN
 (
     while true; do
         # [NEW] NAT Masquerade for Gateway Routing (allow app -> vpn clients)
@@ -27,20 +26,11 @@ mkdir -p /etc/ppp
 touch /etc/ppp/chap-secrets
 chmod 600 /etc/ppp/chap-secrets
 
-# 3. CONFIGURE OPTIONS: UNIVERSAL PAP MODE (Sesuai UI Dashboard)
+# 3. CONFIGURE OPTIONS: SEED FOR PPPD
 rm -f /etc/ppp/options.xl2tpd
 cat << 'EOR' > /etc/ppp/options.xl2tpd
-# Allow PAP - Refuse others
-require-pap
-refuse-chap
-refuse-mschap
-refuse-mschap-v2
-
-# IP Assignment Flexibility
 ipcp-accept-local
 ipcp-accept-remote
-
-# Networking
 ms-dns 8.8.8.8
 ms-dns 8.8.4.4
 idle 1800
@@ -53,12 +43,19 @@ proxyarp
 auth
 EOR
 
-# 4. DEBUG WRAPPER: Pastikan Log Terlahir!
+# 4. DEBUG WRAPPER & HEALER (PENTING!)
+# Menyaring dan menghapus bisikan 'refuse-pap' dan 'require-chap' dari mesin hwdsl2
 mv /usr/sbin/pppd /usr/sbin/pppd.real || true
 cat << 'EOW' > /usr/sbin/pppd
 #!/bin/sh
-echo "[UNIVERSAL] PPPD DIPANGGIL: $@" >> /var/log/debug-pppd.log
-/usr/sbin/pppd.real "$@" >> /var/log/debug-pppd.log 2>&1
+# HAPUS bisikan jahat yang menolak PAP
+ARGS=$(echo "$@" | sed 's/refuse-pap//g' | sed 's/require-chap//g' | sed 's/require-mschap-v2//g' | sed 's/auth//g')
+# TAMBAHKAN perintah wajib PAP
+NEW_ARGS="require-pap $ARGS"
+
+echo "[HEALED] PPPD DIPANGGIL ASLI: $@" >> /var/log/debug-pppd.log
+echo "[HEALED] PPPD DIPANGGIL MODIFIKASI: $NEW_ARGS" >> /var/log/debug-pppd.log
+/usr/sbin/pppd.real $NEW_ARGS >> /var/log/debug-pppd.log 2>&1
 EOW
 chmod +x /usr/sbin/pppd
 
