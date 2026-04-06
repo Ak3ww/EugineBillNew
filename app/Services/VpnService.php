@@ -173,7 +173,8 @@ class VpnService
         try {
             File::ensureDirectoryExists(dirname($chapFile));
             File::put($chapFile, $content);
-            $this->restartVpnContainer();
+            // DO NOT RESTART THE CONTAINER! 
+            // hwdsl2's run.sh overwrites chap-secrets on boot. pppd reads this file dynamically.
         } catch (\Exception $e) {
             Log::warning('Failed to sync VPN secrets (Permission/IO): ' . $e->getMessage());
         }
