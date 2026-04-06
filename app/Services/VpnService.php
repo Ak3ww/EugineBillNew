@@ -268,8 +268,8 @@ class VpnService
         $identity = "EB-" . strtoupper(Str::slug($router->name));
         $comment = "Managed by EugineBill [$nasUid] - $router->name";
 
-        // Build the clean, standard one-liner (dynamic IPsec handles Phase 1 & 2 perfectly now that the VPN container's ip-up/down scripts are restored)
-        $script = "/interface l2tp-client remove [find name=\"l2tp-euginebill\"] 2>/dev/null; ";
+        // Final clean, resilient one-liner for Mikrotik v6
+        $script = "/interface l2tp-client remove [find name=\"l2tp-euginebill\"]; ";
         $script .= "/interface l2tp-client add name=\"l2tp-euginebill\" connect-to=\"{$vpsIp}\" user=\"node_{$router->id}\" password=\"{$pass}\" allow=mschap2 use-ipsec=yes ipsec-secret=\"{$ipsecPsk}\" keepalive-timeout=disabled use-peer-dns=no dial-on-demand=no disabled=no comment=\"Managed by EugineBill [NODE]\"";
 
         return [
