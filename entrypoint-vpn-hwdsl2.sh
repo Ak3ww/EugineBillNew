@@ -12,7 +12,7 @@ echo "🚀 Starting EugineBill hwdsl2 VPN (Universal PAP & Mikrotik Friendly Mod
         iptables -C FORWARD -p tcp --dport 8728:8729 -j ACCEPT 2>/dev/null || iptables -I FORWARD -p tcp --dport 8728:8729 -j ACCEPT
         echo 1 > /proc/sys/net/ipv4/ip_forward
 
-        # OVERRIDE OPTIONS CLEAN
+        # OVERRIDE OPTIONS CLEAN (With Debugging)
         cat << 'EORF' > /etc/ppp/options.xl2tpd
 require-mschap-v2
 ipcp-accept-local
@@ -25,6 +25,9 @@ mru 1400
 nodefaultroute
 debug
 proxyarp
+auth
+name l2tpd
+logfile /dev/stdout
 EORF
         
         sleep 10
