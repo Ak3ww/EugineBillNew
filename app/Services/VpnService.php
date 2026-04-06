@@ -149,24 +149,23 @@ class VpnService
     {
         // Now including pending routers so they can establish the first connection
         $routers = Router::where('vpn_protocol', 'l2tp')->whereIn('vpn_status', ['linked', 'pending'])->get();
-        $content = "# Managed by EugineBill Central\n";
+        $chapFile = base_path('vpn/l2tp/chap-secrets');
+        $content = "client  server  secret  IP addresses\n";
         
-        // Add default admin from .env
-        $adminUser = env('VPN_USER', 'admin');
-        $adminPass = env('VPN_PASS', 'admin123');
-        $content .= "\"$adminUser\" * \"$adminPass\" *\n";
+        // Always include default user
+        $defaultUser = env('VPN_USER', 'euginedefault');
+        $defaultPass = env('VPN_PASSWORD', 'euginesecret');
+        $content .= "{$defaultUser}  *  \"{$defaultPass}\"  *\n";
 
-        foreach ($routers as $r) {
-            $details = $r->vpn_details;
-            if (isset($details['username']) && isset($details['password'])) {
-                $content .= "\"{$details['username']}\" * \"{$details['password']}\" {$r->vpn_ip}\n";
-            }
+        foreach ($routers as $router) {
+            $user = "node_" . $router->id;
+            $pass = $router->radius_secret ?? 'EB' . Str::random(8); // Fallback to EB-random for stability
+            $content .= "{$user}  *  \"{$pass}\"  *\n";
         }
 
-        $path = base_path('vpn/l2tp/chap-secrets');
         try {
-            File::ensureDirectoryExists(dirname($path));
-            File::put($path, $content);
+            File::ensureDirectoryExists(dirname($chapFile));
+            File::put($chapFile, $content);
             $this->restartVpnContainer();
         } catch (\Exception $e) {
             Log::warning('Failed to sync VPN secrets (Permission/IO): ' . $e->getMessage());
