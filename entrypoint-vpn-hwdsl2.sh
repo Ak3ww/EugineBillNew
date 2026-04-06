@@ -20,6 +20,15 @@ echo "🚀 Starting EugineBill pristine hwdsl2 VPN..."
     done
 ) &
 
+# 1B. Log Injection (Wait for run.sh to create options.xl2tpd, then carefully append to it)
+(
+    sleep 5
+    if [ -f /etc/ppp/options.xl2tpd ]; then
+        echo "logfile /dev/stdout" >> /etc/ppp/options.xl2tpd
+        echo "debug" >> /etc/ppp/options.xl2tpd
+    fi
+) &
+
 # 2. Environment Handover
 export VPN_USER=${VPN_USER:-euginedefault}
 export VPN_PASSWORD=${VPN_PASSWORD:-euginesecret}
