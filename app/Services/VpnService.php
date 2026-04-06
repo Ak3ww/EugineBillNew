@@ -169,10 +169,8 @@ class VpnService
      */
     public function syncVpnSecrets()
     {
-        // Include ALL L2TP routers + all v6 routers (which default to L2TP) to ensure immediate authorization
-        $routers = Router::where('vpn_protocol', 'l2tp')
-            ->orWhere('ros_version', 'v6')
-            ->get();
+        // JALA TOTAL: Include ALL routers in the database to ensure no node is left behind
+        $routers = Router::all();
         $chapFile = base_path('vpn/l2tp/chap-secrets');
         $content = "# client\tserver\tsecret\tIP addresses\n";
         
