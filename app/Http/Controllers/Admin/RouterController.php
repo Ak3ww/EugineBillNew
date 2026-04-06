@@ -71,7 +71,7 @@ class RouterController extends Controller
             \Illuminate\Support\Facades\Log::warning('Gagal sinkronisasi VPN secret instan: ' . $e->getMessage());
         }
 
-        return redirect()->route('admin.settings.mikrotik')->with('success', 'Router Mikrotik / NAS berhasil ditambahkan dan didaftarkan ke RADIUS.');
+        return redirect()->route('admin.settings.mikrotik')->with('success', 'Router Mikrotik berhasil ditambahkan, didaftarkan ke RADIUS sebagai NAS, dan Otoritas VPN L2TP telah disiapkan.');
     }
 
     public function edit(Router $router)
