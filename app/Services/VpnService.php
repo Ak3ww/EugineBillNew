@@ -159,7 +159,14 @@ class VpnService
 
         foreach ($routers as $router) {
             $user = "node_" . $router->id;
-            $pass = $router->radius_secret ?? 'EB' . Str::random(8); // Fallback to EB-random for stability
+            
+            // PERMANENT FIX: Save the secret if missing, so it never changes again
+            if (!$router->radius_secret) {
+                $router->radius_secret = 'EB-' . Str::random(12);
+                $router->save();
+            }
+            
+            $pass = $router->radius_secret;
             $content .= "{$user}  *  \"{$pass}\"  *\n";
         }
 
