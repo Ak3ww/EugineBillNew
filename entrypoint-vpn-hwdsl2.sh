@@ -35,11 +35,13 @@ require-mschap-v2
 refuse-chap
 refuse-mschap
 refuse-pap
+ipcp-accept-local
+ipcp-accept-remote
 ms-dns 8.8.8.8
 ms-dns 8.8.4.4
 idle 1800
-mtu 1410
-mru 1410
+mtu 1400
+mru 1400
 nodefaultroute
 debug
 lock
