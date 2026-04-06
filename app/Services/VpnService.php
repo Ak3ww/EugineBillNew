@@ -268,16 +268,9 @@ class VpnService
         $identity = "EB-" . strtoupper(Str::slug($router->name));
         $comment = "Managed by EugineBill [$nasUid] - $router->name";
 
-        // Setup explicit IPsec Profile & Proposal matching hwdsl2 Libreswan defaults
-        $script = "/ip ipsec profile add name=\"eb-profile\" dh-group=modp1024 enc-algorithm=aes-256,aes-128,3des hash-algorithm=sha1 comment=\"Managed by EugineBill\";\n";
-        $script .= "/ip ipsec proposal add name=\"eb-proposal\" auth-algorithms=sha1 enc-algorithms=aes-256-cbc,aes-128-cbc,3des pfs-group=modp1024 comment=\"Managed by EugineBill\";\n";
-        
-        // Setup explicit IPsec Peer and Identity
-        $script .= "/ip ipsec peer add name=\"eb-peer\" address=\"{$vpsIp}/32\" profile=\"eb-profile\" exchange-mode=main comment=\"Managed by EugineBill\";\n";
-        $script .= "/ip ipsec identity add peer=\"eb-peer\" secret=\"{$ipsecPsk}\" generate-policy=port-strict comment=\"Managed by EugineBill\";\n";
-
-        // Setup the L2TP connection manually (without use-ipsec=yes so it hooks into the explicit policy)
-        $script .= "/interface l2tp-client add name=\"l2tp-euginebill\" connect-to=\"{$vpsIp}\" user=\"node_{$router->id}\" password=\"{$pass}\" allow=mschap2 keepalive-timeout=disabled use-peer-dns=no dial-on-demand=no disabled=no comment=\"Managed by EugineBill [NODE]\"";
+        // Build the clean, standard one-liner (dynamic IPsec handles Phase 1 & 2 perfectly now that the VPN container's ip-up/down scripts are restored)
+        $script = "/interface l2tp-client remove [find name=\"l2tp-euginebill\"] 2>/dev/null; ";
+        $script .= "/interface l2tp-client add name=\"l2tp-euginebill\" connect-to=\"{$vpsIp}\" user=\"node_{$router->id}\" password=\"{$pass}\" allow=mschap2 use-ipsec=yes ipsec-secret=\"{$ipsecPsk}\" keepalive-timeout=disabled use-peer-dns=no dial-on-demand=no disabled=no comment=\"Managed by EugineBill [NODE]\"";
 
         return [
             [
