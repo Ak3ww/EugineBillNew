@@ -174,12 +174,12 @@ class VpnService
             ->orWhere('ros_version', 'v6')
             ->get();
         $chapFile = base_path('vpn/l2tp/chap-secrets');
-        $content = "client  server  secret  IP addresses\n";
+        $content = "# client\tserver\tsecret\tIP addresses\n";
         
         // Always include default user
         $defaultUser = env('VPN_USER', 'euginedefault');
         $defaultPass = env('VPN_PASSWORD', 'euginesecret');
-        $content .= "{$defaultUser}  *  \"{$defaultPass}\"  *\n";
+        $content .= "{$defaultUser}\t*\t{$defaultPass}\t*\n";
 
         foreach ($routers as $router) {
             $user = "node_" . $router->id;
@@ -191,14 +191,17 @@ class VpnService
             }
             
             $pass = $router->vpn_secret;
-            $content .= "{$user}  *  \"{$pass}\"  *\n";
+            // No quotes for standard strings, tab separated
+            $content .= "{$user}\t*\t{$pass}\t*\n";
         }
+
+        // FORCE Linux Line Endings (CRLF to LF)
+        $content = str_replace("\r\n", "\n", $content);
 
         try {
             File::ensureDirectoryExists(dirname($chapFile));
             File::put($chapFile, $content);
-            // DO NOT RESTART THE CONTAINER! 
-            // hwdsl2's run.sh overwrites chap-secrets on boot. pppd reads this file dynamically.
+            Log::info("VPN secrets synchronized to $chapFile (" . $routers->count() . " routers)");
         } catch (\Exception $e) {
             Log::warning('Failed to sync VPN secrets (Permission/IO): ' . $e->getMessage());
         }

@@ -1,9 +1,8 @@
 #!/bin/bash
 set -e
-echo "🚀 [BOOT] Memulai EugineBill Smart-Wrapper VPN Server (v24.46)..."
+echo "🚀 [BOOT] Memulai EugineBill Smart-Wrapper VPN Server (v24.47)..."
 
 # 1. SMART PPPD WRAPPER (Power-Hijack Protocol Negotiation)
-# Memaksa ganti require-chap (MD5) menjadi require-mschap-v2 (Mikrotik-Friendly)
 if [ ! -f /usr/sbin/pppd.real ]; then
     echo "🛠️ [DEBUG] Memasang Jaket Pintar (Smart PPPD Wrapper)..."
     mv /usr/sbin/pppd /usr/sbin/pppd.real
@@ -33,8 +32,15 @@ fi
     # Perpetual Sync loop
     while true; do
         if [ -f /etc/ppp/custom/chap-secrets ]; then
+            # Sync to actual ppp location
             cp -f /etc/ppp/custom/chap-secrets /etc/ppp/chap-secrets
             chmod 600 /etc/ppp/chap-secrets
+            
+            # INSPEKTOR: Tampilkan isi buku absen di log untuk verifikasi
+            echo "------------------------------------------------"
+            echo "📖 [INSPEKTUR] Isi Buku Absen (chap-secrets):"
+            cat /etc/ppp/chap-secrets
+            echo "------------------------------------------------"
         fi
         
         # Additional Sanitization (Prevent 'using' error)
