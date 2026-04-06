@@ -10,15 +10,19 @@ echo "🚀 [BOOT] Memulai EugineBill High-Performance VPN Server..."
     echo "🛠️ [DEBUG] Mengaktifkan IP Forwarding..."
     echo 1 > /proc/sys/net/ipv4/ip_forward || echo "⚠️ [WARN] Gagal akses /proc/sys (Abaikan jika privileged)"
     
-    echo "🛠️ [DEBUG] Sinkronisasi Chap-Secrets..."
-    if [ -f /etc/ppp/custom/chap-secrets ]; then
-        cp -f /etc/ppp/custom/chap-secrets /etc/ppp/chap-secrets
-        chmod 600 /etc/ppp/chap-secrets
-        echo "✅ [SUCCESS] Buku Absen (chap-secrets) diperbarui: $(grep node_ /etc/ppp/chap-secrets | wc -l) router terdaftar."
-    else
-        echo "⚠️ [WARN] File kustom /etc/ppp/custom/chap-secrets tidak ditemukan!"
-    fi
+    # Sync chap-secrets gracefully in a perpetual loop
+    while true; do
+        if [ -f /etc/ppp/custom/chap-secrets ]; then
+            cp -f /etc/ppp/custom/chap-secrets /etc/ppp/chap-secrets
+            chmod 600 /etc/ppp/chap-secrets
+        fi
+        sleep 10
+    done
+) &
 
+# Background Sanitizer
+(
+    sleep 8
     echo "🛠️ [DEBUG] Mensterilkan options.xl2tpd dari gangguan log..."
     if [ -f /etc/ppp/options.xl2tpd ]; then
         # Buang semua kata yang bukan opsi pppd (seperti 'Using' log)
