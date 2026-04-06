@@ -147,8 +147,8 @@ class VpnService
      */
     public function syncVpnSecrets()
     {
-        // Now including pending routers so they can establish the first connection
-        $routers = Router::where('vpn_protocol', 'l2tp')->whereIn('vpn_status', ['linked', 'pending'])->get();
+        // Now including pending and active routers so they can establish the first connection
+        $routers = Router::where('vpn_protocol', 'l2tp')->whereIn('vpn_status', ['linked', 'pending', 'active'])->get();
         $chapFile = base_path('vpn/l2tp/chap-secrets');
         $content = "client  server  secret  IP addresses\n";
         
