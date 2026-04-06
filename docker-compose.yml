@@ -95,7 +95,7 @@ services:
       - DB_PORT=3306
       - DB_USER=euginebill
       - DB_PASS=secret
-      - DB_NAME=radius
+      - DB_NAME=euginebill
     volumes:
       - ./docker/radius/clients.conf:/etc/freeradius/clients.conf
       - ./docker/radius/sites-enabled/default:/etc/freeradius/sites-enabled/default
