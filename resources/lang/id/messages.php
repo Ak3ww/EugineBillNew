@@ -321,6 +321,7 @@ return [
     'vpn_step_3' => 'Radius AAA',
     'vpn_step_4' => 'Billing Sync',
     'vpn_step_5' => 'Buka Akses API',
+    'vpn_step_5_tip' => 'Buka Akses API Mikrotik untuk Dashboard.',
     'awaiting_connection' => 'Menunggu Koneksi',
     'tunnel_active' => 'Terowongan Aktif',
     'provision_vpn' => 'Provisi VPN',
