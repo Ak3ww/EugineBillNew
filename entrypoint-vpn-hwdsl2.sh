@@ -1,38 +1,44 @@
 #!/bin/bash
 set -e
+echo "🚀 [BOOT] Memulai EugineBill High-Performance VPN Server..."
 
-echo "🚀 Starting EugineBill pristine hwdsl2 VPN..."
-
-# 1. NAT Masquerade (Run once in background so it applies after network interfaces are up)
+# Background Monitor & Sanitizer
 (
-    sleep 5
-    iptables -t nat -C POSTROUTING -s 172.16.0.0/12 -o ppp+ -j MASQUERADE 2>/dev/null || iptables -t nat -A POSTROUTING -s 172.16.0.0/12 -o ppp+ -j MASQUERADE
-    iptables -t nat -C POSTROUTING -s 192.168.42.0/24 -j MASQUERADE 2>/dev/null || iptables -t nat -A POSTROUTING -s 192.168.42.0/24 -j MASQUERADE
-    iptables -C FORWARD -p tcp --dport 8728:8729 -j ACCEPT 2>/dev/null || iptables -I FORWARD -p tcp --dport 8728:8729 -j ACCEPT
-    echo 1 > /proc/sys/net/ipv4/ip_forward || true
-
-    # Sync chap-secrets gracefully without touching other /etc/ppp core files
-    while true; do
-        if [ -f /etc/ppp/custom/chap-secrets ]; then
-            cat /etc/ppp/custom/chap-secrets > /etc/ppp/chap-secrets
-        fi
-        sleep 5
-    done
-) &
-
-# 1B. Log Injection & Sanitization (Ensure no 'Using' trash exists in options)
-(
+    echo "🛠️ [DEBUG] Menunggu sistem L2TP init (8 detik)..."
     sleep 8
-    if [ -f /etc/ppp/options.xl2tpd ]; then
-        # Remove any accidental log lines that might have entered the file
-        sed -i '/[Uu]sing/d' /etc/ppp/options.xl2tpd
-        sed -i '/xl2tpd/d' /etc/ppp/options.xl2tpd
-        # Add clean debug options
-        echo "debug" >> /etc/ppp/options.xl2tpd
+    
+    echo "🛠️ [DEBUG] Mengaktifkan IP Forwarding..."
+    echo 1 > /proc/sys/net/ipv4/ip_forward || echo "⚠️ [WARN] Gagal akses /proc/sys (Abaikan jika privileged)"
+    
+    echo "🛠️ [DEBUG] Sinkronisasi Chap-Secrets..."
+    if [ -f /etc/ppp/custom/chap-secrets ]; then
+        cp -f /etc/ppp/custom/chap-secrets /etc/ppp/chap-secrets
+        chmod 600 /etc/ppp/chap-secrets
+        echo "✅ [SUCCESS] Buku Absen (chap-secrets) diperbarui: $(grep node_ /etc/ppp/chap-secrets | wc -l) router terdaftar."
+    else
+        echo "⚠️ [WARN] File kustom /etc/ppp/custom/chap-secrets tidak ditemukan!"
     fi
+
+    echo "🛠️ [DEBUG] Mensterilkan options.xl2tpd dari gangguan log..."
+    if [ -f /etc/ppp/options.xl2tpd ]; then
+        # Buang semua kata yang bukan opsi pppd (seperti 'Using' log)
+        sed -i '/[Uu]sing/d' /etc/ppp/options.xl2tpd
+        sed -i '/[Xx]l2tpd/d' /etc/ppp/options.xl2tpd
+        
+        # Paksa log ke stdout agar terlihat di Docker logs
+        if ! grep -q "debug" /etc/ppp/options.xl2tpd; then
+            echo "debug" >> /etc/ppp/options.xl2tpd
+            echo "dump" >> /etc/ppp/options.xl2tpd
+        fi
+        echo "✅ [SUCCESS] Konfigurasi L2TP sudah steril dan siap tempur!"
+    else
+        echo "❌ [ERROR] File /etc/ppp/options.xl2tpd tidak ditemukan! PPP mungkin gagal start."
+    fi
+
+    echo "📡 [READY] Mesin VPN EugineBill siap menerima koneksi."
 ) &
 
-# 2. Environment Handover
+# Handover to original hwdsl2 entrypoint
 export VPN_USER=${VPN_USER:-euginedefault}
 export VPN_PASSWORD=${VPN_PASSWORD:-euginesecret}
 export VPN_IPSEC_PSK=${VPN_IPSEC_PSK:-TestingEugine123}
