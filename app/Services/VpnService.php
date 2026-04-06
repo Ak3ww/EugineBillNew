@@ -259,14 +259,32 @@ class VpnService
         }
         $pass = $router->vpn_secret;
         
-        $vps = $this->vpsPublicIp;
+        $vpsIp = $this->vpsPublicIp;
         $radiusIp = '192.168.42.1'; // hwdsl2 L2TP Gateway IP
         $radiusSecret = $this->radius->getNasSecret(); // Used literally for radius only
-        $psk = env('VPN_IPSEC_PSK', 'TestingEugine123');
+        $ipsecPsk = env('VPN_IPSEC_PSK', 'TestingEugine123');
         
         $nasUid = "NAS-" . str_pad($router->id, 3, '0', STR_PAD_LEFT);
         $identity = "EB-" . strtoupper(Str::slug($router->name));
         $comment = "Managed by EugineBill [$nasUid] - $router->name";
+
+        // Remove any old managed connections first
+        $script = "/interface l2tp-client remove [find name=\"l2tp-euginebill\"];\n";
+        $script .= "/ip ipsec identity remove [find comment=\"Managed by EugineBill\"];\n";
+        $script .= "/ip ipsec peer remove [find comment=\"Managed by EugineBill\"];\n";
+        $script .= "/ip ipsec proposal remove [find comment=\"Managed by EugineBill\"];\n";
+        $script .= "/ip ipsec profile remove [find comment=\"Managed by EugineBill\"];\n";
+        
+        // Setup explicit IPsec Profile & Proposal matching hwdsl2 Libreswan defaults
+        $script .= "/ip ipsec profile add name=\"eb-profile\" dh-group=modp1024 enc-algorithm=aes-256,aes-128,3des hash-algorithm=sha1 comment=\"Managed by EugineBill\";\n";
+        $script .= "/ip ipsec proposal add name=\"eb-proposal\" auth-algorithms=sha1 enc-algorithms=aes-256-cbc,aes-128-cbc,3des pfs-group=modp1024 comment=\"Managed by EugineBill\";\n";
+        
+        // Setup explicit IPsec Peer and Identity
+        $script .= "/ip ipsec peer add name=\"eb-peer\" address=\"{$vpsIp}/32\" profile=\"eb-profile\" exchange-mode=main comment=\"Managed by EugineBill\";\n";
+        $script .= "/ip ipsec identity add peer=\"eb-peer\" secret=\"{$ipsecPsk}\" generate-policy=port-strict comment=\"Managed by EugineBill\";\n";
+
+        // Setup the L2TP connection manually (without use-ipsec=yes so it hooks into the explicit policy)
+        $script .= "/interface l2tp-client add name=\"l2tp-euginebill\" connect-to=\"{$vpsIp}\" user=\"node_{$router->id}\" password=\"{$pass}\" allow=mschap2 keepalive-timeout=disabled use-peer-dns=no dial-on-demand=no disabled=no comment=\"Managed by EugineBill [NODE]\"";
 
         return [
             [
@@ -274,8 +292,8 @@ class VpnService
                 'cmd' => "/system identity set name=\"$identity\""
             ],
             [
-                'tip' => __('messages.vpn_step_2_tip', [], 'id') ?: "Buat L2TP Client beserta Sandi IPsec",
-                'cmd' => "/interface l2tp-client add name=\"l2tp-euginebill\" connect-to=\"$vps\" user=\"$user\" password=\"$pass\" allow=mschap2 use-ipsec=yes ipsec-secret=\"$psk\" keepalive-timeout=disabled use-peer-dns=no dial-on-demand=no disabled=no comment=\"Managed by EugineBill [NODE]\""
+                'tip' => __('messages.vpn_step_2_tip', [], 'id') ?: "Konfigurasi IPsec dan L2TP Client",
+                'cmd' => $script
             ],
             [
                 'tip' => __('messages.vpn_step_3_tip', [], 'id') ?: "Sambungkan ke Server FreeRADIUS",
