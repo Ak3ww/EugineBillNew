@@ -10,14 +10,17 @@ echo "🚀 Starting EugineBill pristine hwdsl2 VPN..."
     iptables -t nat -C POSTROUTING -s 192.168.42.0/24 -j MASQUERADE 2>/dev/null || iptables -t nat -A POSTROUTING -s 192.168.42.0/24 -j MASQUERADE
     iptables -C FORWARD -p tcp --dport 8728:8729 -j ACCEPT 2>/dev/null || iptables -I FORWARD -p tcp --dport 8728:8729 -j ACCEPT
     echo 1 > /sys/net/ipv4/ip_forward || true
+
+    # Sync chap-secrets gracefully without touching other /etc/ppp core files
+    while true; do
+        if [ -f /etc/ppp/custom/chap-secrets ]; then
+            cat /etc/ppp/custom/chap-secrets > /etc/ppp/chap-secrets
+        fi
+        sleep 5
+    done
 ) &
 
-# 2. Preparation for Direct File Auth
-mkdir -p /etc/ppp
-touch /etc/ppp/chap-secrets
-chmod 600 /etc/ppp/chap-secrets
-
-# 3. Environment Handover
+# 2. Environment Handover
 export VPN_USER=${VPN_USER:-euginedefault}
 export VPN_PASSWORD=${VPN_PASSWORD:-euginesecret}
 export VPN_IPSEC_PSK=${VPN_IPSEC_PSK:-TestingEugine123}
