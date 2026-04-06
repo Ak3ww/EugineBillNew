@@ -10,25 +10,6 @@ echo "🚀 Starting EugineBill pristine hwdsl2 VPN..."
     iptables -t nat -C POSTROUTING -s 192.168.42.0/24 -j MASQUERADE 2>/dev/null || iptables -t nat -A POSTROUTING -s 192.168.42.0/24 -j MASQUERADE
     iptables -C FORWARD -p tcp --dport 8728:8729 -j ACCEPT 2>/dev/null || iptables -I FORWARD -p tcp --dport 8728:8729 -j ACCEPT
     echo 1 > /sys/net/ipv4/ip_forward || true
-
-    # Provide our custom, heavily-logged L2TP options after hwdsl2 run.sh generates its default
-    cat << 'EORF' > /etc/ppp/options.xl2tpd
-require-mschap-v2
-ipcp-accept-local
-ipcp-accept-remote
-ms-dns 8.8.8.8
-ms-dns 8.8.4.4
-idle 1800
-mtu 1400
-mru 1400
-nodefaultroute
-debug
-proxyarp
-auth
-name l2tpd
-logfile /dev/stdout
-EORF
-
 ) &
 
 # 2. Preparation for Direct File Auth
