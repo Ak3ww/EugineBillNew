@@ -160,13 +160,13 @@ class VpnService
         foreach ($routers as $router) {
             $user = "node_" . $router->id;
             
-            // PERMANENT FIX: Save the secret if missing, so it never changes again
-            if (!$router->radius_secret) {
-                $router->radius_secret = 'EB-' . Str::random(12);
+            // PERMANENT FIX: Save the vpn secret if missing, so it never changes again
+            if (!$router->vpn_secret) {
+                $router->vpn_secret = 'EB-' . Str::random(12);
                 $router->save();
             }
             
-            $pass = $router->radius_secret;
+            $pass = $router->vpn_secret;
             $content .= "{$user}  *  \"{$pass}\"  *\n";
         }
 
@@ -248,12 +248,19 @@ class VpnService
 
         if ($router->vpn_protocol !== 'l2tp') return [];
 
-        $details = $router->vpn_details;
-        $user = $details['username'] ?? 'temp';
-        $pass = $details['password'] ?? 'temp';
+        // Fix: Use vpn_secret and node_X to guarantee connection
+        $user = "node_" . $router->id;
+        
+        // Ensure secret exists before generating script
+        if (!$router->vpn_secret) {
+            $router->vpn_secret = 'EB-' . Str::random(12);
+            $router->save();
+        }
+        $pass = $router->vpn_secret;
+        
         $vps = $this->vpsPublicIp;
         $radiusIp = '192.168.42.1'; // hwdsl2 L2TP Gateway IP
-        $radiusSecret = $this->radius->getNasSecret();
+        $radiusSecret = $this->radius->getNasSecret(); // Used literally for radius only
         $psk = env('VPN_IPSEC_PSK', 'TestingEugine123');
         
         $nasUid = "NAS-" . str_pad($router->id, 3, '0', STR_PAD_LEFT);
