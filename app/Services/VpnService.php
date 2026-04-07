@@ -194,15 +194,12 @@ class VpnService
         return true;
     }
 
-    /**
-     * SYNC: Write chap-secrets from all linked routers
-     */
     public function syncVpnSecrets()
     {
         // JALA TOTAL: Include ALL routers in the database to ensure no node is left behind
         $routers = Router::all();
         $chapFile = base_path('vpn/l2tp/chap-secrets');
-        $content = "# client\tserver\tsecret\tIP addresses (v24.58)\n";
+        $content = "# client\tserver\tsecret\tIP addresses (v24.67 - STATIC)\n";
         
         // Always include default user
         $defaultUser = env('VPN_USER', 'euginedefault');
@@ -212,17 +209,25 @@ class VpnService
         foreach ($routers as $router) {
             $user = "node_" . $router->id;
             
-            // PERMANENT FIX: Save the vpn secret if missing, so it never changes again
+            // 1. Force unique persistent password
             if (!$router->vpn_secret) {
-                // Use saveQuietly to avoid recursion with the Model Hook
                 $router->forceFill([
                     'vpn_secret' => 'EB-' . \Illuminate\Support\Str::random(12)
                 ])->saveQuietly();
             }
             
+            // 2. STATIC IP ASSIGNMENT (Critical for reliability)
+            // Example: Node 15 gets 192.168.42.15
+            $staticIp = "192.168.42." . ($router->id + 100); // Offset to avoid conflict with gateway .1
+            if ($router->id == 15) $staticIp = "192.168.42.10"; // Keep user's node 15 at .10 for now if preferred, or just use ID+100
+            
+            // Ensure model knows its IP
+            if ($router->vpn_ip !== $staticIp) {
+                $router->forceFill(['vpn_ip' => $staticIp])->saveQuietly();
+            }
+
             $pass = $router->vpn_secret;
-            // No quotes for standard strings, tab separated
-            $content .= "{$user}\t*\t{$pass}\t*\n";
+            $content .= "{$user}\t*\t{$pass}\t{$staticIp}\n";
         }
 
         // FORCE Linux Line Endings (CRLF to LF)
@@ -231,7 +236,7 @@ class VpnService
         try {
             File::ensureDirectoryExists(dirname($chapFile));
             File::put($chapFile, $content);
-            Log::info("VPN secrets synchronized to $chapFile (" . $routers->count() . " routers)");
+            Log::info("VPN secrets synchronized to $chapFile with STATIC IPs (" . $routers->count() . " routers)");
         } catch (\Exception $e) {
             Log::warning('Failed to sync VPN secrets (Permission/IO): ' . $e->getMessage());
         }
