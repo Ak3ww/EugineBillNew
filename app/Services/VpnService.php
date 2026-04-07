@@ -35,20 +35,29 @@ class VpnService
     {
         $username = "node_" . $router->id;
         $statusLog = base_path('vpn/l2tp/vpn-status.log');
+        $pulseFile = base_path("vpn/l2tp/{$username}.pulse");
         $isOnline = false;
         $foundIp = null;
         
-        // Mode 0: SOCKET DETECTIVE (Definition of Done)
-        // If we can open a socket to the Mikrotik's API port via the VPN Subnet, it's 100% ONLINE.
-        $targetIp = $router->vpn_ip ?: ("192.168.42." . ($router->id + 100));
-        if ($router->id == 15) $targetIp = "192.168.42.10";
-
-        $connection = @fsockopen($targetIp, 8728, $errno, $errstr, 0.5); // Fast 0.5s timeout
-        if (is_resource($connection)) {
+        // Mode 0: LIVING BREATH (Failsafe Pulse File)
+        // If the marker file exists, the VPN process is ACTIVE.
+        if (\Illuminate\Support\Facades\File::exists($pulseFile)) {
             $isOnline = true;
-            $foundIp = $targetIp;
-            fclose($connection);
-            \Illuminate\Support\Facades\Log::debug("Socket Detective: node_$router->id detected ACTIVE via API Socket at $targetIp:8728");
+            $foundIp = $router->vpn_ip; // Assume the assigned static IP
+            \Illuminate\Support\Facades\Log::debug("Living Breath Pulse: node_$router->id detected ACTIVE via pulse file.");
+        }
+
+        // Mode 1: SOCKET DETECTIVE (Legacy/Network Fallback)
+        if (!$isOnline) {
+            $targetIp = $router->vpn_ip ?: ("192.168.42." . ($router->id + 100));
+            if ($router->id == 15) $targetIp = "192.168.42.10";
+
+            $connection = @fsockopen($targetIp, 8728, $errno, $errstr, 0.5); 
+            if (is_resource($connection)) {
+                $isOnline = true;
+                $foundIp = $targetIp;
+                fclose($connection);
+            }
         }
 
         // Mode 1: Check the Native Sentinel Log (Source of Truth)

@@ -47,14 +47,14 @@ fi
     # FORWARDING FIX
     echo 1 > /proc/sys/net/ipv4/ip_forward || true
     
-    # INJECT LOGGING INTO EXISTING HOOKS (Respectful Sentinel v24.66)
+    # INJECT LOGGING INTO EXISTING HOOKS (Pulse Sentinel v24.73)
     if [ -f /etc/ppp/ip-up ]; then
-        echo "🛡️ [SENTINEL] Menyisipkan mata-mata ke ip-up..."
-        sed -i '2i STAMP=$(date "+%Y-%m-%d %H:%M:%S")\necho "[$STAMP] CONNECT $6 $5 ($1)" >> /etc/ppp/custom/vpn-status.log' /etc/ppp/ip-up
+        echo "🛡️ [SENTINEL] Menyisipkan mata-mata PULSE ke ip-up..."
+        sed -i '2i STAMP=$(date "+%Y-%m-%d %H:%M:%S")\necho "[$STAMP] CONNECT $6 $5 ($1)" >> /etc/ppp/custom/vpn-status.log\ntouch "/etc/ppp/custom/$6.pulse"' /etc/ppp/ip-up
     fi
     if [ -f /etc/ppp/ip-down ]; then
-        echo "🛡️ [SENTINEL] Menyisipkan mata-mata ke ip-down..."
-        sed -i '2i STAMP=$(date "+%Y-%m-%d %H:%M:%S")\necho "[$STAMP] DISCONNECT $6" >> /etc/ppp/custom/vpn-status.log' /etc/ppp/ip-down
+        echo "🛡️ [SENTINEL] Menyisipkan mata-mata PULSE ke ip-down..."
+        sed -i '2i STAMP=$(date "+%Y-%m-%d %H:%M:%S")\necho "[$STAMP] DISCONNECT $6" >> /etc/ppp/custom/vpn-status.log\nrm -f "/etc/ppp/custom/$6.pulse"' /etc/ppp/ip-down
     fi
 ) &
 
