@@ -1,57 +1,55 @@
 #!/bin/bash
 set -e
-echo "🚀 [BOOT] Memulai EugineBill Bulletproof-Sentinel VPN Server (v24.56)..."
+echo "🚀 [BOOT] Memulai EugineBill Bulletproof-Sentinel VPN Server (v24.57)..."
 
 # 1. PRE-CONFIGURATION (Standard L2TP/IPsec)
 mkdir -p /etc/ppp/ip-up.d
 mkdir -p /etc/ppp/ip-down.d
 
-# 2. BULLETPROOF SENTINEL: IP-UP HOOK (Direct Event Detection)
-cat << 'EOM' > /etc/ppp/ip-up
+# 2. BULLETPROOF SENTINEL: Hook via ip-up.d (Safety first!)
+# We create a script IN the ip-up.d directory instead of overwriting the main binary
+cat << 'EOM' > /etc/ppp/ip-up.d/99euginebill
 #!/bin/sh
-# $1=interface $4=local_ip $5=remote_ip $6=ipparam
 STAMP=$(date '+%Y-%m-%d %H:%M:%S')
-IFACE=$1
+# $1=interface $4=local_ip $5=remote_ip $6=ipparam
 REMOTE_IP=$5
 USER_PARAM=$6
-
-# Detect the node username from ipparam or log
 [ -z "$USER_PARAM" ] && USER_PARAM="unknown"
-
-echo "[$STAMP] CONNECT $USER_PARAM $REMOTE_IP ($IFACE)" >> /etc/ppp/custom/vpn-status.log
+echo "[$STAMP] CONNECT $USER_PARAM $REMOTE_IP ($1)" >> /etc/ppp/custom/vpn-status.log
 EOM
-chmod +x /etc/ppp/ip-up
+chmod +x /etc/ppp/ip-up.d/99euginebill
 
-# 3. BULLETPROOF SENTINEL: IP-DOWN HOOK
-cat << 'EOM' > /etc/ppp/ip-down
+cat << 'EOM' > /etc/ppp/ip-down.d/99euginebill
 #!/bin/sh
 STAMP=$(date '+%Y-%m-%d %H:%M:%S')
 USER_PARAM=$6
 [ -z "$USER_PARAM" ] && USER_PARAM="unknown"
-
 echo "[$STAMP] DISCONNECT $USER_PARAM" >> /etc/ppp/custom/vpn-status.log
 EOM
-chmod +x /etc/ppp/ip-down
+chmod +x /etc/ppp/ip-down.d/99euginebill
 
-# 4. SMART PPPD WRAPPER (Power-Hijack & IPPARAM injection)
+# 3. SMART PPPD WRAPPER (Robust Argument Injection)
 if [ ! -f /usr/sbin/pppd.real ]; then
     echo "🛠️ [DEBUG] Memasang Jaket Anti-Peluru (Bulletproof PPPD Hijacker)..."
     mv /usr/sbin/pppd /usr/sbin/pppd.real
     cat << 'EOW' > /usr/sbin/pppd
 #!/bin/sh
-# Capture Arguments and inject ipparam for tracking
+# 1. Force Protocols
+NEW_ARGS=$(echo "$@" | sed 's/require-chap/require-mschap-v2 refuse-chap/g')
+# 2. Inject ipparam if node identity exists in arguments
 USERNAME=$(echo "$@" | grep -o 'node_[0-9]*' | head -1)
-ARGS=$(echo "$@" | sed "s/require-chap/require-mschap-v2 refuse-chap ipparam $USERNAME/g")
-
-# Run pppd. The ip-up/ip-down hooks will handle the logging!
-exec /usr/sbin/pppd.real $ARGS
+if [ ! -z "$USERNAME" ]; then
+    NEW_ARGS="$NEW_ARGS ipparam $USERNAME"
+fi
+# 3. EXEC Original with NEW ARGS
+exec /usr/sbin/pppd.real $NEW_ARGS
 EOW
     chmod +x /usr/sbin/pppd
     touch /etc/ppp/custom/vpn-status.log
     chmod 666 /etc/ppp/custom/vpn-status.log
 fi
 
-# 5. Background Monitor & Log Streamer
+# 4. Background Monitor & Log Streamer
 (
     echo "🛠️ [DEBUG] Menunggu sistem L2TP init (8 detik)..."
     sleep 8
@@ -81,7 +79,7 @@ fi
     done
 ) &
 
-# 6. Handover to original hwdsl2 entrypoint
+# 5. Handover to original hwdsl2 entrypoint
 export VPN_USER=${VPN_USER:-euginedefault}
 export VPN_PASSWORD=${VPN_PASSWORD:-euginesecret}
 export VPN_IPSEC_PSK=${VPN_IPSEC_PSK:-TestingEugine123}
