@@ -228,17 +228,16 @@ class VpnService
             }
             
             // 2. STATIC IP ASSIGNMENT (Critical for reliability)
-            // Example: Node 15 gets 192.168.42.15
-            $staticIp = "192.168.42." . ($router->id + 100); // Offset to avoid conflict with gateway .1
-            if ($router->id == 15) $staticIp = "192.168.42.10"; // Keep user's node 15 at .10 for now if preferred, or just use ID+100
+            $staticIp = "192.168.42." . ($router->id + 100); 
+            if ($router->id == 15) $staticIp = "192.168.42.10"; 
             
-            // Ensure model knows its IP
             if ($router->vpn_ip !== $staticIp) {
                 $router->forceFill(['vpn_ip' => $staticIp])->saveQuietly();
             }
 
             $pass = $router->vpn_secret;
-            $content .= "{$user}\t*\t{$pass}\t{$staticIp}\n";
+            // UPGRADE (v24.75): Using simple single-space separation (Highly compatible)
+            $content .= "{$user} * {$pass} {$staticIp}\n";
         }
 
         // FORCE Linux Line Endings (CRLF to LF)
@@ -316,7 +315,10 @@ class VpnService
      */
     public function generateMikrotikScript(Router $router)
     {
-        if ($router->vpn_protocol === 'wireguard') {
+        // ⭐ MANDATORY REFRESH (v24.75): Stop stale password display!
+        $router->refresh();
+        
+        if ($router->vpn_protocol === 'wireguard' || $router->ros_version === 'v7') {
             return $this->generateWireGuardScript($router);
         }
 
