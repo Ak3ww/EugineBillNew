@@ -26,16 +26,20 @@ EOW
     chmod +x /usr/sbin/pppd
 fi
 
-# 3. BACKGROUND SYNC LOOP (Instant Action)
-# We sync the chap-secrets immediately to avoid auth loops.
+# 3. ATOMIC SYNC (v24.76)
+# We link the custom secrets to the system path.
+if [ -f /etc/ppp/custom/chap-secrets ]; then
+    echo "🛠️ [DEBUG] Mengaktifkan Jembatan Buku Tamu (Atomic Link)..."
+    ln -sf /etc/ppp/custom/chap-secrets /etc/ppp/chap-secrets
+fi
+
+# BACKGROUND WATCHDOG (Failsafe)
 (
-    echo "🛠️ [DEBUG] Memulai Sinkronisasi Buku Absen Instan..."
     while true; do
-        if [ -f /etc/ppp/custom/chap-secrets ]; then
-            cp -f /etc/ppp/custom/chap-secrets /etc/ppp/chap-secrets
-            chmod 600 /etc/ppp/chap-secrets
+        if [ ! -L /etc/ppp/chap-secrets ] && [ -f /etc/ppp/custom/chap-secrets ]; then
+            ln -sf /etc/ppp/custom/chap-secrets /etc/ppp/chap-secrets
         fi
-        sleep 5 # High frequency for production reliability
+        sleep 10
     done
 ) &
 
