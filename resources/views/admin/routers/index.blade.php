@@ -267,6 +267,40 @@ function startProvisioning(routerId) {
     .catch(err => alert('🚨 Error Koneksi: ' + err.message));
 }
 
+function checkHeartbeat(btn, id) {
+    const original = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<div class="w-3 h-3 border-2 border-brand-indigo/30 border-t-brand-indigo rounded-full animate-spin"></div>';
+
+    fetch(`/admin/routers/${id}/ping`)
+        .then(r => r.json())
+        .then(data => {
+            if (data.status === 'online') {
+                window.dispatchEvent(new CustomEvent('toast', {
+                    detail: { message: `✅ SIGNAL_ONLINE: ${data.latency}`, type: 'success' }
+                }));
+                if(data.vpn_status === 'linked') {
+                    // Refresh if was pending to show full green
+                    setTimeout(() => window.location.reload(), 1000);
+                }
+            } else {
+                 window.dispatchEvent(new CustomEvent('toast', {
+                    detail: { message: `🚨 SIGNAL_OFFLINE: ${data.latency}`, type: 'danger' }
+                }));
+            }
+        })
+        .catch(err => {
+            window.dispatchEvent(new CustomEvent('toast', {
+                detail: { message: '🚨 NETWORK_ERROR: Gagal menghubungi server.', type: 'danger' }
+            }));
+        })
+        .finally(() => {
+            btn.disabled = false;
+            btn.innerHTML = original;
+            lucide.createIcons();
+        });
+}
+
 function confirmEmergencyStop() {
     if(!confirm('‼️ PERINGATAN DARURAT: Anda akan mematikan SELURUH jalur VPN dari VPS ke semua Mikrotik secara instan. Lanjutkan?')) return;
     

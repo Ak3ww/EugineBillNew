@@ -14,9 +14,6 @@
             <div id="status_dot" class="w-2.5 h-2.5 rounded-full bg-slate-500 shadow-[0_0_8px_rgba(148,163,184,0.5)]"></div>
             <span id="status_text" class="text-[10px] font-headings font-black uppercase tracking-[0.15em] text-slate-300">Node_Initializing</span>
         </div>
-        <x-enterprise.button type="button" variant="primary" size="sm" class="h-10 px-8 shadow-layered-indigo font-headings font-black uppercase tracking-[0.2em] text-[10px] bg-brand-indigo hover:scale-105 active:scale-95 transition-all duration-300 ring-1 ring-white/20" onclick="testRouterConnection(this)">
-            <i data-lucide="activity" class="w-4 h-4 mr-2 text-brand-indigo-light"></i> {{ __('messages.test_signal') }}
-        </x-enterprise.button>
         <div class="h-5 w-px bg-slate-200/60 mx-1"></div>
         <x-enterprise.button type="button" variant="secondary" size="sm" class="h-10 px-8 font-headings font-black uppercase tracking-[0.2em] text-[10px] border-slate-200 hover:bg-slate-50 hover:border-slate-300 transition-all duration-300" onclick="window.dispatchEvent(new CustomEvent('app:show-loading')); submitConfig(this)">
             <i data-lucide="check-circle" class="w-4 h-4 mr-2 text-slate-400"></i> {{ __('messages.save_configuration') }}

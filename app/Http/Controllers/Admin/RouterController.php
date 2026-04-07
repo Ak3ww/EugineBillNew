@@ -404,27 +404,45 @@ class RouterController extends Controller
      */
     public function ping(Router $router)
     {
-        if (!$router->vpn_ip) return response()->json(['status' => 'offline']);
+        $targetIp = $router->vpn_ip;
         
+        // ✨ UPGRADE: Priority Socket Detective for VPN Tunnel
+        if ($targetIp) {
+            $connection = @fsockopen($targetIp, 8728, $errno, $errstr, 1);
+            if (is_resource($connection)) {
+                fclose($connection);
+                
+                // If it was pending, mark as linked now!
+                if ($router->vpn_status !== 'linked') {
+                    $router->update(['vpn_status' => 'linked']);
+                }
+
+                return response()->json([
+                    'status' => 'online',
+                    'latency' => 'OK (API)',
+                    'vpn_status' => 'linked'
+                ]);
+            }
+        }
+
+        // Fallback: Physical ICMP Ping
+        $target = $targetIp ?: $router->host;
         $output = [];
         $result = -1;
         
-        // Execute system ping
         if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
-            exec("ping -n 1 -w 1000 {$router->vpn_ip}", $output, $result);
+            exec("ping -n 1 -w 1000 {$target}", $output, $result);
         } else {
-            exec("ping -c 1 -W 1 {$router->vpn_ip}", $output, $result);
+            exec("ping -c 1 -W 1 {$target}", $output, $result);
         }
 
-        // AUTO-ACTIVATION: If ping succeeds and it was pending, mark as linked!
-        if ($result === 0 && $router->vpn_status === 'pending') {
+        if ($result === 0 && $router->vpn_status !== 'linked' && $targetIp) {
             $router->update(['vpn_status' => 'linked']);
-            Log::info("NAS Node {$router->name} [{$router->vpn_ip}] ACTIVATED via Heartbeat.");
         }
 
         return response()->json([
             'status' => $result === 0 ? 'online' : 'offline',
-            'latency' => $result === 0 ? 'OK' : 'TIMEOUT',
+            'latency' => $result === 0 ? 'OK (ICMP)' : 'TIMEOUT',
             'vpn_status' => $router->fresh()->vpn_status
         ]);
     }
