@@ -41,8 +41,15 @@ class MikrotikService
             return $this;
         }
 
+        // ✨ UPGRADE: VPN-Aware Routing (v24.90)
+        // If VPN is active, use the Tunnel IP instead of the physical Host IP
+        $targetHost = $router->host;
+        if ($router->vpn_ip && in_array($router->vpn_status, ['connected', 'linked', 'pending'])) {
+            $targetHost = $router->vpn_ip;
+        }
+
         return $this->connectWithConfig([
-            'host' => $router->host,
+            'host' => $targetHost,
             'username' => $router->username,
             'password' => $router->password,
             'port' => $router->port,
