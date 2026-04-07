@@ -67,18 +67,17 @@
                     </div>
 
                     <!-- Cancel / Back -->
-                    <div id="abort-container" class="pt-4">
-                        <a href="{{ route('admin.settings.mikrotik') }}" class="flex items-center justify-center gap-2 w-full py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-danger-rose transition-colors border border-dashed border-slate-200 rounded-2xl">
-                            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-                            {{ __('messages.abort_deployment') }}
+                    <div id="abort-container" class="animate-in fade-in slide-in-from-bottom-4 duration-700">
+                        <a href="{{ route('admin.settings.mikrotik') }}" class="flex items-center justify-center gap-3 w-full py-5 bg-slate-900/5 text-slate-400 text-[11px] font-black uppercase tracking-[0.2em] rounded-[1.5rem] border border-dashed border-slate-300 hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-all">
+                            <i data-lucide="x-circle" class="w-4 h-4"></i>
+                            CANCEL & BACK
                         </a>
                     </div>
-                    
-                    <!-- Finish / Success -->
-                    <div id="finish-container" class="pt-4 hidden animate-in zoom-in-95 duration-500">
-                        <a href="{{ route('admin.settings.mikrotik') }}" class="flex items-center justify-center gap-2 w-full py-5 bg-brand-indigo text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-brand-indigo/30 hover:scale-[1.02] active:scale-95 transition-all">
+
+                    <div id="finish-container" class="hidden animate-in zoom-in duration-1000">
+                        <a href="{{ route('admin.settings.mikrotik') }}" class="flex items-center justify-center gap-3 w-full py-5 bg-brand-indigo text-white text-[11px] font-black uppercase tracking-[0.2em] rounded-[1.5rem] shadow-xl shadow-brand-indigo/20 hover:scale-[1.05] active:scale-95 transition-all">
                             <i data-lucide="check-circle" class="w-4 h-4"></i>
-                            FINISH & BACK TO DASHBOARD
+                            DONE :: FINISHED
                         </a>
                     </div>
                     
@@ -305,9 +304,7 @@
                 window.dispatchEvent(new CustomEvent('toast', {
                     detail: { message: 'API Connection Successful! Routing via Tunnel.', type: 'success' }
                 }));
-                setTimeout(() => {
-                    window.location.href = '{{ route('admin.settings.mikrotik') }}';
-                }, 2000);
+                // (v24.95): Auto-redirect removed by popular demand. Use 'DONE' button to exit.
             } else {
                 window.dispatchEvent(new CustomEvent('toast', {
                     detail: { message: 'API Failed: ' + data.message, type: 'error' }
