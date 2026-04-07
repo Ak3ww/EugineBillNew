@@ -385,6 +385,18 @@ class RouterController extends Controller
     }
 
     /**
+     * Emergency Sync for all VPN secrets
+     */
+    public function syncAllVpn()
+    {
+        /** @var \App\Services\VpnService $vpn */
+        $vpn = app(\App\Services\VpnService::class);
+        $vpn->syncVpnSecrets();
+
+        return response()->json(['success' => true, 'message' => 'VPN secrets synchronized successfully!']);
+    }
+
+    /**
      * Update Global VPN/Mikrotik Settings (UI Driven)
      */
     public function updateSettings(Request $request)

@@ -177,6 +177,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::prefix('settings/mikrotik')->name('settings.mikrotik.')->group(function () {
             Route::get('/', [\App\Http\Controllers\Admin\RouterController::class, 'index'])->name('index');
             Route::post('/global-update', [\App\Http\Controllers\Admin\RouterController::class, 'updateSettings'])->name('update_global');
+            Route::post('/sync-all-vpn', [\App\Http\Controllers\Admin\RouterController::class, 'syncAllVpn'])->name('routers.sync_all_vpn');
             Route::get('/cleanup-manual', function() {
                 return view('admin.settings.clear-command');
             })->name('clearcommand');
