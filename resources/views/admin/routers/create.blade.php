@@ -204,22 +204,30 @@
             const pText = document.getElementById('protocol_text');
             const pIcon = document.getElementById('protocol_icon');
 
-            // Force ROS v7 to Public IP (Standard for WireGuard Auto)
+            // 🛡️ STRICT ROS v7 Enforcement (v24.105)
             if (ros === 'v7') {
-                document.querySelector('input[name="has_public_ip"][value="1"]').checked = true;
-                ipToggles.forEach(t => t.disabled = true);
+                const publicRadio = document.querySelector('input[name="has_public_ip"][value="1"]');
+                const privateRadio = document.querySelector('input[name="has_public_ip"][value="0"]');
+                
+                // If it was private, force to public to encourage Autopilot
+                if (privateRadio.checked) {
+                    publicRadio.checked = true;
+                }
+                
                 pPreview.classList.remove('hidden');
-                pText.innerHTML = 'System will Auto-Link via <span class="text-brand-indigo underline">WIREGUARD</span>';
-                pIcon.innerHTML = '<i data-lucide="zap" class="w-5 h-5"></i>';
+                pText.innerHTML = 'Mandatory Link via <span class="text-brand-indigo underline font-black">WIREGUARD</span> (Autopilot Ready)';
+                pIcon.innerHTML = '<i data-lucide="zap" class="w-5 h-5 text-brand-indigo"></i>';
+                pIcon.className = 'w-10 h-10 rounded-xl bg-brand-indigo/10 flex items-center justify-center text-brand-indigo';
             } else {
-                ipToggles.forEach(t => t.disabled = false);
                 pPreview.classList.remove('hidden');
                 if (hasPublic === '1') {
-                    pText.innerHTML = 'System will Auto-Link via <span class="text-emerald-500 underline">API_DIRECT</span>';
+                    pText.innerHTML = 'System will Auto-Link via <span class="text-emerald-500 underline font-black">L2TP_DIRECT</span>';
                     pIcon.innerHTML = '<i data-lucide="zap" class="w-5 h-5"></i>';
+                    pIcon.className = 'w-10 h-10 rounded-xl bg-success-emerald/10 flex items-center justify-center text-success-emerald';
                 } else {
-                    pText.innerHTML = 'Follow <span class="text-warning-amber underline">MANUAL_SCRIPT</span> on Save';
+                    pText.innerHTML = 'Follow <span class="text-warning-amber underline font-black">MANUAL_L2TP_SCRIPT</span> on Save';
                     pIcon.innerHTML = '<i data-lucide="terminal" class="w-5 h-5"></i>';
+                    pIcon.className = 'w-10 h-10 rounded-xl bg-warning-amber/10 flex items-center justify-center text-warning-amber';
                 }
             }
             lucide.createIcons();

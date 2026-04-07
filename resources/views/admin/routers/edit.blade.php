@@ -206,7 +206,54 @@
 </div>
 
 @push('scripts')
-<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const rosToggles = document.querySelectorAll('input[name="ros_version"]');
+        const ipToggles = document.querySelectorAll('input[name="has_public_ip"]');
+        
+        const updateMode = () => {
+            const ros = document.querySelector('input[name="ros_version"]:checked').value;
+            const hasPublic = document.querySelector('input[name="has_public_ip"]:checked').value;
+            const pPreview = document.getElementById('protocol_preview');
+            const pText = document.getElementById('protocol_text');
+            const pIcon = document.getElementById('protocol_icon');
+
+            // 🛡️ STRICT ROS v7 Enforcement (v24.105)
+            if (ros === 'v7') {
+                const publicRadio = document.querySelector('input[name="has_public_ip"][value="1"]');
+                const privateRadio = document.querySelector('input[name="has_public_ip"][value="0"]');
+                
+                if (privateRadio.checked) {
+                    publicRadio.checked = true;
+                }
+                
+                if(pPreview) {
+                    pPreview.classList.remove('hidden');
+                    pText.innerHTML = 'Mandatory Link via <span class="text-brand-indigo underline font-black">WIREGUARD</span> (Autopilot Ready)';
+                    pIcon.innerHTML = '<i data-lucide="zap" class="w-5 h-5 text-brand-indigo"></i>';
+                    pIcon.className = 'w-10 h-10 rounded-xl bg-brand-indigo/10 flex items-center justify-center text-brand-indigo';
+                }
+            } else {
+                if(pPreview) {
+                    pPreview.classList.remove('hidden');
+                    if (hasPublic === '1') {
+                        pText.innerHTML = 'System will Auto-Link via <span class="text-emerald-500 underline font-black">L2TP_DIRECT</span>';
+                        pIcon.innerHTML = '<i data-lucide="zap" class="w-5 h-5"></i>';
+                        pIcon.className = 'w-10 h-10 rounded-xl bg-success-emerald/10 flex items-center justify-center text-success-emerald';
+                    } else {
+                        pText.innerHTML = 'Follow <span class="text-warning-amber underline font-black">MANUAL_L2TP_SCRIPT</span> on Save';
+                        pIcon.innerHTML = '<i data-lucide="terminal" class="w-5 h-5"></i>';
+                        pIcon.className = 'w-10 h-10 rounded-xl bg-warning-amber/10 flex items-center justify-center text-warning-amber';
+                    }
+                }
+            }
+            lucide.createIcons();
+        };
+
+        rosToggles.forEach(t => t.addEventListener('change', updateMode));
+        ipToggles.forEach(t => t.addEventListener('change', updateMode));
+        updateMode();
+    });
+
     function submitConfig(btn) {
         const originalContent = btn.innerHTML;
         btn.disabled = true;

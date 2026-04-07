@@ -48,6 +48,9 @@ class RouterController extends Controller
         $validated['is_active'] = $request->has('is_active');
         $validated['has_public_ip'] = (int) $request->input('has_public_ip');
 
+        // 🛡️ PATEN WIREGUARD for v7 (v24.105)
+        $validated['vpn_protocol'] = ($validated['ros_version'] === 'v7') ? 'wireguard' : 'l2tp';
+
         $router = Router::create($validated);
 
         // 🔑 Auto-register NAS ke RADIUS database (tabel `nas`)
@@ -57,7 +60,7 @@ class RouterController extends Controller
             if ($radius->isEnabled()) {
                 $radiusSetting = \App\Models\IntegrationSetting::where('type', 'radius')->first();
                 $nasSecret = $radiusSetting ? ($radiusSetting->getConfig('nas_secret', 'testing123')) : 'testing123';
-                if ($radius->isEnabled()) { $radius->registerNas($validated['host'], $validated['name'], $nasSecret); }
+                $radius->registerNas($validated['host'], $validated['name'], $nasSecret);
             }
         } catch (\Exception $e) {
             \Illuminate\Support\Facades\Log::warning('Gagal register NAS ke RADIUS: ' . $e->getMessage());
@@ -67,11 +70,17 @@ class RouterController extends Controller
         try {
             $vpn = app(\App\Services\VpnService::class);
             $vpn->syncVpnSecrets();
+            
+            // If v7, prepare WireGuard keys immediately (Safe check)
+            if ($router->ros_version === 'v7') {
+                $vpn->syncWgConfig(); 
+            }
         } catch (\Exception $e) {
             \Illuminate\Support\Facades\Log::warning('Gagal sinkronisasi VPN secret instan: ' . $e->getMessage());
         }
 
-        return redirect()->route('admin.settings.mikrotik')->with('success', 'Router Mikrotik berhasil ditambahkan, didaftarkan ke RADIUS sebagai NAS, dan Otoritas VPN L2TP telah disiapkan.');
+        $protocolText = strtoupper($router->vpn_protocol);
+        return redirect()->route('admin.settings.mikrotik')->with('success', "Node <b>{$router->name}</b> added! Protocol: <b>{$protocolText}</b>. Network registered to RADIUS.");
     }
 
     public function edit(Router $router)
@@ -94,6 +103,9 @@ class RouterController extends Controller
         $validated['is_active'] = $request->has('is_active');
         $validated['has_public_ip'] = (int) $request->input('has_public_ip');
 
+        // 🛡️ PATEN WIREGUARD for v7 (v24.105)
+        $validated['vpn_protocol'] = ($validated['ros_version'] === 'v7') ? 'wireguard' : 'l2tp';
+
         if (empty($validated['password'])) {
             unset($validated['password']);
         }
@@ -112,7 +124,7 @@ class RouterController extends Controller
             \Illuminate\Support\Facades\Log::warning('Gagal update NAS di RADIUS: ' . $e->getMessage());
         }
 
-        return redirect()->route('admin.settings.mikrotik')->with('success', 'Router NAS berhasil diperbarui.');
+        return redirect()->route('admin.settings.mikrotik')->with('success', "Node <b>{$router->name}</b> configuration updated. Protocol enforced: <b>" . strtoupper($router->vpn_protocol) . "</b>.");
     }
 
     public function destroy(Router $router)
@@ -330,13 +342,25 @@ class RouterController extends Controller
             $vpn = app(\App\Services\VpnService::class);
             $vpn->provision($router);
 
+            // Re-fetch to get updated status/details
+            $router->refresh();
+
+            $isAutopilot = $router->vpn_status === 'linked';
             $isManual = ($router->ros_version === 'v6' && !$router->has_public_ip);
+
+            $message = "Provisioning successful!";
+            if ($isAutopilot) {
+                $message = "AUTOPILOT_ACTIVE: Node is now linked via " . strtoupper($router->vpn_protocol) . ". No manual action required.";
+            } elseif ($isManual) {
+                $message = "Manual Setup Script Generated! Please apply in Mikrotik Terminal.";
+            }
 
             return response()->json([
                 'success' => true,
-                'message' => $isManual ? "Manual Setup Script Generated!" : "Provisioning successful! Router is now linked via {$router->vpn_protocol}.",
+                'message' => $message,
                 'protocol' => $router->vpn_protocol,
                 'is_manual' => $isManual,
+                'is_autopilot' => $isAutopilot,
                 'script' => $isManual ? $vpn->generateMikrotikScript($router) : null
             ]);
 
