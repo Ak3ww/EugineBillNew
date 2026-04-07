@@ -374,6 +374,10 @@ class RouterController extends Controller
     {
         /** @var \App\Services\VpnService $vpn */
         $vpn = app(\App\Services\VpnService::class);
+        
+        // 🚀 FORCE SYNC: Ensure chap-secrets matches the DB BEFORE showing the script
+        $vpn->syncVpnSecrets();
+        
         $script = $vpn->generateMikrotikScript($router);
         $masterScript = $vpn->generateMasterSetupScript($router);
 

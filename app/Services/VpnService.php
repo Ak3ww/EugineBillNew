@@ -354,7 +354,7 @@ class VpnService
                 'cmd' => "/system identity set name=\"$identity\""
             ],
             [
-                'tip' => __('messages.vpn_step_2_tip', [], 'id') ?: "Konfigurasi IPsec dan L2TP Client",
+                'tip' => "🔑 PENTING: Gunakan Password: " . ($pass ?? 'EB-SECRET') . " | Konfigurasi IPsec dan L2TP Client",
                 'cmd' => $script
             ],
             [
