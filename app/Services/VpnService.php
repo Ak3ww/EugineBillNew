@@ -346,17 +346,17 @@ class VpnService
         $identity = "EB-" . strtoupper(Str::slug($router->name));
         $comment = "Managed by EugineBill [$nasUid] - $router->name";
 
-        // Final clean, resilient one-liner for Mikrotik v6
+        // Final clean, resilient one-liner for Mikrotik v6 (v24.81 - Relaxed Auth)
         $script = "/interface l2tp-client remove [find name=\"l2tp-euginebill\"]; ";
-        $script .= "/interface l2tp-client add name=\"l2tp-euginebill\" connect-to=\"{$vpsIp}\" user=\"node_{$router->id}\" password=\"{$pass}\" allow=mschap2 use-ipsec=yes ipsec-secret=\"{$ipsecPsk}\" keepalive-timeout=disabled use-peer-dns=no dial-on-demand=no disabled=no comment=\"Managed by EugineBill [NODE]\"";
+        $script .= "/interface l2tp-client add name=\"l2tp-euginebill\" connect-to=\"{$vpsIp}\" user=\"node_{$router->id}\" password=\"{$pass}\" allow=mschap2,mschap1,chap use-ipsec=yes ipsec-secret=\"{$ipsecPsk}\" keepalive-timeout=disabled use-peer-dns=no dial-on-demand=no disabled=no comment=\"Managed by EugineBill [NODE]\"";
 
         return [
             [
-                'tip' => __('messages.vpn_step_1_tip', [], 'id') ?: "Ubah Nama Router Anda",
+                'tip' => "🔑 L2TP_PSK: " . $ipsecPsk . " | " . (__('messages.vpn_step_1_tip', [], 'id') ?: "Ubah Nama Router Anda"),
                 'cmd' => "/system identity set name=\"$identity\""
             ],
             [
-                'tip' => "🔑 PENTING: Gunakan Password: " . ($pass ?? 'EB-SECRET') . " | Konfigurasi IPsec dan L2TP Client",
+                'tip' => "🔑 PENTING (Password: " . ($pass ?? 'EB-SECRET') . ") | Konfigurasi IPsec dan L2TP Client",
                 'cmd' => $script
             ],
             [
