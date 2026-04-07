@@ -357,12 +357,12 @@ class VpnService
                 'cmd' => "/ppp aaa set use-radius=yes interim-update=2m"
             ],
             [
-                'tip' => __('messages.vpn_step_5_tip', [], 'id') ?: "Buka Akses API Mikrotik untuk Dashboard",
-                'cmd' => "/ip service set api address=192.168.42.1 port=8728 disabled=no"
+                'tip' => "Buka Akses API Mikrotik untuk Dashboard",
+                'cmd' => "/ip service set api address=\"\" port=8728 disabled=no"
             ],
             [
                 'tip' => "Firewall Security: Izinkan Dashboard memanggil API melalui jalur VPN.",
-                'cmd' => "/ip firewall filter add chain=input protocol=tcp dst-port=8728,8729 src-address=192.168.0.0/16 comment=\"Managed by EugineBill [API]\""
+                'cmd' => "/ip firewall filter add chain=input protocol=tcp dst-port=8728,8729 src-address=192.168.0.0/16 comment=\"Managed by EugineBill [API]\" place-before=0"
             ],
             [
                 'tip' => "Isolir System: Rule untuk memutus koneksi internet pelanggan yang menunggak secara otomatis.",
