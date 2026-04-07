@@ -35,6 +35,14 @@
                             <div class="absolute inset-y-0 left-0 bg-brand-indigo animate-[shimmer_2s_infinite] w-1/3 rounded-full"></div>
                         </div>
                         <p id="sentinel-status-text" class="text-[11px] text-slate-400 font-medium italic">{{ __('messages.sentinel_listening') }}</p>
+                        
+                        <!-- MANUAL PULSE KNOCK (v24.71) -->
+                        <div class="pt-2">
+                             <button type="button" onclick="manualPulseKnock(this)" class="w-full py-3 bg-brand-indigo/5 border border-brand-indigo/20 text-brand-indigo rounded-xl text-[9px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-brand-indigo hover:text-white transition-all group">
+                                <i data-lucide="activity" class="w-3.5 h-3.5 group-hover:animate-pulse"></i>
+                                MANUAL_PULSE_KNOCK
+                             </button>
+                        </div>
                     </div>
 
                     <hr class="border-slate-100">
@@ -170,6 +178,38 @@
                 lucide.createIcons();
             }, 2000);
         });
+    }
+
+    function manualPulseKnock(btn) {
+        const originalContent = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<div class="w-3.5 h-3.5 border-2 border-brand-indigo/30 border-t-brand-indigo rounded-full animate-spin"></div> SEARCHING_PULSE';
+        
+        fetch('{{ route('admin.settings.mikrotik.routers.ping', $router->id) }}')
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'online') {
+                    window.dispatchEvent(new CustomEvent('toast', {
+                        detail: { message: '✅ PULSE_FOUND: Router is breathing via VPN!', type: 'success' }
+                    }));
+                    // The Sentinel Loop (checkInterval) will automatically catch the 'linked' status
+                    // and trigger the UI transition on its next tick (within 3 seconds).
+                } else {
+                    window.dispatchEvent(new CustomEvent('toast', {
+                        detail: { message: '🚨 SILENCE: No response at {{ $router->vpn_ip ?: "42.10" }}:8728', type: 'danger' }
+                    }));
+                }
+            })
+            .catch(err => {
+                window.dispatchEvent(new CustomEvent('toast', {
+                    detail: { message: '🚨 TELEMETRY_FAILURE: Network error.', type: 'danger' }
+                }));
+            })
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerHTML = originalContent;
+                lucide.createIcons();
+            });
     }
 
     // Live Connection Watcher (Sentinel Loop)
