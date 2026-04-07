@@ -27,6 +27,20 @@ class Router extends Model
     ];
 
     /**
+     * UNIFIED CREDENTIALS: Get the persistent VPN secret.
+     * Generates one if missing to ensure stability across clicks.
+     */
+    public function getVpnPasswordAttribute()
+    {
+        if (!$this->vpn_secret) {
+            $secret = 'EB-' . \Illuminate\Support\Str::random(12);
+            $this->forceFill(['vpn_secret' => $secret])->saveQuietly();
+            return $secret;
+        }
+        return $this->vpn_secret;
+    }
+
+    /**
      * AUTO-SYNC TRIGGER: Every save or delete will update the VPN book.
      */
     protected static function booted()

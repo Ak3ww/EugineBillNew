@@ -141,8 +141,8 @@ class VpnService
     protected function provisionL2tp(Router $router, $tunnelIp)
     {
         $username = "node_" . $router->id;
-        $existingDetails = $router->vpn_details;
-        $password = $existingDetails['password'] ?? Str::random(16);
+        // The unified password is now managed by the model itself (EB-XXXX format)
+        $password = $router->vpn_password;
 
         // Branch: Auto-Push vs Manual Script
         if ($router->has_public_ip) {
@@ -158,7 +158,7 @@ class VpnService
         $router->update([
             'vpn_protocol' => 'l2tp',
             'vpn_ip' => $tunnelIp,
-            'vpn_status' => 'pending', // Always start as pending until first phone-home
+            'vpn_status' => 'pending', 
             'vpn_details' => [
                 'username' => $username,
                 'password' => $password,
@@ -166,12 +166,12 @@ class VpnService
             ]
         ]);
 
-        // Register to RADIUS (The most important part!)
+        // Register to RADIUS if enabled
         if ($this->radius->isEnabled()) {
             $this->radius->createUser($username, $password);
         }
 
-        // Sync local secrets as fallback
+        // Always sync the local book as well
         $this->syncVpnSecrets();
 
         return true;
