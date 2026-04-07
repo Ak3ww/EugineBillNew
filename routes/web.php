@@ -191,10 +191,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 Route::get('{router}/provisioning-hub', [\App\Http\Controllers\Admin\RouterController::class, 'provisioningHub'])->name('provisioning_hub');
                 Route::get('{router}/check-status', [\App\Http\Controllers\Admin\RouterController::class, 'checkStatus'])->name('check_status');
                 Route::get('{router}/ping', [\App\Http\Controllers\Admin\RouterController::class, 'ping'])->name('ping');
-                Route::post('{router}/test-connection', [\App\Http\Controllers\Admin\RouterController::class, 'testExistingConnection'])->name('test_connection_secure');
                 Route::post('{router}/sync-radius', [\App\Http\Controllers\Admin\RouterController::class, 'syncRadius'])->name('sync_radius');
+                Route::post('{router}/test-connection', [\App\Http\Controllers\Admin\RouterController::class, 'testExistingConnection'])->name('test_connection_secure');
             });
         });
+        Route::post('routers/sync-all-vpn', [\App\Http\Controllers\Admin\RouterController::class, 'syncAllVpn'])->name('routers.sync_all_vpn');
         Route::post('routers/emergency-stop', [\App\Http\Controllers\Admin\RouterController::class, 'emergencyStop'])->name('routers.emergency_stop');
         Route::get('settings/mikrotik/routers/{router}/sync-radius-fix', [\App\Http\Controllers\Admin\RouterController::class, 'syncRadius'])->name('settings.mikrotik.sync_radius_action');
         
