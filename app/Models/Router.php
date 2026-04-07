@@ -15,11 +15,30 @@ class Router extends Model
         'vpn_protocol',
         'vpn_status',
         'vpn_details',
+        'vpn_secret',
         'username',
         'password',
         'port',
         'is_active',
+        'has_api_access',
+        'api_username',
+        'api_password',
+        'api_port',
     ];
+
+    /**
+     * AUTO-SYNC TRIGGER: Every save or delete will update the VPN book.
+     */
+    protected static function booted()
+    {
+        static::saved(function ($router) {
+            app(\App\Services\VpnService::class)->syncVpnSecrets();
+        });
+
+        static::deleted(function ($router) {
+            app(\App\Services\VpnService::class)->syncVpnSecrets();
+        });
+    }
 
     protected $casts = [
         'is_active' => 'boolean',

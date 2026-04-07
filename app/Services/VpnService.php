@@ -184,8 +184,10 @@ class VpnService
             
             // PERMANENT FIX: Save the vpn secret if missing, so it never changes again
             if (!$router->vpn_secret) {
-                $router->vpn_secret = 'EB-' . Str::random(12);
-                $router->save();
+                // Use saveQuietly to avoid recursion with the Model Hook
+                $router->forceFill([
+                    'vpn_secret' => 'EB-' . \Illuminate\Support\Str::random(12)
+                ])->saveQuietly();
             }
             
             $pass = $router->vpn_secret;
