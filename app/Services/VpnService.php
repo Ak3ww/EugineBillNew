@@ -185,7 +185,7 @@ class VpnService
         // JALA TOTAL: Include ALL routers in the database to ensure no node is left behind
         $routers = Router::all();
         $chapFile = base_path('vpn/l2tp/chap-secrets');
-        $content = "# client\tserver\tsecret\tIP addresses\n";
+        $content = "# client\tserver\tsecret\tIP addresses (v24.58)\n";
         
         // Always include default user
         $defaultUser = env('VPN_USER', 'euginedefault');
@@ -421,13 +421,24 @@ class VpnService
     }
 
     /**
-     * Restart Docker Container (Physical trigger)
+     * Physical check via ICMP (Third-layer fallback)
      */
-    protected function restartVpnContainer()
+    protected function ping($ip)
     {
-        if (app()->environment('production')) {
-            shell_exec('docker restart euginebill-vpn 2>&1');
-        }
+        if (!$ip) return false;
+        $cmd = PHP_OS_FAMILY === 'Windows' ? "ping -n 1 -w 500 $ip" : "ping -c 1 -W 1 $ip";
+        exec($cmd, $output, $result);
+        return $result === 0;
+    }
+
+    /**
+     * Log failure (Internal error tracking)
+     */
+    protected function logFailure($router, $message, $exception = null)
+    {
+        \Illuminate\Support\Facades\Log::error("VPN Service Error [$router->id]: $message", [
+            'exception' => $exception ? $exception->getMessage() : null
+        ]);
     }
 
     /**
