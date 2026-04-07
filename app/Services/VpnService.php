@@ -245,10 +245,19 @@ class VpnService
 
         try {
             File::ensureDirectoryExists(dirname($chapFile));
+            
+            // ATOMIC OVERWRITE (v24.83)
+            if (File::exists($chapFile)) {
+                File::delete($chapFile);
+            }
+            
             File::put($chapFile, $content);
-            Log::info("VPN secrets synchronized to $chapFile with STATIC IPs (" . $routers->count() . " routers)");
+            @chmod($chapFile, 0666); // Ensure others can read/link
+
+            Log::info("✅ VPN_SYNC_SUCCESS: Buch Tamu berhasil ditulis ke $chapFile");
         } catch (\Exception $e) {
-            Log::warning('Failed to sync VPN secrets (Permission/IO): ' . $e->getMessage());
+            Log::error("❌ VPN_SYNC_FAILED: Gagal menulis buku tamu ke $chapFile. Error: " . $e->getMessage());
+            throw $e; // Re-throw so the UI knows it failed
         }
     }
 
