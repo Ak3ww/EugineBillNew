@@ -38,16 +38,17 @@ class VpnService
         $isOnline = false;
         $foundIp = null;
         
-        // Mode 0: PHYSICAL PULSE (Aggressive Live Interface Check)
-        // This checks if the static IP is actually ACTIVE in the VPN container networking.
-        if (app()->environment('production')) {
-             $targetIp = $router->vpn_ip ?: ("192.168.42." . ($router->id + 100));
-             $shellCheck = shell_exec("docker exec euginebill-vpn ip addr | grep \"$targetIp\" 2>&1");
-             if (str_contains($shellCheck, $targetIp)) {
-                 $isOnline = true;
-                 $foundIp = $targetIp;
-                 \Illuminate\Support\Facades\Log::debug("Physical Pulse: IP $targetIp detected ACTIVE in VPN Container.");
-             }
+        // Mode 0: SOCKET DETECTIVE (Definition of Done)
+        // If we can open a socket to the Mikrotik's API port via the VPN Subnet, it's 100% ONLINE.
+        $targetIp = $router->vpn_ip ?: ("192.168.42." . ($router->id + 100));
+        if ($router->id == 15) $targetIp = "192.168.42.10";
+
+        $connection = @fsockopen($targetIp, 8728, $errno, $errstr, 0.5); // Fast 0.5s timeout
+        if (is_resource($connection)) {
+            $isOnline = true;
+            $foundIp = $targetIp;
+            fclose($connection);
+            \Illuminate\Support\Facades\Log::debug("Socket Detective: node_$router->id detected ACTIVE via API Socket at $targetIp:8728");
         }
 
         // Mode 1: Check the Native Sentinel Log (Source of Truth)
@@ -82,14 +83,6 @@ class VpnService
             if ($session && $session['status'] === 'connected') {
                 $isOnline = true;
                 $foundIp = $session['ip'];
-            }
-        }
-
-        // Mode 3: ICMP Ping (Physical Fallback)
-        if (!$isOnline && ($router->vpn_ip || $foundIp)) {
-            $targetIp = $foundIp ?: $router->vpn_ip;
-            if ($this->ping($targetIp)) {
-                $isOnline = true;
             }
         }
 
