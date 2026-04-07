@@ -44,14 +44,15 @@ echo "🛡️ [SENTINEL] Mengaktifkan Mata-Mata Pulsa Secara Instan..."
 # FORWARDING FIX
 echo 1 > /proc/sys/net/ipv4/ip_forward || true
 
-# INJECT LOGGING INTO EXISTING HOOKS (Pulse Sentinel v24.73)
+# INJECT LOGGING INTO EXISTING HOOKS (Pulse Sentinel v24.86 - IDENTITY_SAFE)
 if [ -f /etc/ppp/ip-up ]; then
     echo "🛡️ [SENTINEL] Menyisipkan mata-mata PULSE ke ip-up..."
-    sed -i '2i STAMP=$(date "+%Y-%m-%d %H:%M:%S")\necho "[$STAMP] CONNECT $6 $5 ($1)" >> /etc/ppp/custom/vpn-status.log\ntouch "/etc/ppp/custom/$6.pulse"' /etc/ppp/ip-up
+    # We use $PEERNAME because $6 (ipparam) can be empty. $PEERNAME is always the login username.
+    sed -i '2i STAMP=$(date "+%Y-%m-%d %H:%M:%S")\necho "[$STAMP] CONNECT $PEERNAME $5 ($1)" >> /etc/ppp/custom/vpn-status.log\ntouch "/etc/ppp/custom/$PEERNAME.pulse"' /etc/ppp/ip-up
 fi
 if [ -f /etc/ppp/ip-down ]; then
     echo "🛡️ [SENTINEL] Menyisipkan mata-mata PULSE ke ip-down..."
-    sed -i '2i STAMP=$(date "+%Y-%m-%d %H:%M:%S")\necho "[$STAMP] DISCONNECT $6" >> /etc/ppp/custom/vpn-status.log\nrm -f "/etc/ppp/custom/$6.pulse"' /etc/ppp/ip-down
+    sed -i '2i STAMP=$(date "+%Y-%m-%d %H:%M:%S")\necho "[$STAMP] DISCONNECT $PEERNAME" >> /etc/ppp/custom/vpn-status.log\nrm -f "/etc/ppp/custom/$PEERNAME.pulse"' /etc/ppp/ip-down
 fi
 
 chmod 777 /etc/ppp/custom/ || true
