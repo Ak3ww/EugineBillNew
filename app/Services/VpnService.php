@@ -37,9 +37,21 @@ class VpnService
         $statusLog = base_path('vpn/l2tp/vpn-status.log');
         $isOnline = false;
         $foundIp = null;
+        
+        // Mode 0: PHYSICAL PULSE (Aggressive Live Interface Check)
+        // This checks if the static IP is actually ACTIVE in the VPN container networking.
+        if (app()->environment('production')) {
+             $targetIp = $router->vpn_ip ?: ("192.168.42." . ($router->id + 100));
+             $shellCheck = shell_exec("docker exec euginebill-vpn ip addr | grep \"$targetIp\" 2>&1");
+             if (str_contains($shellCheck, $targetIp)) {
+                 $isOnline = true;
+                 $foundIp = $targetIp;
+                 \Illuminate\Support\Facades\Log::debug("Physical Pulse: IP $targetIp detected ACTIVE in VPN Container.");
+             }
+        }
 
         // Mode 1: Check the Native Sentinel Log (Source of Truth)
-        if (\Illuminate\Support\Facades\File::exists($statusLog)) {
+        if (!$isOnline && \Illuminate\Support\Facades\File::exists($statusLog)) {
             try {
                 $content = \Illuminate\Support\Facades\File::get($statusLog);
                 $lines = explode("\n", $content);
@@ -62,9 +74,6 @@ class VpnService
             } catch (\Exception $e) {
                 \Illuminate\Support\Facades\Log::warning("Sentinel Log Read Error: " . $e->getMessage());
             }
-        } else {
-             // CRITICAL: Log if the file is missing inside the container!
-             \Illuminate\Support\Facades\Log::debug("Sentinel Log MISSING at: $statusLog");
         }
 
         // Mode 2: RADIUS Fallback (Formal Heartbeat)
