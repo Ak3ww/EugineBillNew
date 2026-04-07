@@ -40,27 +40,31 @@ class VpnService
 
         // Mode 1: Check the Native Sentinel Log (Source of Truth)
         if (\Illuminate\Support\Facades\File::exists($statusLog)) {
-            $content = \Illuminate\Support\Facades\File::get($statusLog);
-            $lines = explode("\n", $content);
-            $recentLogs = array_filter(array_reverse($lines));
+            try {
+                $content = \Illuminate\Support\Facades\File::get($statusLog);
+                $lines = explode("\n", $content);
+                $recentLogs = array_filter(array_reverse($lines));
 
-            foreach ($recentLogs as $line) {
-                // Example: [TIMESTAMP] CONNECT node_15 192.168.42.10 (ppp0)
-                if (str_contains($line, $username)) {
-                    if (str_contains($line, 'CONNECT')) {
-                        $isOnline = true;
-                        
-                        // Extract IP via Regex for absolute precision
-                        if (preg_match('/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})/', $line, $matches)) {
-                            $foundIp = $matches[1];
+                foreach ($recentLogs as $line) {
+                    if (str_contains($line, $username)) {
+                        if (str_contains($line, 'CONNECT')) {
+                            $isOnline = true;
+                            if (preg_match('/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})/', $line, $matches)) {
+                                $foundIp = $matches[1];
+                            }
+                            break; 
+                        } elseif (str_contains($line, 'DISCONNECT')) {
+                            $isOnline = false;
+                            break;
                         }
-                        break; 
-                    } elseif (str_contains($line, 'DISCONNECT')) {
-                        $isOnline = false;
-                        break;
                     }
                 }
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::warning("Sentinel Log Read Error: " . $e->getMessage());
             }
+        } else {
+             // CRITICAL: Log if the file is missing inside the container!
+             \Illuminate\Support\Facades\Log::debug("Sentinel Log MISSING at: $statusLog");
         }
 
         // Mode 2: RADIUS Fallback (Formal Heartbeat)
