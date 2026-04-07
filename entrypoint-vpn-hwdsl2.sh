@@ -26,20 +26,15 @@ EOW
     chmod +x /usr/sbin/pppd
 fi
 
-# 3. ATOMIC SYNC (v24.76)
-# We link the custom secrets to the system path.
-if [ -f /etc/ppp/custom/chap-secrets ]; then
-    echo "🛠️ [DEBUG] Mengaktifkan Jembatan Buku Tamu (Atomic Link)..."
-    ln -sf /etc/ppp/custom/chap-secrets /etc/ppp/chap-secrets
-fi
-
-# BACKGROUND WATCHDOG (Failsafe)
+# 3. ATOMIC SYNC WATCHDOG (v24.82)
+# We ensure the bridge is ALWAYS active, even if the source file arrives late.
 (
     while true; do
-        if [ ! -L /etc/ppp/chap-secrets ] && [ -f /etc/ppp/custom/chap-secrets ]; then
+        if [ -f /etc/ppp/custom/chap-secrets ]; then
+            # Re-link every 5 seconds to ensure absolute synchronization
             ln -sf /etc/ppp/custom/chap-secrets /etc/ppp/chap-secrets
         fi
-        sleep 10
+        sleep 5
     done
 ) &
 
