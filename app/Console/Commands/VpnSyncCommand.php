@@ -28,7 +28,7 @@ class VpnSyncCommand extends Command
      */
     public function handle(VpnService $vpnService)
     {
-        $this->info('🚀 Initiating Aggressive VPN Secrets Sync (v24.50)...');
+        $this->info('🚀 Initiating Aggressive VPN Secrets Sync (v24.59 - LATEST)...');
         
         try {
             $vpnService->syncVpnSecrets();

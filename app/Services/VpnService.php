@@ -421,6 +421,16 @@ class VpnService
     }
 
     /**
+     * Restart Docker Container (Physical trigger)
+     */
+    protected function restartVpnContainer()
+    {
+        if (app()->environment('production')) {
+            shell_exec('docker restart euginebill-vpn 2>&1');
+        }
+    }
+
+    /**
      * Physical check via ICMP (Third-layer fallback)
      */
     protected function ping($ip)

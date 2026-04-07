@@ -74,6 +74,24 @@ class RadiusService
         ];
     }
 
+    /**
+     * Check if a specific user is currently online in RADIUS
+     */
+    public function isUserOnline($username)
+    {
+        if (!$this->enabled) return false;
+
+        try {
+            return DB::connection($this->connection)->table('radacct')
+                ->where('username', $username)
+                ->whereNull('acctstoptime')
+                ->exists();
+        } catch (\Exception $e) {
+            Log::error('RADIUS isUserOnline failed: ' . $e->getMessage());
+            return false;
+        }
+    }
+
     public function getNasSecret()
     {
         return $this->nasSecret;
