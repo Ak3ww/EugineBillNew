@@ -43,24 +43,23 @@ fi
     done
 ) &
 
-# 4. BACKGROUND SENTINEL INJECTOR (Delayed for safety)
-(
-    echo "🛠️ [DEBUG] Sentinel mata-mata akan aktif dalam 15 detik..."
-    sleep 15
-    
-    # FORWARDING FIX
-    echo 1 > /proc/sys/net/ipv4/ip_forward || true
-    
-    # INJECT LOGGING INTO EXISTING HOOKS (Pulse Sentinel v24.73)
-    if [ -f /etc/ppp/ip-up ]; then
-        echo "🛡️ [SENTINEL] Menyisipkan mata-mata PULSE ke ip-up..."
-        sed -i '2i STAMP=$(date "+%Y-%m-%d %H:%M:%S")\necho "[$STAMP] CONNECT $6 $5 ($1)" >> /etc/ppp/custom/vpn-status.log\ntouch "/etc/ppp/custom/$6.pulse"' /etc/ppp/ip-up
-    fi
-    if [ -f /etc/ppp/ip-down ]; then
-        echo "🛡️ [SENTINEL] Menyisipkan mata-mata PULSE ke ip-down..."
-        sed -i '2i STAMP=$(date "+%Y-%m-%d %H:%M:%S")\necho "[$STAMP] DISCONNECT $6" >> /etc/ppp/custom/vpn-status.log\nrm -f "/etc/ppp/custom/$6.pulse"' /etc/ppp/ip-down
-    fi
-) &
+# 4. SENTINEL INJECTOR (v24.77 - INSTANT PULSE)
+echo "🛡️ [SENTINEL] Mengaktifkan Mata-Mata Pulsa Secara Instan..."
+
+# FORWARDING FIX
+echo 1 > /proc/sys/net/ipv4/ip_forward || true
+
+# INJECT LOGGING INTO EXISTING HOOKS (Pulse Sentinel v24.73)
+if [ -f /etc/ppp/ip-up ]; then
+    echo "🛡️ [SENTINEL] Menyisipkan mata-mata PULSE ke ip-up..."
+    sed -i '2i STAMP=$(date "+%Y-%m-%d %H:%M:%S")\necho "[$STAMP] CONNECT $6 $5 ($1)" >> /etc/ppp/custom/vpn-status.log\ntouch "/etc/ppp/custom/$6.pulse"' /etc/ppp/ip-up
+fi
+if [ -f /etc/ppp/ip-down ]; then
+    echo "🛡️ [SENTINEL] Menyisipkan mata-mata PULSE ke ip-down..."
+    sed -i '2i STAMP=$(date "+%Y-%m-%d %H:%M:%S")\necho "[$STAMP] DISCONNECT $6" >> /etc/ppp/custom/vpn-status.log\nrm -f "/etc/ppp/custom/$6.pulse"' /etc/ppp/ip-down
+fi
+
+chmod 777 /etc/ppp/custom/ || true
 
 # 5. Handover to original hwdsl2 entrypoint
 export VPN_USER=${VPN_USER:-euginedefault}

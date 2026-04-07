@@ -38,9 +38,9 @@
                         
                         <!-- MANUAL PULSE KNOCK (v24.71) -->
                         <div class="pt-2 flex flex-col gap-2">
-                             <button type="button" onclick="manualPulseKnock(this)" class="w-full py-3 bg-brand-indigo/5 border border-brand-indigo/20 text-brand-indigo rounded-xl text-[9px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-brand-indigo hover:text-white transition-all group">
-                                <i data-lucide="activity" class="w-3.5 h-3.5 group-hover:animate-pulse"></i>
-                                MANUAL_PULSE_KNOCK
+                             <button type="button" onclick="manualPulseKnock(this)" class="w-full py-4 bg-brand-indigo text-white rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] flex items-center justify-center gap-3 hover:bg-brand-indigo/90 hover:scale-[1.02] active:scale-95 transition-all shadow-xl shadow-brand-indigo/20 group">
+                                <i data-lucide="zap" class="w-4 h-4 fill-current group-hover:animate-pulse"></i>
+                                FORCE_HEARTBEAT_CHECK
                              </button>
                              <button type="button" onclick="forceResync(this)" class="w-full py-2 bg-slate-900/5 border border-slate-900/10 text-slate-400 rounded-lg text-[8px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-slate-900 hover:text-white transition-all">
                                 <i data-lucide="refresh-cw" class="w-2.5 h-2.5"></i>
