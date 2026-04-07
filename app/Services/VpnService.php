@@ -33,40 +33,53 @@ class VpnService
 
     public function checkProvisioningStatus(Router $router)
     {
-        $details = $router->vpn_details;
-        $username = $details['username'] ?? null;
-        $vpnIp = $router->vpn_ip;
-        
-        if (!$username) return ['status' => 'waiting', 'ip' => null];
+        $username = "node_" . $router->id;
+        $statusLog = base_path('vpn/l2tp/vpn-status.log');
+        $isOnline = false;
+        $foundIp = null;
 
-        // 1. Try RADIUS first (The most formal way)
-        $session = $this->radius->isEnabled() ? $this->radius->getLatestVpnSession($username) : null;
-        
-        if ($session && $session['status'] === 'connected') {
-            return $session;
-        }
+        // Mode 1: Check the Smart Hijacker Log (Internal Truth)
+        if (\Illuminate\Support\Facades\File::exists($statusLog)) {
+            $content = \Illuminate\Support\Facades\File::get($statusLog);
+            $lines = explode("\n", $content);
+            $recentLogs = array_filter(array_reverse($lines));
 
-        // 2. Fallback: Fast ICMP Ping (The most practical way for L2TP)
-        // If the tunnel IP responds, the tunnel IS established!
-        if ($vpnIp) {
-            $output = [];
-            $result = -1;
-            if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
-                exec("ping -n 1 -w 500 $vpnIp", $output, $result);
-            } else {
-                exec("ping -c 1 -W 1 $vpnIp", $output, $result);
-            }
-
-            if ($result === 0) {
-                return [
-                    'status' => 'connected',
-                    'ip' => $vpnIp,
-                    'method' => 'icmp_pulse'
-                ];
+            foreach ($recentLogs as $line) {
+                if (str_contains($line, $username)) {
+                    if (str_contains($line, 'CONNECT')) {
+                        $isOnline = true;
+                        $parts = explode(' ', trim($line));
+                        $foundIp = end($parts);
+                    }
+                    break;
+                }
             }
         }
 
-        return ['status' => 'waiting', 'ip' => null];
+        // Mode 2: RADIUS Fallback
+        if (!$isOnline) {
+            $isOnline = $this->radius->isUserOnline($username);
+        }
+
+        // Mode 3: ICMP Fallback
+        if (!$isOnline && $router->vpn_ip) {
+            $isOnline = $this->ping($router->vpn_ip);
+        }
+
+        if ($isOnline) {
+            $updateData = ['vpn_status' => 'linked'];
+            if ($foundIp && filter_var($foundIp, FILTER_VALIDATE_IP)) {
+                $updateData['vpn_ip'] = $foundIp;
+            }
+            $router->update($updateData);
+            return [
+                'status' => 'connected', 
+                'ip' => $router->vpn_ip,
+                'mode' => $foundIp ? 'smart_hijacker' : 'fallback'
+            ];
+        }
+
+        return ['status' => 'waiting'];
     }
 
     /**
