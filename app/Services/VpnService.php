@@ -13,7 +13,7 @@ class VpnService
     protected $vpsPublicIp;
     protected $vpsWgPublicKey;
     protected $radius;
-    protected $baseSubnet = '192.168.100';
+    protected $baseSubnet = '192.168.42';
 
     public function __construct(RadiusService $radius)
     {
@@ -38,48 +38,61 @@ class VpnService
         $isOnline = false;
         $foundIp = null;
 
-        // Mode 1: Check the Smart Hijacker Log (Internal Truth)
+        // Mode 1: Check the Native Sentinel Log (Source of Truth)
         if (\Illuminate\Support\Facades\File::exists($statusLog)) {
             $content = \Illuminate\Support\Facades\File::get($statusLog);
             $lines = explode("\n", $content);
             $recentLogs = array_filter(array_reverse($lines));
 
             foreach ($recentLogs as $line) {
+                // Example: [TIMESTAMP] CONNECT node_15 192.168.42.10 (ppp0)
                 if (str_contains($line, $username)) {
                     if (str_contains($line, 'CONNECT')) {
                         $isOnline = true;
-                        $parts = explode(' ', trim($line));
-                        $foundIp = end($parts);
+                        
+                        // Extract IP via Regex for absolute precision
+                        if (preg_match('/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})/', $line, $matches)) {
+                            $foundIp = $matches[1];
+                        }
+                        break; 
+                    } elseif (str_contains($line, 'DISCONNECT')) {
+                        $isOnline = false;
+                        break;
                     }
-                    break;
                 }
             }
         }
 
-        // Mode 2: RADIUS Fallback
-        if (!$isOnline) {
-            $isOnline = $this->radius->isUserOnline($username);
-        }
-
-        // Mode 3: ICMP Fallback
-        if (!$isOnline && $router->vpn_ip) {
-            $isOnline = $this->ping($router->vpn_ip);
-        }
-
-        if ($isOnline) {
-            $updateData = ['vpn_status' => 'linked'];
-            if ($foundIp && filter_var($foundIp, FILTER_VALIDATE_IP)) {
-                $updateData['vpn_ip'] = $foundIp;
+        // Mode 2: RADIUS Fallback (Formal Heartbeat)
+        if (!$isOnline && $this->radius->isEnabled()) {
+            $session = $this->radius->getLatestVpnSession($username);
+            if ($session && $session['status'] === 'connected') {
+                $isOnline = true;
+                $foundIp = $session['ip'];
             }
-            $router->update($updateData);
-            return [
-                'status' => 'connected', 
-                'ip' => $router->vpn_ip,
-                'mode' => $foundIp ? 'smart_hijacker' : 'fallback'
-            ];
         }
 
-        return ['status' => 'waiting'];
+        // Mode 3: ICMP Ping (Physical Fallback)
+        if (!$isOnline && ($router->vpn_ip || $foundIp)) {
+            $targetIp = $foundIp ?: $router->vpn_ip;
+            if ($this->ping($targetIp)) {
+                $isOnline = true;
+            }
+        }
+
+        // AUTO-UPDATE HUB STATUS: Persistence is key for Dashboard Cards!
+        if ($isOnline) {
+            $router->update([
+                'vpn_status' => 'linked',
+                'vpn_ip' => $foundIp ?: $router->vpn_ip
+            ]);
+        }
+
+        return [
+            'status' => $isOnline ? 'connected' : 'waiting',
+            'ip' => $foundIp ?: $router->vpn_ip ?: '0.0.0.0',
+            'last_check' => now()->toDateTimeString()
+        ];
     }
 
     /**
