@@ -34,13 +34,14 @@ class MikrotikSyncController extends Controller
         $baseData = $this->getSyncBaseData($request->input('router_id'));
 
         if (!$baseData['connected'] || !$baseData['router']) {
-            return view('admin.mikrotik.sync.index', [
-                'connected' => false,
-                'error' => 'Tidak dapat terhubung ke Mikrotik. Silakan cek konfigurasi.',
-                'routers' => $baseData['routers'],
-                'selectedRouterId' => $baseData['selectedRouterId'],
-                'router' => $baseData['router'],
-            ]);
+            return view('admin.mikrotik.sync.index', array_merge($baseData, [
+                'connected'        => false,
+                'error'            => $baseData['router'] ? 'Gagal terhubung ke Mikrotik. Silakan cek IP/Username/Password.' : 'Tidak ada router yang dipilih atau ditemukan.',
+                'routerName'       => $baseData['router']?->name ?? 'NAS_OFFLINE',
+                'localDataCount'   => $baseData['stats']['local_customers'] ?? 0,
+                'routerDataCount'  => 0,
+                'syncedCount'      => 0,
+            ]));
         }
 
         return view('admin.mikrotik.sync.index', array_merge($baseData, [
