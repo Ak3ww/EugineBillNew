@@ -307,7 +307,7 @@
             show() {
                 this.loading = true;
                 if(this.timeout) clearTimeout(this.timeout);
-                this.timeout = setTimeout(() => { this.hide(); }, 6000); // 6s Final Safety Kill
+                this.timeout = setTimeout(() => { this.hide(); }, 60000); // 60s Final Safety Kill (Extended for Mikrotik Sync)
             },
             hide() {
                 this.loading = false;

@@ -8,7 +8,7 @@
 @endsection
 
 @section('topbar-actions')
-    <x-enterprise.button type="button" onclick="submitPkg(this)" variant="primary" size="sm" class="h-9 px-6 shadow-glow-indigo font-black uppercase tracking-widest text-[9px]">
+    <x-enterprise.button type="button" @click="window.dispatchEvent(new CustomEvent('app:show-loading')); document.getElementById('pkgForm').submit();" variant="primary" size="sm" class="h-9 px-6 shadow-glow-indigo font-black uppercase tracking-widest text-[9px]">
         <i data-lucide="plus-circle" class="w-3.5 h-3.5 mr-2"></i> COMMIT_NEW_SKU
     </x-enterprise.button>
 @endsection
@@ -116,12 +116,7 @@
 
 @push('scripts')
 <script>
-    function submitPkg(btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<div class="w-5 h-5 border-3 border-white/30 border-t-white rounded-full animate-spin mr-3"></div> COMMITTING SKU...';
-        btn.classList.add('opacity-80', 'cursor-wait');
-        document.getElementById('pkgForm').submit();
-    }
+    // Handled by global app:show-loading event on button click
 </script>
 @endpush
 

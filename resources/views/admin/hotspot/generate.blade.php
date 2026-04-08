@@ -118,8 +118,8 @@
                     </p>
                 </div>
                 
-                <x-enterprise.button type="button" variant="brand" size="lg" class="w-full md:w-auto px-16 py-6 shadow-layered-indigo italic" onclick="submitGenerate(this)">
-                    START GENERATION <i data-lucide="cog" class="w-4 h-4 ml-3 animate-spin-slow"></i>
+                <x-enterprise.button type="button" variant="brand" size="lg" class="w-full md:w-auto px-16 py-6 shadow-layered-indigo italic" @click="window.dispatchEvent(new CustomEvent('app:show-loading')); document.getElementById('generateForm').submit();">
+                    START GENERATION <i data-lucide="cog" class="w-4 h-4 ml-3"></i>
                 </x-enterprise.button>
             </div>
         </form>
@@ -128,12 +128,7 @@
 
 @push('scripts')
 <script>
-    function submitGenerate(btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<div class="w-5 h-5 border-3 border-white/30 border-t-white rounded-full animate-spin mr-3"></div> MANUFACTURING TOKENS...';
-        btn.classList.add('opacity-80', 'cursor-wait');
-        document.getElementById('generateForm').submit();
-    }
+    // Handled by global app:show-loading event on click
 </script>
 @endpush
 @endsection
