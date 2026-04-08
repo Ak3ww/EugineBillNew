@@ -144,14 +144,14 @@
                         <tr class="hover:bg-slate-50 transition-all print-break-inside-avoid">
                             <td class="py-5 px-8 text-[10px] font-geist font-bold text-slate-300 italic text-center">{{ str_pad($index + 1, 3, '0', STR_PAD_LEFT) }}</td>
                             <td class="py-5 px-8">
-                                <span class="text-[12px] font-outfit font-extrabold text-saas-text-heading italic uppercase tracking-tight">{{ $data['customer_name'] }}</span>
+                                <span class="text-[12px] font-outfit font-extrabold text-saas-text-heading italic tracking-tight">{{ $data['customer_name'] }}</span>
                             </td>
                             <td class="py-5 px-8">
-                                <span class="text-[11px] font-geist font-bold text-slate-300 line-through italic uppercase tracking-tighter">{{ $data['old_username'] }}</span>
+                                <span class="text-[11px] font-geist font-bold text-slate-300 line-through italic tracking-tighter">{{ $data['old_username'] }}</span>
                             </td>
                             <td class="py-5 px-8">
                                 <div class="inline-flex items-center gap-2 px-3 py-1 bg-brand-indigo/5 border border-brand-indigo/10 rounded-lg">
-                                    <span class="text-[12px] font-geist font-black text-brand-indigo uppercase tracking-tight italic">{{ $data['new_uid'] }}</span>
+                                    <span class="text-[12px] font-geist font-black text-brand-indigo tracking-tight italic">{{ $data['new_uid'] }}</span>
                                 </div>
                             </td>
                             <td class="py-5 px-8 text-right">
@@ -183,7 +183,7 @@
         
         <!-- Document Stamp Top Right -->
         <div class="absolute -right-20 top-20 rotate-45 opacity-[0.03] select-none pointer-events-none">
-            <span class="text-9xl font-outfit font-black uppercase tracking-tighter">CERTIFIED</span>
+            <span class="text-9xl font-outfit font-black tracking-tighter opacity-10">CERTIFIED</span>
         </div>
     </div>
 

@@ -130,7 +130,7 @@
                                     @if($profile['mapped_to'])
                                     <div class="flex items-center gap-1.5 bg-success-emerald/5 text-success-emerald px-3 py-1.5 rounded-xl border border-success-emerald/10 shadow-sm ring-1 ring-success-emerald/5">
                                         <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
-                                        <span class="text-[10px] font-black uppercase tracking-widest italic">ALIGNED_LINK</span>
+                                        <span class="text-[10px] font-black italic tracking-widest whitespace-nowrap">Aligned Link</span>
                                     </div>
                                     @else
                                     <div class="flex items-center gap-3">
@@ -138,7 +138,7 @@
                                             <input type="checkbox" name="create_new[]" value="{{ $profile['name'] }}" 
                                                    class="create-new-checkbox w-4 h-4 rounded-lg border-slate-300 text-brand-indigo focus:ring-brand-indigo transition-all cursor-pointer"
                                                    data-profile="{{ $profile['name'] }}">
-                                            <span class="text-[10px] font-black text-slate-900 uppercase italic tracking-widest ml-1 cursor-pointer">NEW</span>
+                                            <span class="text-[10px] font-black text-slate-900 italic tracking-widest ml-1 cursor-pointer">New</span>
                                         </div>
                                         <div class="relative w-24">
                                             <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-400 italic">Rp</span>
@@ -182,7 +182,7 @@
                 <button type="submit" @click="window.dispatchEvent(new CustomEvent('app:show-loading'))" class="w-full sm:w-auto relative group/btn overflow-hidden cursor-pointer active:scale-95 transition-all">
                     <div class="absolute inset-0 bg-brand-indigo translate-y-full group-hover/btn:translate-y-0 transition-transform duration-500 ease-out"></div>
                     <div class="relative bg-brand-indigo text-white rounded-2xl py-4 px-10 flex items-center justify-center gap-4 border border-brand-indigo/10 shadow-glow-indigo group-hover/btn:border-transparent transition-all">
-                        <span class="text-[12px] font-headings font-black uppercase tracking-[0.2em] group-hover/btn:text-white transition-colors">{{ __('messages.save_mapping') }}</span>
+                        <span class="text-[12px] font-headings font-black tracking-[0.2em] group-hover/btn:text-white transition-colors">{{ __('messages.save_mapping') }}</span>
                         <div class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center group-hover/btn:rotate-12 group-hover/btn:bg-white transition-all">
                             <i data-lucide="chevron-right" class="w-4 h-4 text-white group-hover/btn:text-brand-indigo"></i>
                         </div>

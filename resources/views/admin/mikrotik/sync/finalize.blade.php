@@ -77,7 +77,7 @@
                                 </div>
                             </div>
                             <div class="mt-4 sm:mt-0 px-4 py-2 bg-success-emerald/10 border border-success-emerald/20 rounded-xl relative z-10">
-                                <span class="text-[9px] font-headings font-black text-success-emerald uppercase tracking-widest italic leading-none">VPN_PATH_READY</span>
+                                <span class="text-[9px] font-headings font-black text-success-emerald tracking-widest italic leading-none">VPN_PATH_READY</span>
                             </div>
                         </div>
                     </div>
@@ -88,7 +88,7 @@
                                 <i data-lucide="database" class="w-6 h-6"></i>
                             </div>
                              <div class="flex-1 min-w-0">
-                                <h4 class="text-[12px] font-headings font-black text-slate-900 uppercase tracking-widest mb-1">RADIUS AAA PROTOCOL</h4>
+                                <h4 class="text-[12px] font-headings font-black text-slate-900 tracking-widest mb-1">RADIUS AAA PROTOCOL</h4>
                                 <p class="text-[11px] font-geist font-medium text-slate-600 leading-snug break-words">{{ __('messages.radius_aaa_desc') }}</p>
                             </div>
                             <div class="absolute top-4 right-4 sm:relative sm:top-0 sm:right-0 shrink-0">
@@ -103,7 +103,7 @@
                                 <i data-lucide="activity" class="w-6 h-6"></i>
                             </div>
                             <div class="flex-1 min-w-0">
-                                <h4 class="text-[12px] font-headings font-black text-slate-900 uppercase tracking-widest mb-1">NETWATCH FAILOVER DAEMON</h4>
+                                <h4 class="text-[12px] font-headings font-black text-slate-900 tracking-widest mb-1">NETWATCH FAILOVER DAEMON</h4>
                                 <p class="text-[11px] font-geist font-medium text-slate-600 leading-snug break-words">{{ __('messages.netwatch_desc') }}</p>
                             </div>
                             <div class="absolute top-4 right-4 sm:relative sm:top-0 sm:right-0 shrink-0">
@@ -118,7 +118,7 @@
                                 <i data-lucide="tag" class="w-6 h-6"></i>
                             </div>
                             <div class="flex-1 min-w-0">
-                                <h4 class="text-[12px] font-headings font-black text-slate-900 uppercase tracking-widest mb-1">ENTITY TAGGING ORCHESTRATION</h4>
+                                <h4 class="text-[12px] font-headings font-black text-slate-900 tracking-widest mb-1">ENTITY TAGGING ORCHESTRATION</h4>
                                 <p class="text-[11px] font-geist font-medium text-slate-600 leading-snug break-words">{{ __('messages.tagging_desc') }}</p>
                             </div>
                             <div class="absolute top-4 right-4 sm:relative sm:top-0 sm:right-0 shrink-0">
@@ -137,12 +137,12 @@
                             <div class="flex flex-col gap-6">
                                 <div class="flex items-start gap-4 p-4 rounded-2xl bg-danger-rose/[0.03] border border-danger-rose/10 group">
                                     <i data-lucide="alert-octagon" class="w-5 h-5 text-danger-rose shrink-0 mt-0.5 group-hover:animate-bounce"></i>
-                                    <p class="text-[10px] font-geist font-bold text-danger-rose italic leading-normal uppercase tracking-widest">{{ __('messages.finalization_warning') }}</p>
+                                    <p class="text-[10px] font-geist font-bold text-danger-rose italic leading-normal tracking-widest">{{ __('messages.finalization_warning') }}</p>
                                 </div>
                                 <button type="submit" @click="window.dispatchEvent(new CustomEvent('app:show-loading'))" class="w-full sm:w-auto relative group/btn overflow-hidden cursor-pointer active:scale-95 transition-all">
                                     <div class="absolute inset-0 bg-success-emerald translate-y-full group-hover/btn:translate-y-0 transition-transform duration-500 ease-out"></div>
                                     <div class="relative bg-success-emerald text-white rounded-2xl py-5 px-10 flex items-center justify-center gap-4 border border-success-emerald/10 shadow-glow-emerald group-hover/btn:border-transparent transition-all">
-                                        <span class="text-[13px] font-outfit font-black uppercase italic tracking-[0.25em] group-hover/btn:text-white transition-colors">EXECUTE_FINALIZATION</span>
+                                        <span class="text-[13px] font-outfit font-black italic tracking-[0.25em] group-hover/btn:text-white transition-colors">Execute Finalization</span>
                                         <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center group-hover/btn:rotate-12 group-hover/btn:bg-white transition-all">
                                             <i data-lucide="rocket" class="w-4 h-4 text-white group-hover/btn:text-success-emerald fill-current"></i>
                                         </div>
@@ -161,7 +161,7 @@
                           <div class="w-10 h-10 rounded-xl bg-brand-indigo/5 border border-brand-indigo/10 flex items-center justify-center text-brand-indigo shadow-inner-sm">
                               <i data-lucide="help-circle" class="w-5 h-5"></i>
                           </div>
-                          <h3 class="text-[10px] font-black text-slate-900 uppercase tracking-[0.2em] italic">{{ __('messages.why_netwatch') }}</h3>
+                          <h3 class="text-[10px] font-black text-slate-900 tracking-[0.2em] italic">{{ __('messages.why_netwatch') }}</h3>
                      </div>
                      <p class="text-[12px] font-geist font-medium text-slate-600 italic leading-relaxed">
                           {{ __('messages.netwatch_tip') }}
@@ -173,7 +173,7 @@
                           <div class="w-10 h-10 rounded-xl bg-success-emerald/5 border border-success-emerald/10 flex items-center justify-center text-success-emerald shadow-inner-sm">
                               <i data-lucide="tag" class="w-5 h-5"></i>
                           </div>
-                          <h3 class="text-[10px] font-black text-slate-900 uppercase tracking-[0.2em] italic">{{ __('messages.auto_tagging') }}</h3>
+                          <h3 class="text-[10px] font-black text-slate-900 tracking-[0.2em] italic">{{ __('messages.auto_tagging') }}</h3>
                      </div>
                      <p class="text-[12px] font-geist font-medium text-slate-600 italic leading-relaxed">
                           {{ __('messages.tagging_tip') }}

@@ -44,6 +44,24 @@
             <input type="hidden" name="router_id" value="{{ $selectedRouterId }}">
             
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Parameters (Responsive Executive) -->
+                <div class="lg:col-span-12 bg-slate-50 border border-slate-200 p-6 rounded-3xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6 w-full lg:w-auto">
+                        <div class="flex flex-col gap-2 w-full sm:w-64">
+                            <label class="text-[10px] font-black text-slate-400 uppercase italic tracking-widest leading-none">{{ __('messages.package_selection') }}</label>
+                            <select name="default_package_id" class="bg-white border border-slate-200 text-saas-text-heading rounded-2xl h-11 px-4 outline-none focus:border-brand-indigo focus:ring-4 focus:ring-brand-indigo/5 transition-all font-outfit font-black text-[12px] tracking-widest italic hover:border-brand-indigo/30 cursor-pointer w-full shadow-sm">
+                                <option value="">-- {{ __('messages.package_selection') }} --</option>
+                                @foreach($localPackages as $package)
+                                    <option value="{{ $package->id }}">{{ $package->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <label class="group flex items-center gap-4 cursor-pointer pt-2 sm:pt-6">
+                            <input type="checkbox" name="skip_existing" value="1" checked class="w-5 h-5 rounded-xl border-slate-300 text-success-emerald focus:ring-success-emerald transition-all">
+                            <span class="text-[12px] font-black text-saas-text-heading italic tracking-widest group-hover:text-success-emerald transition-colors">{{ __('messages.skip_existing_data') }}</span>
+                        </label>
+                    </div>
+                </div>
                 <!-- Data Table (Interactive & Persistence Injected) -->
                 <div class="lg:col-span-12 bg-white border border-slate-200 rounded-[2.5rem] shadow-sm overflow-hidden flex flex-col min-h-[500px]">
                     <div class="p-6 border-b border-slate-50 bg-slate-50/30 flex flex-col sm:flex-row items-center justify-between gap-6">
@@ -54,9 +72,9 @@
                             <span class="text-[10px] font-outfit font-black text-slate-900 uppercase tracking-[0.2em] italic">{{ count($toImport) }} {{ __('messages.queued') }}</span>
                         </div>
                         <div class="flex items-center gap-8">
-                            <button type="button" onclick="selectAll(true)" class="text-[10px] font-black text-warning-amber uppercase italic hover:scale-105 transition-transform tracking-widest">Select All</button>
-                            <span class="text-slate-200 font-black text-xs hidden sm:block">|</span>
-                            <button type="button" onclick="selectAll(false)" class="text-[10px] font-black text-slate-400 uppercase italic hover:scale-105 transition-transform tracking-widest">Clear All</button>
+                        <button type="button" onclick="selectAll(true)" class="text-[10px] font-black text-warning-amber italic hover:scale-105 transition-transform tracking-widest">Select All</button>
+                        <span class="text-slate-200 font-black text-xs hidden sm:block">|</span>
+                        <button type="button" onclick="selectAll(false)" class="text-[10px] font-black text-slate-400 italic hover:scale-105 transition-transform tracking-widest">Clear All</button>
                         </div>
                     </div>
                     
@@ -99,19 +117,19 @@
                                             <i data-lucide="key" class="w-4 h-4 text-slate-400 group-hover/vault:text-warning-amber transition-colors"></i>
                                             <span class="password-hidden text-[10px] font-geist font-black text-slate-300 tracking-[0.3em] font-mono leading-none">••••</span>
                                             <span class="password-visible hidden text-[12px] font-geist font-black text-slate-900 leading-none font-mono tracking-tight">{{ $user['password'] }}</span>
-                                            <button type="button" onclick="togglePassword(this)" class="text-[8px] font-black text-warning-amber uppercase italic ml-4 opacity-60 hover:opacity-100 transition-opacity cursor-pointer tracking-widest">{{ __('messages.view_txt') }}</button>
+                                            <button type="button" onclick="togglePassword(this)" class="text-[8px] font-black text-warning-amber italic ml-4 opacity-60 hover:opacity-100 transition-opacity cursor-pointer tracking-widest">{{ __('messages.view_txt') }}</button>
                                         </div>
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="flex items-center justify-center gap-4">
                                             <div class="flex flex-col items-center">
                                                 <span class="text-[10px] font-geist-mono font-black text-slate-900 leading-none mb-1">{{ $user['limit_uptime'] ?: '∞' }}</span>
-                                                <span class="text-[7px] font-bold text-slate-400 uppercase tracking-widest">UPTIME</span>
+                                                <span class="text-[7px] font-bold text-slate-400 uppercase tracking-widest">Uptime</span>
                                             </div>
                                             <div class="w-px h-6 bg-slate-100"></div>
                                             <div class="flex flex-col items-center">
                                                 <span class="text-[10px] font-geist-mono font-black text-slate-900 leading-none mb-1">{{ $user['limit_bytes_total'] ? formatBytes($user['limit_bytes_total']) : '∞' }}</span>
-                                                <span class="text-[7px] font-bold text-slate-400 uppercase tracking-widest">DATA</span>
+                                                <span class="text-[7px] font-bold text-slate-400 uppercase tracking-widest">Data</span>
                                             </div>
                                         </div>
                                     </td>
@@ -147,13 +165,13 @@
                         <div class="flex items-center gap-6 w-full sm:w-auto">
                             <label class="group flex items-center gap-4 cursor-pointer">
                                 <input type="checkbox" name="skip_existing" value="1" checked class="w-5 h-5 rounded-xl border-slate-300 text-success-emerald focus:ring-success-emerald transition-all">
-                                <span class="text-[12px] font-black text-saas-text-heading uppercase italic tracking-widest group-hover:text-success-emerald transition-colors">DE-DUPLICATION</span>
+                                <span class="text-[12px] font-black text-saas-text-heading italic tracking-widest group-hover:text-success-emerald transition-colors">De-duplication</span>
                             </label>
 
                             <button type="submit" @click="window.dispatchEvent(new CustomEvent('app:show-loading'))" class="w-full sm:w-auto relative group/btn overflow-hidden cursor-pointer active:scale-95 transition-all">
                                 <div class="absolute inset-0 bg-warning-amber translate-y-full group-hover/btn:translate-y-0 transition-transform duration-500 ease-out"></div>
                                 <div class="relative bg-warning-amber text-white rounded-2xl py-4 px-10 flex items-center justify-center gap-4 border border-warning-amber/10 shadow-glow-warning group-hover/btn:border-transparent transition-all">
-                                    <span class="text-[12px] font-outfit font-black uppercase italic tracking-[0.2em] group-hover/btn:text-white transition-colors">{{ __('messages.import_data') }}</span>
+                                    <span class="text-[12px] font-outfit font-black italic tracking-[0.2em] group-hover/btn:text-white transition-colors">{{ __('messages.import_data') }}</span>
                                     <div class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center group-hover/btn:rotate-12 group-hover/btn:bg-white transition-all">
                                         <i data-lucide="zap" class="w-4 h-4 text-white group-hover/btn:text-warning-amber fill-current"></i>
                                     </div>
@@ -183,7 +201,7 @@
                                      <td class="py-4 px-6 text-[14px] font-mono text-slate-600 italic font-black group-hover/log:text-warning-amber transition-colors tracking-tight">{{ $user['name'] }}</td>
                                      <td class="py-4 px-6 text-[11px] font-mono text-slate-400 italic tracking-widest uppercase">{{ $user['profile'] }}</td>
                                      <td class="py-4 px-6 text-right">
-                                         <span class="px-3 py-1 rounded-xl bg-danger-rose/5 text-[10px] font-black text-danger-rose/60 italic uppercase border border-danger-rose/10 tracking-widest">DUPLICATE_COLLISION</span>
+                                         <span class="px-3 py-1 rounded-xl bg-danger-rose/5 text-[10px] font-black text-danger-rose/60 italic border border-danger-rose/10 tracking-widest">Duplicate Collision</span>
                                      </td>
                                  </tr>
                                  @endforeach
