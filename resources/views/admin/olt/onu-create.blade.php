@@ -59,15 +59,15 @@
                                 </x-enterprise.form-group>
 
                                 <x-enterprise.form-group label="Serial Number (SN)" name="serial_number">
-                                    <x-enterprise.input name="serial_number" required placeholder="e.g. ZTEGC1234567" :value="old('serial_number')" class="font-mono tabular-nums uppercase tracking-widest text-brand-indigo" />
+                                    <x-enterprise.input name="serial_number" required placeholder="e.g. ZTEGC1234567" :value="old('serial_number')" class="font-mono tabular-nums tracking-widest text-brand-indigo" />
                                 </x-enterprise.form-group>
 
                                 <x-enterprise.form-group label="Internal Alias (ONU Name)" name="name">
-                                    <x-enterprise.input name="name" placeholder="ONU_LABEL_01" :value="old('name')" class="font-bold uppercase italic tracking-tight" />
+                                    <x-enterprise.input name="name" placeholder="ONU_Label_01" :value="old('name')" class="font-bold italic tracking-tight" />
                                 </x-enterprise.form-group>
 
                                 <x-enterprise.form-group label="Hardware Model SKU" name="model">
-                                    <x-enterprise.input name="model" placeholder="HG8245H, F660, etc." :value="old('model')" class="font-bold uppercase tracking-widest" />
+                                    <x-enterprise.input name="model" placeholder="HG8245H, F660, etc." :value="old('model')" class="font-bold tracking-widest" />
                                 </x-enterprise.form-group>
 
                                 <div class="md:col-span-2">

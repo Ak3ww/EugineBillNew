@@ -212,7 +212,7 @@
                     <x-enterprise.input name="community" placeholder="public" class="font-mono" />
                 </x-enterprise.form-group>
                 <x-enterprise.form-group label="DEVICE_CLASS" icon="layers">
-                    <select name="type" required class="w-full bg-obsidian/50 border border-white/5 rounded-2xl px-6 py-4 text-xs font-black text-white uppercase italic tracking-widest focus:ring-2 focus:ring-signal-blue outline-none transition-all">
+                    <select name="type" required class="w-full bg-obsidian/50 border border-white/5 rounded-2xl px-6 py-4 text-xs font-black text-white italic tracking-widest focus:ring-2 focus:ring-signal-blue outline-none transition-all">
                         <option value="router">ROUTER_GATEWAY</option>
                         <option value="switch">L2_L3_SWITCH</option>
                         <option value="olt">OLT_INFRA</option>
@@ -223,7 +223,7 @@
                 </x-enterprise.form-group>
                 <div class="col-span-full">
                     <x-enterprise.form-group label="DEPLOYMENT_ZONE" icon="map-pin">
-                        <x-enterprise.input name="location" placeholder="DC_ALPHA_GRID_4" class="uppercase italic" />
+                        <x-enterprise.input name="location" placeholder="DC_Alpha_Grid_4" class="italic" />
                     </x-enterprise.form-group>
                 </div>
             </div>

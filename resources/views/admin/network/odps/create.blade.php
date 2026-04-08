@@ -112,12 +112,12 @@
                         </div>
 
                         <x-enterprise.form-group label="NAMA IDENTITAS ODP" name="name">
-                            <x-enterprise.input name="name" required placeholder="CONTOH: ODP-PUSAT-01" :value="old('name')" class="!rounded-2xl !py-4 font-headings font-black uppercase text-brand-indigo" />
+                            <x-enterprise.input name="name" required placeholder="Contoh: ODP-Pusat-01" :value="old('name')" class="!rounded-2xl !py-4 font-headings font-black text-brand-indigo" />
                         </x-enterprise.form-group>
 
                         <div class="grid grid-cols-2 gap-6">
                             <x-enterprise.form-group label="KODE NODE" name="code">
-                                <x-enterprise.input name="code" required placeholder="ODP-XXX" :value="old('code')" class="!rounded-2xl !py-4 font-geist font-black text-brand-indigo uppercase tabular-nums" />
+                                <x-enterprise.input name="code" required placeholder="ODP-XXX" :value="old('code')" class="!rounded-2xl !py-4 font-geist font-black text-brand-indigo tabular-nums" />
                             </x-enterprise.form-group>
                             <x-enterprise.form-group label="KAPASITAS PORT" name="capacity">
                                 <x-enterprise.input type="number" name="capacity" required :value="old('capacity', 8)" min="1" class="!rounded-2xl !py-4 font-geist font-black text-saas-text-heading tabular-nums" />
@@ -136,7 +136,7 @@
                         </x-enterprise.form-group>
 
                         <x-enterprise.form-group label="CATATAN FISIK / ALAMAT PENEMPATAN" name="location_name">
-                            <textarea name="location_name" rows="4" class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-5 text-[13px] font-geist font-medium text-saas-text-heading focus:ring-4 focus:ring-brand-indigo/10 focus:border-brand-indigo outline-none transition-all resize-none shadow-sm uppercase placeholder:opacity-50" placeholder="INTERNAL LOCATION NOTES...">{{ old('location_name') }}</textarea>
+                            <textarea name="location_name" rows="4" class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-5 text-[13px] font-geist font-medium text-saas-text-heading focus:ring-4 focus:ring-brand-indigo/10 focus:border-brand-indigo outline-none transition-all resize-none shadow-sm placeholder:opacity-50" placeholder="Internal location notes...">{{ old('location_name') }}</textarea>
                         </x-enterprise.form-group>
                     </x-enterprise.premium-card>
                 </div>

@@ -30,14 +30,14 @@
                             <i data-lucide="package" class="w-5 h-5" style="stroke-width: 1.5"></i>
                         </div>
                         <div class="space-y-0.5">
-                            <h3 class="text-[11px] font-outfit font-extrabold text-saas-text-heading uppercase tracking-[0.2em] italic">Service Geometry</h3>
-                            <p class="text-[9px] font-outfit font-bold text-slate-400 uppercase tracking-widest italic leading-none">CORE_PROVISION_PARAMS</p>
+                            <h3 class="text-[11px] font-outfit font-extrabold text-saas-text-heading tracking-[0.2em] italic">Service Geometry</h3>
+                            <p class="text-[9px] font-outfit font-bold text-slate-400 tracking-widest italic leading-none">CORE_PROVISION_PARAMS</p>
                         </div>
                     </div>
 
                     <div class="space-y-8">
                         <x-enterprise.form-group label="Service Mnemonic (Unique Identity)" name="name">
-                            <x-enterprise.input name="name" :value="old('name')" required placeholder="e.g. ULTRA_STREAM_100M" class="font-black uppercase tracking-tight" />
+                            <x-enterprise.input name="name" :value="old('name')" required placeholder="e.g. Ultra_Stream_100M" class="font-black tracking-tight" />
                         </x-enterprise.form-group>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -63,8 +63,8 @@
                             <i data-lucide="zap" class="w-5 h-5" style="stroke-width: 1.5"></i>
                         </div>
                         <div class="space-y-0.5">
-                            <h3 class="text-[11px] font-outfit font-extrabold text-saas-text-heading uppercase tracking-[0.2em] italic">Network Logic</h3>
-                            <p class="text-[9px] font-outfit font-bold text-slate-400 uppercase tracking-widest italic leading-none">EDGE_SYNCHRONIZATION_LAYER</p>
+                            <h3 class="text-[11px] font-outfit font-extrabold text-saas-text-heading tracking-[0.2em] italic">Network Logic</h3>
+                            <p class="text-[9px] font-outfit font-bold text-slate-400 tracking-widest italic leading-none">EDGE_SYNCHRONIZATION_LAYER</p>
                         </div>
                     </div>
 
@@ -73,7 +73,7 @@
                             <x-enterprise.input type="number" name="tax_rate" :value="old('tax_rate', 11)" step="0.01" class="font-geist font-black italic tabular-nums text-brand-indigo" />
                         </x-enterprise.form-group>
                         <x-enterprise.form-group label="MikroTik Queue Profile" name="pppoe_profile">
-                            <x-enterprise.input name="pppoe_profile" :value="old('pppoe_profile')" placeholder="100MBPS_PROFILE" class="font-geist font-black uppercase italic" />
+                            <x-enterprise.input name="pppoe_profile" :value="old('pppoe_profile')" placeholder="100Mbps_Profile" class="font-geist font-black italic" />
                         </x-enterprise.form-group>
                     </div>
                 </x-enterprise.premium-card>
@@ -91,7 +91,7 @@
                             <label class="relative flex items-center gap-4 cursor-pointer p-6 bg-white border border-slate-200 rounded-[2.5rem] hover:shadow-layered transition-all active:scale-95">
                                 <input type="checkbox" name="is_active" value="1" checked class="sr-only peer">
                                 <div class="w-14 h-7 bg-slate-100 rounded-full peer peer-checked:bg-success-emerald transition-all after:content-[''] after:absolute after:top-1.5 after:left-1.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-7 shadow-inner"></div>
-                                <span class="text-[11px] font-outfit font-black text-saas-text-heading uppercase tracking-widest italic leading-none">INITIALIZE_ACTIVE</span>
+                                <span class="text-[11px] font-outfit font-black text-saas-text-heading tracking-widest italic leading-none">Initialize Active</span>
                             </label>
                         </div>
 
@@ -102,7 +102,7 @@
                 <div class="p-8 bg-slate-50/50 border border-slate-200 rounded-[3rem] space-y-4">
                      <div class="flex items-center gap-3">
                         <i data-lucide="info" class="w-4 h-4 text-brand-indigo"></i>
-                        <h4 class="text-[10px] font-outfit font-extrabold text-saas-text-heading uppercase tracking-widest italic">Provision Advisory</h4>
+                        <h4 class="text-[10px] font-outfit font-extrabold text-saas-text-heading tracking-widest italic">Provision Advisory</h4>
                     </div>
                     <p class="text-[10px] font-outfit font-medium text-saas-text-muted leading-relaxed italic opacity-80">
                         Ensure the 'MikroTik Queue Profile' matches the intended core router QoS target. Discrepancies may result in unrestricted bandwidth allocation.

@@ -108,7 +108,7 @@
                         </div>
 
                         <x-enterprise.form-group label="NAMA IDENTITAS ODP" name="name">
-                            <x-enterprise.input name="name" required placeholder="CONTOH: ODP-PUSAT-01" :value="old('name', $odp->name)" class="!rounded-2xl !py-4 font-headings font-black uppercase text-saas-text-heading" />
+                            <x-enterprise.input name="name" required placeholder="CONTOH: ODP-PUSAT-01" :value="old('name', $odp->name)" class="!rounded-2xl !py-4 font-headings font-black text-saas-text-heading" />
                         </x-enterprise.form-group>
 
                         <div class="grid grid-cols-2 gap-6">
@@ -144,7 +144,7 @@
                         </div>
 
                         <x-enterprise.form-group label="CATATAN AUDIT INFRASTRUKTUR" name="notes">
-                            <textarea name="notes" rows="4" class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-5 text-[13px] font-geist font-medium text-saas-text-heading focus:ring-4 focus:ring-brand-indigo/10 focus:border-brand-indigo outline-none transition-all resize-none shadow-sm uppercase placeholder:opacity-50" placeholder="INTERNAL AUDIT NOTES...">{{ old('notes', $odp->notes) }}</textarea>
+                            <textarea name="notes" rows="4" class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-5 text-[13px] font-geist font-medium text-saas-text-heading focus:ring-4 focus:ring-brand-indigo/10 focus:border-brand-indigo outline-none transition-all resize-none shadow-sm placeholder:opacity-50" placeholder="Internal audit notes...">{{ old('notes', $odp->notes) }}</textarea>
                         </x-enterprise.form-group>
                     </x-enterprise.premium-card>
                 </div>

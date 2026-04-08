@@ -31,7 +31,7 @@
                 <label class="text-[9px] font-headings font-black text-slate-400 uppercase tracking-widest ml-1">Universal Scout</label>
                 <div class="relative group">
                     <i data-lucide="search" class="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300 group-focus-within:text-brand-indigo transition-colors"></i>
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Order identity, name, or phone..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-12 py-3.5 text-[12px] font-bold text-saas-text-heading focus:bg-white focus:border-brand-indigo transition-all outline-none uppercase tracking-tight">
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Order identity, name, or phone..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-12 py-3.5 text-[12px] font-bold text-saas-text-heading focus:bg-white focus:border-brand-indigo transition-all outline-none tracking-tight">
                 </div>
             </div>
             <div class="space-y-2">

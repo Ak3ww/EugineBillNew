@@ -59,7 +59,7 @@
                                 </x-enterprise.form-group>
 
                                 <x-enterprise.form-group label="Interactive Subject" name="subject">
-                                    <x-enterprise.input name="subject" required placeholder="Describe the core issue..." :value="old('subject')" class="font-bold uppercase italic tracking-tight" />
+                                    <x-enterprise.input name="subject" required placeholder="Describe the core issue..." :value="old('subject')" class="font-bold italic tracking-tight" />
                                 </x-enterprise.form-group>
                             </div>
                         </div>

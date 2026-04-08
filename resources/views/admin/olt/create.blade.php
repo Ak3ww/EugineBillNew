@@ -46,7 +46,7 @@
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                                 <div class="md:col-span-2">
                                     <x-enterprise.form-group label="Infrastructure Identity (OLT Name)" name="name">
-                                        <x-enterprise.input name="name" required placeholder="e.g. CORE-OLT-WEST-01" :value="old('name')" class="font-black uppercase tracking-tight" />
+                                        <x-enterprise.input name="name" required placeholder="e.g. Core-OLT-West-01" :value="old('name')" class="font-black tracking-tight" />
                                     </x-enterprise.form-group>
                                 </div>
 
@@ -67,7 +67,7 @@
                                 </x-enterprise.form-group>
 
                                 <x-enterprise.form-group label="Hardware Model" name="model">
-                                    <x-enterprise.input name="model" placeholder="e.g. C300, MA5800" :value="old('model')" class="font-bold uppercase tracking-widest" />
+                                    <x-enterprise.input name="model" placeholder="e.g. C300, MA5800" :value="old('model')" class="font-bold tracking-widest" />
                                 </x-enterprise.form-group>
                             </div>
                         </div>
@@ -144,7 +144,7 @@
                     
                     <div class="space-y-6">
                         <x-enterprise.form-group label="Physical Location" name="location">
-                            <x-enterprise.input name="location" placeholder="e.g. DC-SITE-A" :value="old('location')" class="font-bold uppercase italic tracking-tight" />
+                            <x-enterprise.input name="location" placeholder="e.g. DC-Site-A" :value="old('location')" class="font-bold italic tracking-tight" />
                         </x-enterprise.form-group>
 
                         <x-enterprise.form-group label="Internal Notes" name="description">

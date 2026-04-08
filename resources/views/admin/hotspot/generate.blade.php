@@ -61,7 +61,7 @@
 
                     <div class="grid grid-cols-2 gap-8">
                         <x-enterprise.form-group label="Identifier Prefix" name="prefix">
-                            <x-enterprise.input name="prefix" :value="old('prefix', 'VC')" maxlength="10" placeholder="VC" class="font-mono tabular-nums text-brand-indigo uppercase" />
+                            <x-enterprise.input name="prefix" :value="old('prefix', 'VC')" maxlength="10" placeholder="VC" class="font-mono tabular-nums text-brand-indigo" />
                         </x-enterprise.form-group>
                         
                         <x-enterprise.form-group label="Entropy Length" name="length">

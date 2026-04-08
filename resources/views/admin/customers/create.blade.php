@@ -129,19 +129,19 @@
                             <div class="nexus-form-row">
                                 <label class="nexus-form-label">Nama Lengkap</label>
                                 <div class="nexus-form-input">
-                                    <x-enterprise.input name="name" :value="old('name')" placeholder="CONTOH: ALEXANDER PIERCE" required class="!text-[13px] md:!text-[15px] !font-black uppercase !h-14 md:!h-16 !bg-slate-50/40 !rounded-2xl" />
+                                    <x-enterprise.input name="name" :value="old('name')" placeholder="Contoh: Alexander Pierce" required class="!text-[13px] md:!text-[15px] !font-black !h-14 md:!h-16 !bg-slate-50/40 !rounded-2xl" />
                                 </div>
                             </div>
                             <div class="nexus-form-row">
                                 <label class="nexus-form-label">WhatsApp (WA)</label>
                                 <div class="nexus-form-input">
-                                    <x-enterprise.input name="phone" :value="old('phone')" placeholder="628..." class="!text-[13px] md:!text-[15px] !font-black !h-14 md:!h-16 !bg-slate-50/40 !rounded-2xl tabular-nums" />
+                                    <x-enterprise.input name="phone" :value="old('phone')" placeholder="08XX-XXXX-XXXX" required class="!text-[13px] md:!text-[15px] !font-black !h-14 md:!h-16 !bg-slate-50/40 !rounded-2xl tabular-nums" />
                                 </div>
                             </div>
                             <div class="nexus-form-row">
                                 <label class="nexus-form-label">Email Pelanggan</label>
                                 <div class="nexus-form-input">
-                                    <x-enterprise.input type="email" name="email" :value="old('email')" placeholder="USER@DOMAIN.COM" class="!text-[13px] md:!text-[15px] !font-black !h-14 md:!h-16 !bg-slate-50/40 !rounded-2xl uppercase" />
+                                    <x-enterprise.input type="email" name="email" :value="old('email')" placeholder="user@domain.com" class="!text-[13px] md:!text-[15px] !font-black !h-14 md:!h-16 !bg-slate-50/40 !rounded-2xl" />
                                 </div>
                             </div>
                         </div>
@@ -150,7 +150,7 @@
                             <div class="nexus-form-row !items-start">
                                 <label class="nexus-form-label mt-5">Alamat Lengkap</label>
                                 <div class="nexus-form-input">
-                                    <textarea name="address" class="w-full bg-slate-50/40 border border-slate-200 rounded-[1.5rem] md:rounded-[2rem] text-[12px] md:text-[14px] font-bold text-saas-text-heading px-6 py-5 outline-none placeholder:text-slate-300 min-h-[140px] md:min-h-[180px] focus:border-brand-indigo focus:ring-4 focus:ring-brand-indigo/10 transition-all uppercase tracking-tight" placeholder="ALAMAT PEMASANGAN LENGKAP...">{{ old('address') }}</textarea>
+                                    <textarea name="address" rows="4" placeholder="Alamat lengkap instalasi..." required class="w-full bg-slate-50/40 border border-slate-200 rounded-[2.5rem] px-10 py-8 text-[13px] md:text-[15px] font-geist font-bold text-saas-text-heading focus:ring-4 focus:ring-brand-indigo/10 focus:border-brand-indigo outline-none transition-all resize-none shadow-sm/soft">{{ old('address') }}</textarea>
                                 </div>
                             </div>
                             <div class="nexus-form-row border-0">

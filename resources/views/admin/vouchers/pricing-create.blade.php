@@ -30,7 +30,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
                 <x-enterprise.form-group label="Package Name" name="package_name">
-                    <x-enterprise.input name="package_name" value="{{ old('package_name') }}" required placeholder="e.g. VOUCHER_1_HOUR_LINK" class="font-outfit font-black italic uppercase tracking-widest" />
+                    <x-enterprise.input name="package_name" value="{{ old('package_name') }}" required placeholder="e.g. Voucher_1_Hour_Link" class="font-outfit font-black italic tracking-widest" />
                     <p class="text-[8px] font-outfit font-bold text-slate-400 uppercase tracking-widest mt-2 ml-1 italic opacity-60">The name customers see when buying vouchers.</p>
                 </x-enterprise.form-group>
 

@@ -253,13 +253,13 @@
                 <form action="{{ route('admin.radius.users.store') }}" method="POST" class="space-y-6">
                     @csrf
                     <x-enterprise.form-group label="Username" icon="user">
-                        <x-enterprise.input name="username" required placeholder="Account identity" class="bg-slate-50 uppercase font-black italic text-[11px]" />
+                        <x-enterprise.input name="username" required placeholder="Account identity" class="bg-slate-50 font-black italic text-[11px]" />
                     </x-enterprise.form-group>
                     <x-enterprise.form-group label="Password" icon="lock">
                         <x-enterprise.input type="password" name="password" required placeholder="••••••••" class="bg-slate-50" />
                     </x-enterprise.form-group>
                     <x-enterprise.form-group label="Network Profile" icon="layers">
-                        <x-enterprise.input name="groupname" placeholder="Internet profile name" class="bg-slate-50 uppercase font-headings font-bold text-[10px]" />
+                        <x-enterprise.input name="groupname" placeholder="Internet profile name" class="bg-slate-50 font-headings font-bold text-[10px]" />
                     </x-enterprise.form-group>
                     
                     <div class="flex gap-4 pt-4">

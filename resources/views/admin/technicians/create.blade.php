@@ -44,13 +44,13 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div class="md:col-span-2">
                                 <x-enterprise.form-group label="Full Legal Identity" name="name">
-                                    <x-enterprise.input name="name" required placeholder="Enter full name of the engineering unit..." :value="old('name')" class="font-bold uppercase italic tracking-tight" />
+                                    <x-enterprise.input name="name" required placeholder="Enter full name of the engineering unit..." :value="old('name')" class="font-bold italic tracking-tight" />
                                 </x-enterprise.form-group>
                             </div>
 
                             <x-enterprise.form-group label="Operational Role" name="role">
                                 <div class="relative">
-                                    <select name="role" required class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-6 py-4 text-[13px] font-geist font-black text-saas-text-heading uppercase tracking-widest focus:ring-4 focus:ring-brand-indigo/10 focus:border-brand-indigo outline-none appearance-none transition-all shadow-sm/soft italic">
+                                    <select name="role" required class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-6 py-4 text-[13px] font-geist font-black text-saas-text-heading tracking-widest focus:ring-4 focus:ring-brand-indigo/10 focus:border-brand-indigo outline-none appearance-none transition-all shadow-sm/soft italic">
                                         <option value="technician" {{ old('role') == 'technician' ? 'selected' : '' }}>FIELD_TECHNICIAN</option>
                                         <option value="installer" {{ old('role') == 'installer' ? 'selected' : '' }}>EDGE_INSTALLER</option>
                                         <option value="supervisor" {{ old('role') == 'supervisor' ? 'selected' : '' }}>FLEET_SUPERVISOR</option>
@@ -60,7 +60,7 @@
                             </x-enterprise.form-group>
 
                             <x-enterprise.form-group label="Area Coverage Jurisdiction" name="area_coverage">
-                                <x-enterprise.input name="area_coverage" placeholder="e.g. NORTH_JAKARTA_CLUSTER_A" :value="old('area_coverage')" class="font-bold uppercase italic tracking-tight" />
+                                <x-enterprise.input name="area_coverage" placeholder="e.g. North_Jakarta_Cluster_A" :value="old('area_coverage')" class="font-bold italic tracking-tight" />
                             </x-enterprise.form-group>
                         </div>
                     </div>

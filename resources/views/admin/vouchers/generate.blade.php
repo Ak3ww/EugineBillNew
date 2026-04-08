@@ -141,7 +141,7 @@
                 </x-enterprise.form-group>
 
                 <x-enterprise.form-group label="Voucher Prefix" name="prefix">
-                    <x-enterprise.input name="prefix" value="VC" maxlength="10" class="uppercase font-geist font-black italic tracking-widest" />
+                    <x-enterprise.input name="prefix" value="VC" maxlength="10" class="font-geist font-black italic tracking-widest" />
                 </x-enterprise.form-group>
 
                 <x-enterprise.form-group label="Code Length" name="length">

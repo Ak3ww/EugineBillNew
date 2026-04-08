@@ -217,7 +217,7 @@
                     </x-enterprise.form-group>
 
                     <x-enterprise.form-group label="Interaction Log (Description)" name="description">
-                        <x-enterprise.input name="description" placeholder="e.g. BALANCE_RECONCILIATION_BETA_NODE" class="font-bold italic uppercase tracking-tight" />
+                        <x-enterprise.input name="description" placeholder="e.g. Balance_Reconciliation_Beta_Node" class="font-bold italic tracking-tight" />
                     </x-enterprise.form-group>
                 </div>
 
