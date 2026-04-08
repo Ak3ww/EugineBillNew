@@ -272,12 +272,19 @@ class MikrotikSyncController extends Controller
         };
 
         try {
+            Log::info("SYNC_HUB: Starting PPPoE secret import. Selected: " . count($selectedSecrets));
+
             foreach ($selectedSecrets as $secretName) {
                 $secret = $secrets->get($secretName);
-                if (!$secret) continue;
+                
+                if (!$secret) {
+                    Log::warning("SYNC_HUB: Secret '{$secretName}' not found in re-fetched/POST data list.");
+                    continue;
+                }
 
                 // Skip if exists
                 if ($skipExisting && in_array($secret['name'], $existingUsernames)) {
+                    Log::info("SYNC_HUB: Skipping '{$secret['name']}' - Already exists in database.");
                     $skipped++;
                     continue;
                 }
@@ -359,6 +366,7 @@ class MikrotikSyncController extends Controller
                 }
 
                 $imported++;
+                Log::info("SYNC_HUB: Successfully imported '{$stanUser}' as UID '{$uid}'");
             }
 
             // 5. RADIUS BULK INSERT (1 Query saja, bukan 194×3 query!)
@@ -476,8 +484,14 @@ class MikrotikSyncController extends Controller
             return back()->with('error', 'Tidak ada user yang dipilih');
         }
 
-        $users = collect($this->mikrotik->getHotspotUsers())
-            ->keyBy('name');
+        // PERSISTENCE LAYER: Prioritize POSTed data from preview
+        $usersData = $request->input('users_data', []);
+        
+        if (empty($usersData)) {
+            $users = collect($this->mikrotik->getHotspotUsers())->keyBy('name');
+        } else {
+            $users = collect($usersData)->keyBy('name');
+        }
         
         $localPackages = Package::all()->keyBy('hotspot_profile');
         $existingUsernames = Customer::pluck('username')->toArray();
@@ -488,11 +502,17 @@ class MikrotikSyncController extends Controller
 
         DB::beginTransaction();
         try {
+            Log::info("SYNC_HUB: Starting Hotspot user import. Selected: " . count($selectedUsers));
+
             foreach ($selectedUsers as $userName) {
                 $user = $users->get($userName);
-                if (!$user) continue;
+                if (!$user) {
+                    Log::warning("SYNC_HUB: Hotspot user '{$userName}' not found in re-fetched/POST data list.");
+                    continue;
+                }
 
                 if ($skipExisting && in_array($user['name'], $existingUsernames)) {
+                    Log::info("SYNC_HUB: Skipping Hotspot '{$user['name']}' - Already exists in database.");
                     $skipped++;
                     continue;
                 }
@@ -548,6 +568,7 @@ class MikrotikSyncController extends Controller
                     Log::warning("Suntik Balik Comment (Tagging) Hotspot NAS gagal: " . $e->getMessage());
                 }
                 $imported++;
+                Log::info("SYNC_HUB: Successfully imported Hotspot '{$stanUser}' as UID '{$uid}'");
             }
 
             // AUTO DEPLOY NETWATCH (Siluman) selagi import

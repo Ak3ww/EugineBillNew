@@ -136,6 +136,13 @@
                                 <td class="px-6 py-4">
                                     <input type="checkbox" name="secrets[]" value="{{ $secret['name'] }}" 
                                            class="secret-checkbox w-4 h-4 rounded-lg border-slate-300 text-brand-indigo focus:ring-brand-indigo transition-all cursor-pointer" checked>
+                                    
+                                    {{-- PERSISTENCE LAYER: Ensure 1:1 parity by passing preview data to import stage --}}
+                                    <input type="hidden" name="secrets_data[{{ $secret['name'] }}][name]" value="{{ $secret['name'] }}">
+                                    <input type="hidden" name="secrets_data[{{ $secret['name'] }}][password]" value="{{ $secret['password'] }}">
+                                    <input type="hidden" name="secrets_data[{{ $secret['name'] }}][profile]" value="{{ $secret['profile'] }}">
+                                    <input type="hidden" name="secrets_data[{{ $secret['name'] }}][comment]" value="{{ $secret['comment'] }}">
+                                    <input type="hidden" name="secrets_data[{{ $secret['name'] }}][remote-address]" value="{{ $secret['remote_address'] }}">
                                 </td>
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">

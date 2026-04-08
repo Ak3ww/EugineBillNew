@@ -135,6 +135,14 @@
                                 <td class="px-6 py-4">
                                     <input type="checkbox" name="users[]" value="{{ $user['name'] }}" 
                                            class="user-checkbox w-4 h-4 rounded-lg border-slate-300 text-warning-amber focus:ring-warning-amber transition-all cursor-pointer" checked>
+                                    
+                                    {{-- PERSISTENCE LAYER --}}
+                                    <input type="hidden" name="users_data[{{ $user['name'] }}][name]" value="{{ $user['name'] }}">
+                                    <input type="hidden" name="users_data[{{ $user['name'] }}][password]" value="{{ $user['password'] }}">
+                                    <input type="hidden" name="users_data[{{ $user['name'] }}][profile]" value="{{ $user['profile'] }}">
+                                    <input type="hidden" name="users_data[{{ $user['name'] }}][limit-uptime]" value="{{ $user['limit_uptime'] }}">
+                                    <input type="hidden" name="users_data[{{ $user['name'] }}][limit-bytes-total]" value="{{ $user['limit_bytes_total'] }}">
+                                    <input type="hidden" name="users_data[{{ $user['name'] }}][comment]" value="{{ $user['comment'] ?? '' }}">
                                 </td>
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">

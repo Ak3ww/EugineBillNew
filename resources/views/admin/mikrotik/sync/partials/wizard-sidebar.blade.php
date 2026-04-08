@@ -37,6 +37,7 @@
         <nav class="space-y-3 relative z-10">
             <!-- Phase 01 -->
             <a href="{{ route('admin.mikrotik.sync.profiles', ['router_id' => $selectedRouterId]) }}" 
+               @click="loading = true"
                class="flex flex-col p-4 rounded-2xl border-2 transition-all {{ $step1Done ? (request()->routeIs('admin.mikrotik.sync.profiles') ? 'bg-success-emerald/5 border-success-emerald/20 ring-2 ring-success-emerald/5' : 'bg-success-emerald/[0.02] border-success-emerald/20') : (request()->routeIs('admin.mikrotik.sync.profiles') ? 'bg-brand-indigo/5 border-brand-indigo/20 ring-2 ring-brand-indigo/5' : 'bg-slate-50 border-slate-100 opacity-80') }} hover:border-brand-indigo/30 group/step relative">
                 <div class="flex items-center justify-between gap-3">
                     <span class="text-[10px] font-headings font-black {{ $step1Done ? 'text-success-emerald' : 'text-brand-indigo' }} uppercase tracking-widest truncate">{{ __('messages.sync_phase_01') }}</span>
@@ -50,6 +51,7 @@
 
             <!-- Phase 02 -->
             <a href="{{ $step1Done ? route('admin.mikrotik.sync.secrets', ['router_id' => $selectedRouterId]) : '#' }}" 
+               @click="if('{{ $step1Done }}') loading = true"
                class="flex flex-col p-4 rounded-2xl border-2 transition-all {{ $step2Done ? (request()->routeIs('admin.mikrotik.sync.secrets') ? 'bg-success-emerald/5 border-success-emerald/20 ring-2 ring-success-emerald/5' : 'bg-success-emerald/[0.02] border-success-emerald/20') : (request()->routeIs('admin.mikrotik.sync.secrets') ? 'bg-brand-indigo/5 border-brand-indigo/20 ring-2 ring-brand-indigo/5' : ($step1Done ? 'bg-slate-50 border-slate-100' : 'bg-slate-50/50 border-slate-100 opacity-40 grayscale pointer-events-none text-slate-300')) }} hover:border-brand-indigo/30 group/step relative">
                 <div class="flex items-center justify-between gap-3">
                     <span class="text-[10px] font-headings font-black {{ $step2Done ? 'text-success-emerald' : ($step1Done ? 'text-brand-indigo' : 'text-slate-400') }} uppercase tracking-widest truncate">{{ __('messages.sync_phase_02') }}</span>
@@ -65,6 +67,7 @@
 
             <!-- Phase 03 -->
             <a href="{{ $step1Done ? route('admin.mikrotik.sync.hotspot', ['router_id' => $selectedRouterId]) : '#' }}" 
+               @click="if('{{ $step1Done }}') loading = true"
                class="flex flex-col p-4 rounded-2xl border-2 transition-all {{ request()->routeIs('admin.mikrotik.sync.hotspot') ? 'bg-brand-indigo/5 border-brand-indigo/20 ring-2 ring-brand-indigo/5' : ($step1Done ? 'bg-slate-50 border-slate-100' : 'bg-slate-50/50 border-slate-100 opacity-40 grayscale pointer-events-none text-slate-300') }} hover:border-brand-indigo/30 group/step relative"
                title="{{ __('messages.sync_phase_03_desc') }}">
                 <div class="flex items-center justify-between gap-3">
@@ -79,6 +82,7 @@
 
             <!-- Phase 04 -->
             <a href="{{ ($step1Done && $step2Done) ? route('admin.mikrotik.sync.finalize', ['router_id' => $selectedRouterId]) : '#' }}" 
+               @click="if('{{ $step1Done && $step2Done }}') loading = true"
                class="flex flex-col p-4 rounded-2xl border-2 transition-all {{ request()->routeIs('admin.mikrotik.sync.finalize') ? ($finalized ? 'bg-success-emerald/5 border-success-emerald/20 ring-2 ring-success-emerald/5' : 'bg-brand-indigo/5 border-brand-indigo/20 ring-2 ring-brand-indigo/5') : ($finalized ? 'bg-success-emerald/[0.02] border-success-emerald/20' : (($step1Done && $step2Done) ? 'bg-slate-50 border-slate-100' : 'bg-slate-50/50 border-slate-100 opacity-40 grayscale pointer-events-none text-slate-300')) }} hover:border-brand-indigo/30 group/step relative">
                 <div class="flex items-center justify-between gap-3">
                     <span class="text-[10px] font-headings font-black {{ $finalized ? 'text-success-emerald' : (($step1Done && $step2Done) ? 'text-brand-indigo' : 'text-slate-400') }} uppercase tracking-widest truncate">{{ __('messages.sync_phase_04') }}</span>

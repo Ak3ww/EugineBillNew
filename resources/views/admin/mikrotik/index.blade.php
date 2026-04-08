@@ -33,7 +33,7 @@
     <div class="flex items-center gap-3">
         @if(isset($routers) && $routers->count() > 0)
         <form method="GET" action="{{ route('admin.mikrotik.index') }}" class="flex">
-            <select name="status" class="w-full bg-slate-100/60 border border-slate-200/80 rounded-2xl px-5 py-3 text-[13px] font-geist font-bold text-saas-text-heading focus:bg-white focus:border-brand-indigo transition-all outline-none appearance-none">
+            <select name="router_id" onchange="this.form.submit(); window.dispatchEvent(new CustomEvent('nav-loading'))" class="w-full bg-slate-100/60 border border-slate-200/80 rounded-2xl px-5 py-3 text-[13px] font-geist font-bold text-saas-text-heading focus:bg-white focus:border-brand-indigo transition-all outline-none appearance-none">
                 @foreach($routers as $r)
                     <option value="{{ $r->id }}" {{ $selectedRouterId == $r->id ? 'selected' : '' }}>{{ $r->name }} [{{ $r->host }}]</option>
                 @endforeach
@@ -74,7 +74,7 @@
 @endsection
 
 @section('content')
-<div class="space-y-12 p-8" x-data="{ activeTab: 'pppoe', converging: false, loading: false }">
+<div class="space-y-12 p-8" x-data="{ activeTab: 'pppoe', converging: false, loading: false }" @nav-loading.window="loading = true">
     
     {{-- ATOMIC LOADING OVERLAY (v24.146) --}}
     <div x-show="loading" 
