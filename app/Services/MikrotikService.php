@@ -42,12 +42,7 @@ class MikrotikService
             return $this;
         }
 
-        // ✨ UPGRADE: VPN-Aware Routing (v24.90)
-        // If VPN is active, use the Tunnel IP instead of the physical Host IP
-        $targetHost = $router->host;
-        if ($router->vpn_ip && in_array($router->vpn_status, ['connected', 'linked', 'pending'])) {
-            $targetHost = $router->vpn_ip;
-        }
+        $targetHost = $this->getTargetHost($router);
 
         return $this->connectWithConfig([
             'host' => $targetHost,
@@ -55,6 +50,23 @@ class MikrotikService
             'password' => $router->password,
             'port' => $router->port,
         ], $timeout);
+    }
+
+    /**
+     * CENTRALIZED IP RESOLVER (v24.144)
+     * Prioritizes VPN/Tunnel IP if physical IP is likely unreachable.
+     */
+    public function getTargetHost(?\App\Models\Router $router = null): string
+    {
+        $router = $router ?? $this->currentRouter;
+        if (!$router) return '127.0.0.1';
+
+        // ✨ UPGRADE: VPN-Aware Routing
+        if ($router->vpn_ip && in_array($router->vpn_status, ['connected', 'linked', 'pending'])) {
+            return $router->vpn_ip;
+        }
+
+        return $router->host;
     }
 
     public $lastError = null;
@@ -770,15 +782,18 @@ class MikrotikService
             \Illuminate\Support\Facades\Cache::forget($key);
         }
 
-        return \Illuminate\Support\Facades\Cache::remember($key, 60, function() use ($path, $label) {
+        // Increased TTL to 600s (10 minutes) for dashboard snappiness
+        return \Illuminate\Support\Facades\Cache::remember($key, 600, function() use ($path, $label) {
             try {
+                $targetHost = $this->getTargetHost();
+                
                 $freshClient = new Client([
-                    'host'           => $this->currentRouter->host,
+                    'host'           => $targetHost,
                     'user'           => $this->currentRouter->username,
                     'pass'           => $this->currentRouter->password,
                     'port'           => (int) $this->currentRouter->port,
-                    'timeout'        => 10,
-                    'socket_timeout' => 10,
+                    'timeout'        => 5, // Tighter timeout for stats
+                    'socket_timeout' => 5,
                 ]);
 
                 $query = new Query($path);

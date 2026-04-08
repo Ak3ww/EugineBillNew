@@ -457,7 +457,7 @@ class MikrotikSyncController extends Controller
             'toImport' => $toImport,
             'existing' => $existing,
             'localPackages' => Package::all(),
-            'totalSecrets' => count($users),
+            'totalUsers' => count($users),
             'router_id' => $baseData['selectedRouterId'],
         ]));
     }
