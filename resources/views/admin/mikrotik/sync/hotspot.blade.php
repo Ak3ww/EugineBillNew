@@ -39,7 +39,7 @@
         </div>
 
         <!-- Master Control Bar (Persistence Enabled) -->
-        <form action="{{ route('admin.mikrotik.sync.import.hotspot') }}" method="POST" id="importForm" class="contents">
+        <form action="{{ route('admin.mikrotik.sync.hotspot.import') }}" method="POST" id="importForm" class="contents">
             @csrf
             <input type="hidden" name="router_id" value="{{ $selectedRouterId }}">
             
