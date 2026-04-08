@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\MikrotikService;
+use App\Models\Customer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class MikrotikController extends Controller
 {
@@ -55,38 +57,38 @@ class MikrotikController extends Controller
             ]);
         }
 
-        $pppoeActive = $this->mikrotik->getPPPoEActive();
-        $hotspotActive = $this->mikrotik->getHotspotActive();
-        $systemResource = $this->mikrotik->getSystemResource();
-        $interfaces = $this->mikrotik->getInterfaces();
+        // Fetch Data using SHADOW_CACHE (optimized for 200+ users)
+        $pppoeRaw = $this->mikrotik->getPPPoEActiveCached();
+        $hotspotRaw = $this->mikrotik->getHotspotActiveCached();
+        $systemResource = $this->mikrotik->getSystemResource() ?? [];
+        $interfaces = $this->mikrotik->getInterfaces() ?? [];
 
-        // If any of these are strictly null, it means the connection timed out halfway
-        if ($pppoeActive === null || $systemResource === null) {
-            return view('admin.mikrotik.index', [
-                'routers' => $routers,
-                'selectedRouterId' => $selectedRouterId,
-                'routerName' => $this->mikrotik->getCurrentRouter()?->name ?? 'Default NAS',
-                'connected' => false,
-                'error' => 'API Connection established, but stream timed out while fetching data (Router might be offline or unreachable).',
-                'pppoeActive' => [],
-                'hotspotActive' => [],
-                'systemResource' => null,
-                'interfaces' => [],
-                'stats' => [
-                    'pppoe_online' => 0,
-                    'hotspot_online' => 0,
-                    'total_online' => 0,
-                    'cpu_load' => 0,
-                    'memory_usage' => 0,
-                    'uptime' => 'N/A',
-                ],
+        // Data Harmonization: Map Mikrotik users to real Customer names
+        $customers = Customer::all()->keyBy('pppoe_username');
+        $hotspotCustomers = Customer::whereNotNull('hotspot_username')->get()->keyBy('hotspot_username');
+
+        $pppoeActive = collect($pppoeRaw)->map(function($session) use ($customers) {
+            $customer = $customers->get($session['name']);
+            return array_merge($session, [
+                'customer_name' => $customer ? $customer->name : 'Unidentified',
+                'package_name' => $customer ? $customer->package->name : 'N/A',
             ]);
-        }
+        })->toArray();
 
-        $pppoeActive = $pppoeActive ?? [];
-        $hotspotActive = $hotspotActive ?? [];
-        $systemResource = $systemResource ?? [];
-        $interfaces = $interfaces ?? [];
+        $hotspotActive = collect($hotspotRaw)->map(function($session) use ($hotspotCustomers) {
+            $customer = $hotspotCustomers->get($session['user']);
+            return array_merge($session, [
+                'customer_name' => $customer ? $customer->name : 'Guest User',
+                'package_name' => 'Hotspot',
+            ]);
+        })->toArray();
+
+        // Freshness Indicator
+        $lastSyncTime = Cache::get("mikrotik_last_sync_time_{$selectedRouterId}");
+        if (!$lastSyncTime && ($pppoeActive || $hotspotActive)) {
+            $lastSyncTime = now();
+            Cache::put("mikrotik_last_sync_time_{$selectedRouterId}", $lastSyncTime, 60);
+        }
 
         $stats = [
             'pppoe_online' => count($pppoeActive),
@@ -97,6 +99,7 @@ class MikrotikController extends Controller
                 ? round((($systemResource['total-memory'] - $systemResource['free-memory']) / $systemResource['total-memory']) * 100, 2)
                 : 0,
             'uptime' => $systemResource['uptime'] ?? 'N/A',
+            'last_sync' => $lastSyncTime ? $lastSyncTime->diffForHumans() : 'Just now',
         ];
 
         $routerName = $this->mikrotik->getCurrentRouter()?->name ?? 'Default NAS';
@@ -112,6 +115,42 @@ class MikrotikController extends Controller
             'interfaces',
             'stats'
         ));
+    }
+
+    /**
+     * PULSE TEST (v24.144)
+     * Performs a real-time ping to the active session IP.
+     */
+    public function ping(Request $request)
+    {
+        $username = $request->input('username');
+        $routerId = $request->input('router_id');
+
+        if ($routerId) {
+            $router = \App\Models\Router::find($routerId);
+            if ($router) $this->mikrotik->setRouter($router);
+        }
+
+        if (!$this->mikrotik->isConnected()) {
+            return response()->json(['success' => false, 'latency' => 'TIMEOUT']);
+        }
+
+        // Search active session to get IP
+        $active = collect($this->mikrotik->getPPPoEActiveCached())->where('name', $username)->first();
+        if (!$active) {
+            $active = collect($this->mikrotik->getHotspotActiveCached())->where('user', $username)->first();
+        }
+
+        if (!$active || !isset($active['address'])) {
+            return response()->json(['success' => false, 'latency' => 'NO_IP']);
+        }
+
+        $latency = $this->mikrotik->ping($active['address']);
+        
+        return response()->json([
+            'success' => true,
+            'latency' => $latency ? "{$latency}ms" : "RTO",
+        ]);
     }
 
     public function pppoeActive()

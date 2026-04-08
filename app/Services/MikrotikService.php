@@ -5,6 +5,7 @@ namespace App\Services;
 use RouterOS\Client;
 use RouterOS\Query;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Cache;
 use App\Models\IntegrationSetting;
 
 class MikrotikService
@@ -466,6 +467,18 @@ class MikrotikService
         }
     }
 
+    /**
+     * SHADOW_CACHE (v24.143) - Reduces load for 200+ users
+     */
+    public function getPPPoEActiveCached()
+    {
+        if (!$this->currentRouter) return [];
+        $key = "mikrotik_active_pppoe_{$this->currentRouter->id}";
+        return Cache::remember($key, 60, function() {
+            return $this->getPPPoEActive();
+        });
+    }
+
     public function disconnectPPPoE($username)
     {
         if (!$this->connected) {
@@ -631,6 +644,18 @@ class MikrotikService
             Log::error('Failed to get hotspot active: ' . $e->getMessage());
             return null;
         }
+    }
+
+    /**
+     * SHADOW_CACHE (v24.143) - Reduces load for 200+ users
+     */
+    public function getHotspotActiveCached()
+    {
+        if (!$this->currentRouter) return [];
+        $key = "mikrotik_active_hotspot_{$this->currentRouter->id}";
+        return Cache::remember($key, 60, function() {
+            return $this->getHotspotActive();
+        });
     }
 
     // ==================== Monitoring ====================

@@ -345,6 +345,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/system-resource', [\App\Http\Controllers\Admin\MikrotikController::class, 'systemResource'])->name('system.resource');
             Route::get('/traffic-stats', [\App\Http\Controllers\Admin\MikrotikController::class, 'trafficStats'])->name('traffic.stats');
             Route::get('/test-connection', [\App\Http\Controllers\Admin\MikrotikController::class, 'testConnection'])->name('test');
+            Route::get('/ping', [\App\Http\Controllers\Admin\MikrotikController::class, 'ping'])->name('ping');
             
             // Sync Routes
             Route::prefix('sync')->name('sync.')->group(function () {

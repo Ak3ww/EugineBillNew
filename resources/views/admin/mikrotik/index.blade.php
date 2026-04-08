@@ -54,9 +54,12 @@
                 <div class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover/conv:translate-x-full transition-transform duration-1000"></div>
             </button>
 
-            <div class="flex items-center gap-2 px-4 py-1.5 bg-success-emerald/5 text-success-emerald rounded-xl border border-success-emerald/10 text-[9px] font-headings font-black uppercase tracking-widest">
-                <span class="w-1.5 h-1.5 bg-success-emerald rounded-full animate-pulse shadow-sm"></span>
-                LINKED
+            <div class="flex flex-col items-end gap-1 px-4 py-1.5 bg-success-emerald/5 text-success-emerald rounded-xl border border-success-emerald/10">
+                <div class="flex items-center gap-2 text-[9px] font-headings font-black uppercase tracking-widest">
+                    <span class="w-1.5 h-1.5 bg-success-emerald rounded-full animate-pulse shadow-sm"></span>
+                    LINKED_ACTIVE
+                </div>
+                <span class="text-[8px] font-bold opacity-40 uppercase tracking-tighter">Sync: {{ $stats['last_sync'] ?? 'Just now' }}</span>
             </div>
         @else
             <a href="{{ route('admin.settings.mikrotik') }}" class="flex items-center gap-2 px-4 py-1.5 bg-danger-rose/5 text-danger-rose rounded-xl border border-danger-rose/10 text-[9px] font-headings font-black uppercase tracking-widest shadow-glow-danger">
@@ -64,14 +67,25 @@
             </a>
         @endif
         
-        <button onclick="location.reload()" class="w-9 h-9 flex items-center justify-center bg-white border border-slate-200 text-slate-400 hover:text-brand-indigo hover:border-brand-indigo/30 rounded-xl transition-all shadow-sm cursor-pointer">
+        <button @click="loading = true; location.reload()" class="w-9 h-9 flex items-center justify-center bg-white border border-slate-200 text-slate-400 hover:text-brand-indigo hover:border-brand-indigo/30 rounded-xl transition-all shadow-sm cursor-pointer" title="FORCE_SYNC">
             <i data-lucide="refresh-cw" class="w-4 h-4"></i>
         </button>
     </div>
 @endsection
 
 @section('content')
-<div class="space-y-12 p-8" x-data="{ activeTab: 'pppoe', converging: false }">
+<div class="space-y-12 p-8" x-data="{ activeTab: 'pppoe', converging: false, loading: false }">
+    
+    {{-- ATOMIC LOADING OVERLAY (v24.146) --}}
+    <div x-show="loading" 
+         class="fixed inset-0 z-[110] flex flex-col items-center justify-center bg-slate-900/60 backdrop-blur-md" x-cloak>
+        <div class="relative">
+            <div class="w-20 h-20 border-4 border-brand-indigo/20 border-t-brand-indigo rounded-full animate-spin"></div>
+            <i data-lucide="zap" class="w-8 h-8 text-brand-indigo absolute inset-0 m-auto animate-pulse"></i>
+        </div>
+        <h3 class="mt-6 text-xl font-headings font-black text-white uppercase tracking-tighter">FETCHING_SHADOW_DATA...</h3>
+        <p class="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] mt-2">Refining 200+ Subscriber Nodes</p>
+    </div>
     
     {{-- CONVERGENCE OVERLAY --}}
     <div x-show="converging" 
@@ -134,13 +148,13 @@
             <x-enterprise.data-table density="compact" sticky="true">
                  <thead class="bg-slate-50/80 border-b border-slate-200/60 sticky top-0 z-10 backdrop-blur-md">
                     <tr>
-                        <th class="px-8 py-4 text-left text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">Lifecycle ID</th>
-                        <th class="px-8 py-4 text-left text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">Subscriber Node</th>
-                        <th class="px-8 py-4 text-left text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">Service Tier</th>
-                        <th class="px-8 py-4 text-left text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">Amount (IDR)</th>
-                        <th class="px-8 py-4 text-left text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">Compliance</th>
-                        <th class="px-8 py-4 text-left text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">Timestamp</th>
-                        <th class="px-8 py-4 text-right pr-12 text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">Governance</th>
+                        <th class="px-8 py-4 text-left text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">Customer (Real Name)</th>
+                        <th class="px-8 py-4 text-left text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">Username (Node)</th>
+                        <th class="px-8 py-4 text-left text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">IP Address</th>
+                        <th class="px-8 py-4 text-left text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">Package Tier</th>
+                        <th class="px-8 py-4 text-left text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">Uptime</th>
+                        <th class="px-8 py-4 text-left text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">Pulse</th>
+                        <th class="px-8 py-4 text-right pr-12 text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">Gov</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white">
@@ -148,21 +162,29 @@
                 <tr class="group hover:bg-slate-50 transition-all duration-300 cursor-pointer">
                     <td class="px-8 py-4">
                         <div class="flex items-center gap-4">
-                            <span class="w-2 h-2 rounded-full bg-success-emerald shadow-[0_0_8px_rgba(16,185,129,0.4)] animate-pulse"></span>
-                            <span class="text-[13px] font-headings font-extrabold text-saas-text-heading group-hover:text-brand-indigo transition-colors uppercase leading-none">{{ $session['name'] }}</span>
+                            <span class="w-3 h-3 rounded-full bg-success-emerald shadow-[0_0_8px_rgba(16,185,129,0.4)] animate-pulse"></span>
+                            <span class="text-[13px] font-headings font-extrabold text-saas-text-heading group-hover:text-brand-indigo transition-colors uppercase leading-none">{{ $session['customer_name'] }}</span>
                         </div>
                     </td>
                     <td class="px-8 py-4">
-                        <span class="text-[11px] font-geist-mono font-bold text-slate-600 tabular-nums">{{ $session['address'] ?? 'DYNAMIC' }}</span>
+                        <span class="text-[12px] font-geist-mono font-bold text-slate-700 leading-none">{{ $session['name'] }}</span>
                     </td>
                     <td class="px-8 py-4">
-                        <span class="text-[9px] font-geist-mono font-bold text-slate-400 tracking-widest uppercase tabular-nums">{{ $session['caller_id'] ?? 'MAC_NULL' }}</span>
+                        <span class="text-[11px] font-geist-mono font-bold text-slate-500 tabular-nums leading-none">{{ $session['address'] ?? 'DYNAMIC' }}</span>
                     </td>
                     <td class="px-8 py-4">
-                        <span class="text-[11px] font-geist-mono font-black text-brand-indigo tracking-widest tabular-nums uppercase leading-none">{{ $session['uptime'] ?? '--:--:--' }}</span>
+                        <span class="text-[9px] font-bold text-brand-indigo/60 uppercase tracking-widest leading-none">{{ $session['package_name'] }}</span>
+                    </td>
+                    <td class="px-8 py-4">
+                        <span class="text-[11px] font-geist-mono font-black text-slate-600 tracking-tighter tabular-nums uppercase leading-none">{{ $session['uptime'] ?? '--:--:--' }}</span>
+                    </td>
+                    <td class="px-8 py-4" id="pulse-{{ $session['name'] }}">
+                        <button onclick="pingUser('{{ $session['name'] }}')" class="flex items-center gap-2 px-3 py-1 bg-slate-100 text-slate-400 hover:bg-brand-indigo/10 hover:text-brand-indigo rounded-lg text-[9px] font-headings font-black uppercase tracking-widest transition-all">
+                            <i data-lucide="activity" class="w-3 h-3"></i> PING
+                        </button>
                     </td>
                     <td class="px-8 py-4 pr-12 text-right">
-                        <button onclick="disconnectUser('{{ $session['name'] }}', 'pppoe')" class="w-8 h-8 bg-white border border-slate-200 text-slate-400 hover:text-danger-rose hover:border-danger-rose/30 rounded-lg flex items-center justify-center transition-all shadow-sm cursor-pointer" title="FORCE_DISCONNECT">
+                        <button onclick="disconnectUser('{{ $session['name'] }}', 'pppoe')" class="w-8 h-8 bg-white border border-slate-200 text-slate-400 hover:text-danger-rose hover:border-danger-rose/30 rounded-lg flex items-center justify-center transition-all shadow-sm cursor-pointer" title="TERMINATE">
                             <i data-lucide="power" class="w-3.5 h-3.5"></i>
                         </button>
                     </td>
@@ -181,6 +203,66 @@
             </x-enterprise.data-table>
         </div>
 
+        <!-- Hotspot Content (v24.147) -->
+        <div x-show="activeTab === 'hotspot'" class="pb-10 animate-in fade-in duration-700" style="display: none;">
+            <x-enterprise.data-table density="compact" sticky="true">
+                 <thead class="bg-slate-50/80 border-b border-slate-200/60 sticky top-0 z-10 backdrop-blur-md">
+                    <tr>
+                        <th class="px-8 py-4 text-left text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">Customer (Real Name)</th>
+                        <th class="px-8 py-4 text-left text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">Login / Node</th>
+                        <th class="px-8 py-4 text-left text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">IP Address</th>
+                        <th class="px-8 py-4 text-left text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">Compliance</th>
+                        <th class="px-8 py-4 text-left text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">Uptime</th>
+                        <th class="px-8 py-4 text-left text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">Pulse</th>
+                        <th class="px-8 py-4 text-right pr-12 text-[10px] font-headings font-black text-slate-500 uppercase tracking-widest">Gov</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                @forelse($hotspotActive ?? [] as $session)
+                <tr class="group hover:bg-slate-50 transition-all duration-300 cursor-pointer">
+                    <td class="px-8 py-4">
+                        <div class="flex items-center gap-4">
+                            <span class="w-3 h-3 rounded-full bg-success-emerald shadow-[0_0_8px_rgba(16,185,129,0.4)] animate-pulse"></span>
+                            <span class="text-[13px] font-headings font-extrabold text-saas-text-heading group-hover:text-brand-indigo transition-colors uppercase leading-none">{{ $session['customer_name'] }}</span>
+                        </div>
+                    </td>
+                    <td class="px-8 py-4">
+                        <span class="text-[12px] font-geist-mono font-bold text-slate-700 leading-none">{{ $session['user'] }}</span>
+                    </td>
+                    <td class="px-8 py-4">
+                        <span class="text-[11px] font-geist-mono font-bold text-slate-500 tabular-nums leading-none">{{ $session['address'] ?? 'DYNAMIC' }}</span>
+                    </td>
+                    <td class="px-8 py-4">
+                         <span class="text-[10px] font-geist-mono font-bold text-slate-600 uppercase tracking-widest leading-none">{{ $session['mac_address'] ?? 'NULL' }}</span>
+                    </td>
+                    <td class="px-8 py-4">
+                        <span class="text-[11px] font-geist-mono font-black text-slate-600 tracking-tighter tabular-nums uppercase leading-none">{{ $session['uptime'] ?? '--:--:--' }}</span>
+                    </td>
+                    <td class="px-8 py-4" id="pulse-{{ $session['user'] }}">
+                        <button onclick="pingUser('{{ $session['user'] }}')" class="flex items-center gap-2 px-3 py-1 bg-slate-100 text-slate-400 hover:bg-brand-indigo/10 hover:text-brand-indigo rounded-lg text-[9px] font-headings font-black uppercase tracking-widest transition-all">
+                            <i data-lucide="activity" class="w-3 h-3"></i> PING
+                        </button>
+                    </td>
+                    <td class="px-8 py-4 pr-12 text-right">
+                        <button onclick="disconnectUser('{{ $session['user'] }}', 'hotspot')" class="w-8 h-8 bg-white border border-slate-200 text-slate-400 hover:text-danger-rose hover:border-danger-rose/30 rounded-lg flex items-center justify-center transition-all shadow-sm cursor-pointer" title="TERMINATE">
+                            <i data-lucide="power" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </td>
+                </tr>
+                @empty
+                    <tr>
+                        <td colspan="7" class="px-10 py-32 text-center bg-white">
+                            <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                                <i data-lucide="ghost" class="w-8 h-8 text-slate-200"></i>
+                            </div>
+                            <p class="text-[9px] font-headings font-bold text-slate-300 uppercase tracking-widest">Ghost Town: No Hotspot Nodes Detected</p>
+                        </td>
+                    </tr>
+                @endforelse
+                </tbody>
+            </x-enterprise.data-table>
+        </div>
+
         <!-- Hardware System Metrics -->
         <div x-show="activeTab === 'system'" class="p-12 animate-in fade-in duration-700 grid grid-cols-1 md:grid-cols-2 gap-8 bg-white" style="display: none;">
             <div class="bg-slate-100/30 border border-slate-200/60 rounded-3xl p-10 space-y-8">
@@ -190,7 +272,7 @@
                 <div class="space-y-4">
                     <div class="flex justify-between items-center bg-white/50 p-4 rounded-2xl border border-white">
                         <span class="text-[10px] font-headings font-bold text-slate-400 uppercase tracking-widest leading-none">BOARD_NAME</span>
-                        <span class="text-[11px] font-headings font-black text-saas-text-heading uppercase leading-none">{{ $invoice->package->name ?? 'RECONFIGURATION' }}</span>
+                        <span class="text-[11px] font-headings font-black text-saas-text-heading uppercase leading-none">{{ $systemResource['board-name'] ?? 'RECONFIGURATION' }}</span>
                     </div>
                     <div class="flex justify-between items-center bg-white/50 p-4 rounded-2xl border border-white">
                         <span class="text-[10px] font-headings font-bold text-slate-400 uppercase tracking-widest leading-none">OS_VERSION</span>
@@ -237,6 +319,28 @@
 
 @push('scripts')
 <script>
+function pingUser(username) {
+    const container = document.getElementById(`pulse-${username}`);
+    const originalContent = container.innerHTML;
+    
+    container.innerHTML = `<div class="flex items-center gap-2 text-brand-indigo animate-pulse"><i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i><span class="text-[9px] font-black">PROBING...</span></div>`;
+    lucide.createIcons();
+
+    fetch('{{ route("admin.mikrotik.ping") }}?username=' + username + '&router_id={{ $selectedRouterId }}')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                container.innerHTML = `<span class="px-3 py-1 bg-success-emerald/10 text-success-emerald rounded-lg text-[10px] font-geist-mono font-black tabular-nums">${data.latency}</span>`;
+            } else {
+                container.innerHTML = `<span class="px-3 py-1 bg-danger-rose/10 text-danger-rose rounded-lg text-[10px] font-geist-mono font-black tabular-nums">${data.latency}</span>`;
+            }
+        })
+        .catch(err => {
+            container.innerHTML = originalContent;
+            lucide.createIcons();
+        });
+}
+
 function disconnectUser(username, type) {
     Swal.fire({
         title: 'TERMINATE_SESSION?',
