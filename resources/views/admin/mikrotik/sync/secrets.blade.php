@@ -4,18 +4,7 @@
 @section('page-title', 'Bulk PPPoE Credential Ingestion')
 
 @section('content')
-<div class="flex flex-col lg:flex-row gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500 min-h-[calc(100vh-140px)]" x-data="{ loading: false }">
-    
-    {{-- ATOMIC LOADING OVERLAY (v24.146) --}}
-    <div x-show="loading" 
-         class="fixed inset-0 z-[110] flex flex-col items-center justify-center bg-slate-900/60 backdrop-blur-md" x-cloak>
-        <div class="relative">
-            <div class="w-20 h-20 border-4 border-brand-indigo/20 border-t-brand-indigo rounded-full animate-spin"></div>
-            <i data-lucide="zap" class="w-8 h-8 text-brand-indigo absolute inset-0 m-auto animate-pulse"></i>
-        </div>
-        <h3 class="mt-6 text-xl font-headings font-black text-white uppercase tracking-tighter">INGESTING_CREDENTIALS...</h3>
-        <p class="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] mt-2">Provisioning 200+ Subscriber Secrets</p>
-    </div>
+<div class="flex flex-col lg:flex-row gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500 min-h-[calc(100vh-140px)]" x-data="{}">
     
     <!-- Left Column: Migration Orchestrator Sidebar -->
     @include('admin.mikrotik.sync.partials.wizard-sidebar')
@@ -161,7 +150,7 @@
                                     </div>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <span class="text-[11px] font-geist font-black text-slate-500 italic uppercase tracking-widest">{{ $secret['profile'] }}</span>
+                                    <span class="text-[11px] font-geist font-black text-slate-500 italic tracking-widest">{{ $secret['profile'] }}</span>
                                 </td>
                                 <td class="px-6 py-4 text-right">
                                     @if($secret['disabled'])
@@ -192,7 +181,7 @@
                         <div class="w-14 h-14 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-center text-brand-indigo font-geist font-black text-xl italic shadow-inner-sm" id="selectedCountDisplay">00</div>
                     </div>
                     
-                    <button type="submit" @click="loading = true" class="w-full sm:w-auto relative group/btn overflow-hidden cursor-pointer active:scale-95 transition-all">
+                    <button type="submit" @click="window.dispatchEvent(new CustomEvent('app:show-loading'))" class="w-full sm:w-auto relative group/btn overflow-hidden cursor-pointer active:scale-95 transition-all">
                         <div class="absolute inset-0 bg-brand-indigo translate-y-full group-hover/btn:translate-y-0 transition-transform duration-500 ease-out"></div>
                         <div class="relative bg-brand-indigo text-white rounded-2xl py-4 px-10 flex items-center justify-center gap-4 border border-brand-indigo/10 shadow-glow-indigo group-hover/btn:border-transparent transition-all">
                             <span class="text-[12px] font-outfit font-black uppercase italic tracking-[0.2em] group-hover/btn:text-white transition-colors">{{ __('messages.import_data') }}</span>

@@ -33,7 +33,7 @@
     <div class="flex items-center gap-3">
         @if(isset($routers) && $routers->count() > 0)
         <form method="GET" action="{{ route('admin.mikrotik.index') }}" class="flex">
-            <select name="router_id" onchange="this.form.submit(); window.dispatchEvent(new CustomEvent('nav-loading'))" class="w-full bg-slate-100/60 border border-slate-200/80 rounded-2xl px-5 py-3 text-[13px] font-geist font-bold text-saas-text-heading focus:bg-white focus:border-brand-indigo transition-all outline-none appearance-none">
+            <select name="router_id" onchange="window.dispatchEvent(new CustomEvent('app:show-loading')); this.form.submit()" class="w-full bg-slate-100/60 border border-slate-200/80 rounded-2xl px-5 py-3 text-[13px] font-geist font-bold text-saas-text-heading focus:bg-white focus:border-brand-indigo transition-all outline-none appearance-none">
                 @foreach($routers as $r)
                     <option value="{{ $r->id }}" {{ $selectedRouterId == $r->id ? 'selected' : '' }}>{{ $r->name }} [{{ $r->host }}]</option>
                 @endforeach
@@ -45,7 +45,7 @@
 
         @if($connected ?? false)
             {{-- SEAMLESS CONVERGENCE TRIGGER --}}
-            <button @click="converging = true; setTimeout(() => window.location.href = '{{ route('admin.mikrotik.sync.index', ['router_id' => $selectedRouterId]) }}', 600)" 
+            <button @click="window.dispatchEvent(new CustomEvent('app:show-loading')); setTimeout(() => window.location.href = '{{ route('admin.mikrotik.sync.index', ['router_id' => $selectedRouterId]) }}', 300)" 
                     class="flex items-center gap-3 px-6 h-10 bg-brand-indigo text-white rounded-xl border border-brand-indigo shadow-glow-indigo text-[10px] font-headings font-black uppercase tracking-widest hover:scale-105 active:scale-95 transition-all group/conv overflow-hidden relative cursor-pointer">
                 <span class="relative z-10 flex items-center gap-3">
                     <i data-lucide="zap" class="w-4 h-4 fill-current group-hover/conv:animate-pulse"></i>
@@ -67,46 +67,15 @@
             </a>
         @endif
         
-        <button @click="loading = true; location.reload()" class="w-9 h-9 flex items-center justify-center bg-white border border-slate-200 text-slate-400 hover:text-brand-indigo hover:border-brand-indigo/30 rounded-xl transition-all shadow-sm cursor-pointer" title="FORCE_SYNC">
+        <button @click="window.dispatchEvent(new CustomEvent('app:show-loading')); window.location.href = '{{ route('admin.mikrotik.index', ['router_id' => $selectedRouterId, 'force' => 1]) }}'" class="w-9 h-9 flex items-center justify-center bg-white border border-slate-200 text-slate-400 hover:text-brand-indigo hover:border-brand-indigo/30 rounded-xl transition-all shadow-sm cursor-pointer" title="FORCE_SYNC (BYPASS_CACHE)">
             <i data-lucide="refresh-cw" class="w-4 h-4"></i>
         </button>
     </div>
 @endsection
 
 @section('content')
-<div class="space-y-12 p-8" x-data="{ activeTab: 'pppoe', converging: false, loading: false }" @nav-loading.window="loading = true">
-    
-    {{-- ATOMIC LOADING OVERLAY (v24.146) --}}
-    <div x-show="loading" 
-         class="fixed inset-0 z-[110] flex flex-col items-center justify-center bg-slate-900/60 backdrop-blur-md" x-cloak>
-        <div class="relative">
-            <div class="w-20 h-20 border-4 border-brand-indigo/20 border-t-brand-indigo rounded-full animate-spin"></div>
-            <i data-lucide="zap" class="w-8 h-8 text-brand-indigo absolute inset-0 m-auto animate-pulse"></i>
-        </div>
-        <h3 class="mt-6 text-xl font-headings font-black text-white uppercase tracking-tighter">FETCHING_SHADOW_DATA...</h3>
-        <p class="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] mt-2">Refining 200+ Subscriber Nodes</p>
-    </div>
-    
-    {{-- CONVERGENCE OVERLAY --}}
-    <div x-show="converging" 
-         x-transition:enter="transition ease-out duration-500"
-         x-transition:enter-start="opacity-0 scale-95"
-         x-transition:enter-end="opacity-100 scale-100"
-         class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-900/40 backdrop-blur-xl" x-cloak>
-        <div class="w-24 h-24 bg-white border border-slate-200 rounded-[2rem] flex items-center justify-center text-brand-indigo shadow-layered-indigo relative overflow-hidden group">
-            <i data-lucide="zap" class="w-10 h-10 fill-current animate-bounce"></i>
-        </div>
-        <div class="mt-8 text-center space-y-2">
-            <h3 class="text-xl font-headings font-black text-white uppercase tracking-tighter">Memuat_Hub...</h3>
-            <p class="text-[9px] font-bold text-white/40 uppercase tracking-[0.2em]">Menyiapkan lingkungan migrasi</p>
-        </div>
-    </div>
-
-    <div x-show="!converging" 
-         x-transition:leave="transition ease-in duration-500"
-         x-transition:leave-start="opacity-100 translate-y-0"
-         x-transition:leave-end="opacity-0 -translate-y-12"
-         class="space-y-12">
+<div class="space-y-12 p-8" x-data="{ activeTab: 'pppoe' }">
+    <div class="space-y-12">
 
     @if(!($connected ?? false))
     <div class="p-16 bg-white border border-slate-200 rounded-[3rem] relative overflow-hidden shadow-sm">
@@ -163,7 +132,7 @@
                     <td class="px-8 py-4">
                         <div class="flex items-center gap-4">
                             <span class="w-3 h-3 rounded-full bg-success-emerald shadow-[0_0_8px_rgba(16,185,129,0.4)] animate-pulse"></span>
-                            <span class="text-[13px] font-headings font-extrabold text-saas-text-heading group-hover:text-brand-indigo transition-colors uppercase leading-none">{{ $session['customer_name'] }}</span>
+                            <span class="text-[13px] font-headings font-extrabold text-saas-text-heading group-hover:text-brand-indigo transition-colors leading-none italic">{{ $session['customer_name'] }}</span>
                         </div>
                     </td>
                     <td class="px-8 py-4">
@@ -173,7 +142,7 @@
                         <span class="text-[11px] font-geist-mono font-bold text-slate-500 tabular-nums leading-none">{{ $session['address'] ?? 'DYNAMIC' }}</span>
                     </td>
                     <td class="px-8 py-4">
-                        <span class="text-[9px] font-bold text-brand-indigo/60 uppercase tracking-widest leading-none">{{ $session['package_name'] }}</span>
+                        <span class="text-[9px] font-bold text-brand-indigo/60 tracking-widest leading-none">{{ $session['package_name'] }}</span>
                     </td>
                     <td class="px-8 py-4">
                         <span class="text-[11px] font-geist-mono font-black text-slate-600 tracking-tighter tabular-nums uppercase leading-none">{{ $session['uptime'] ?? '--:--:--' }}</span>
@@ -223,7 +192,7 @@
                     <td class="px-8 py-4">
                         <div class="flex items-center gap-4">
                             <span class="w-3 h-3 rounded-full bg-success-emerald shadow-[0_0_8px_rgba(16,185,129,0.4)] animate-pulse"></span>
-                            <span class="text-[13px] font-headings font-extrabold text-saas-text-heading group-hover:text-brand-indigo transition-colors uppercase leading-none">{{ $session['customer_name'] }}</span>
+                            <span class="text-[13px] font-headings font-extrabold text-saas-text-heading group-hover:text-brand-indigo transition-colors leading-none italic">{{ $session['customer_name'] }}</span>
                         </div>
                     </td>
                     <td class="px-8 py-4">

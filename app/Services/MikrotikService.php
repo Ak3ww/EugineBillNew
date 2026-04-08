@@ -764,6 +764,11 @@ class MikrotikService
         if (!$this->currentRouter) return 0;
 
         $key = "mikrotik_count_" . md5($path . $this->currentRouter->id);
+        $force = request()->has('force');
+
+        if ($force) {
+            \Illuminate\Support\Facades\Cache::forget($key);
+        }
 
         return \Illuminate\Support\Facades\Cache::remember($key, 60, function() use ($path, $label) {
             try {

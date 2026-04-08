@@ -4,18 +4,7 @@
 @section('page-title', 'Legacy Data Orchestration')
 
 @section('content')
-<div class="flex flex-col lg:flex-row gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500 h-[calc(100vh-140px)] overflow-hidden" x-data="{ loading: false }">
-    
-    {{-- ATOMIC LOADING OVERLAY (v24.146) --}}
-    <div x-show="loading" 
-         class="fixed inset-0 z-[110] flex flex-col items-center justify-center bg-slate-900/60 backdrop-blur-md" x-cloak>
-        <div class="relative">
-            <div class="w-20 h-20 border-4 border-brand-indigo/20 border-t-brand-indigo rounded-full animate-spin"></div>
-            <i data-lucide="zap" class="w-8 h-8 text-brand-indigo absolute inset-0 m-auto animate-pulse"></i>
-        </div>
-        <h3 class="mt-6 text-xl font-headings font-black text-white uppercase tracking-tighter">DATA_ORCHESTRATION_IN_PROGRESS...</h3>
-        <p class="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] mt-2">Refining 200+ Subscriber Nodes</p>
-    </div>
+<div class="flex flex-col lg:flex-row gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500 h-[calc(100vh-140px)] overflow-hidden" x-data="{}">
     
     <!-- Left Column: Migration Orchestrator Sidebar -->
     @include('admin.mikrotik.sync.partials.wizard-sidebar')
@@ -29,7 +18,7 @@
                 <div class="flex flex-col">
                     <div class="flex items-center gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-brand-indigo animate-pulse"></span>
-                        <h2 class="text-sm font-headings font-black text-saas-text-heading uppercase tracking-tighter leading-none">{{ $routerName }}</h2>
+                        <h2 class="text-sm font-headings font-black text-saas-text-heading tracking-tighter leading-none italic">{{ $routerName }}</h2>
                     </div>
                 </div>
             </div>
@@ -56,7 +45,7 @@
                 <p class="text-[13px] font-geist font-bold text-saas-text-heading tracking-tight">{{ session('success') }}</p>
             </div>
             @if(session('sync_report'))
-            <x-enterprise.button onclick="document.getElementById('syncReportOverlay').classList.remove('hidden')" variant="success" size="lg" class="px-10 italic">
+            <x-enterprise.button onclick="window.dispatchEvent(new CustomEvent('app:show-loading')); document.getElementById('syncReportOverlay').classList.remove('hidden')" variant="success" size="lg" class="px-10 italic">
                 VIEW_PDF_LOG <i data-lucide="file-text" class="w-4 h-4 ml-2"></i>
             </x-enterprise.button>
             @endif
@@ -131,9 +120,9 @@
                         <span class="px-3 py-1 bg-success-emerald/5 text-success-emerald rounded-full text-[8px] font-black uppercase tracking-widest border border-success-emerald/10 italic">DONE</span>
                     @endif
                 </div>
-                <h3 class="text-sm font-outfit font-extrabold text-saas-text-heading uppercase italic tracking-tighter leading-none mb-3">Profile_Alignment</h3>
+                <h3 class="text-sm font-outfit font-extrabold text-saas-text-heading tracking-tighter leading-none mb-3">Profile_Alignment</h3>
                 <p class="text-[9px] font-geist font-bold text-saas-text-muted uppercase tracking-widest italic leading-relaxed mb-6 opacity-60">Map NAS profiles to local packages.</p>
-                <x-enterprise.button :route="route('admin.mikrotik.sync.profiles', ['router_id' => $selectedRouterId])" variant="secondary" size="sm" class="w-full h-8 !p-0 italic text-[9px] uppercase tracking-widest font-black">
+                <x-enterprise.button @click="window.dispatchEvent(new CustomEvent('app:show-loading'))" :route="route('admin.mikrotik.sync.profiles', ['router_id' => $selectedRouterId])" variant="secondary" size="sm" class="w-full h-8 !p-0 italic text-[9px] uppercase tracking-widest font-black">
                     INIT_STEP <i data-lucide="chevron-right" class="w-3 h-3 ml-1"></i>
                 </x-enterprise.button>
             </x-enterprise.premium-card>
@@ -146,10 +135,10 @@
                         <span class="px-3 py-1 bg-success-emerald/5 text-success-emerald rounded-full text-[8px] font-black uppercase tracking-widest border border-success-emerald/10 italic">DONE</span>
                     @endif
                 </div>
-                <h3 class="text-sm font-outfit font-extrabold text-saas-text-heading uppercase italic tracking-tighter leading-none mb-3 text-success-emerald">Secret_Ingestion</h3>
+                <h3 class="text-sm font-outfit font-extrabold text-saas-text-heading tracking-tighter leading-none mb-3 text-success-emerald">Secret_Ingestion</h3>
                 <p class="text-[9px] font-geist font-bold text-saas-text-muted uppercase tracking-widest italic leading-relaxed mb-6 opacity-60">Batch synchronize valid secrets.</p>
                 @if($step1Done)
-                    <x-enterprise.button :route="route('admin.mikrotik.sync.secrets', ['router_id' => $selectedRouterId])" variant="secondary" size="sm" class="w-full h-8 !p-0 italic text-[9px] uppercase tracking-widest font-black border-success-emerald/20 text-success-emerald">
+                    <x-enterprise.button @click="window.dispatchEvent(new CustomEvent('app:show-loading'))" :route="route('admin.mikrotik.sync.secrets', ['router_id' => $selectedRouterId])" variant="secondary" size="sm" class="w-full h-8 !p-0 italic text-[9px] uppercase tracking-widest font-black border-success-emerald/20 text-success-emerald">
                         RUN_EXEC <i data-lucide="chevron-right" class="w-3 h-3 ml-1"></i>
                     </x-enterprise.button>
                 @else
@@ -162,10 +151,10 @@
                 <div class="flex items-center justify-between mb-4 relative z-10">
                     <div class="w-8 h-8 bg-slate-50 border border-slate-100 rounded-lg flex items-center justify-center text-warning-amber font-outfit font-black text-xs italic">03</div>
                 </div>
-                <h3 class="text-sm font-outfit font-extrabold text-saas-text-heading uppercase italic tracking-tighter leading-none mb-3 text-warning-amber">Hotspot_Migrate</h3>
+                <h3 class="text-sm font-outfit font-extrabold text-saas-text-heading tracking-tighter leading-none mb-3 text-warning-amber">Hotspot_Migrate</h3>
                 <p class="text-[9px] font-geist font-bold text-saas-text-muted uppercase tracking-widest italic leading-relaxed mb-6 opacity-60">Handover WiFi vouchers.</p>
                 @if($step1Done)
-                    <x-enterprise.button :route="route('admin.mikrotik.sync.hotspot', ['router_id' => $selectedRouterId])" variant="secondary" size="sm" class="w-full h-8 !p-0 italic text-[9px] uppercase tracking-widest font-black border-warning-amber/20 text-warning-amber">
+                    <x-enterprise.button @click="window.dispatchEvent(new CustomEvent('app:show-loading'))" :route="route('admin.mikrotik.sync.hotspot', ['router_id' => $selectedRouterId])" variant="secondary" size="sm" class="w-full h-8 !p-0 italic text-[9px] uppercase tracking-widest font-black border-warning-amber/20 text-warning-amber">
                         SCAN_WIFI <i data-lucide="chevron-right" class="w-3 h-3 ml-1"></i>
                     </x-enterprise.button>
                 @else
@@ -178,13 +167,13 @@
                 <div class="flex items-center justify-between mb-4 relative z-10">
                     <div class="w-8 h-8 bg-slate-50 border border-slate-100 rounded-lg flex items-center justify-center text-danger-rose font-outfit font-black text-xs italic">04</div>
                 </div>
-                <h3 class="text-sm font-outfit font-extrabold text-saas-text-heading uppercase italic tracking-tighter leading-none mb-3 text-danger-rose">Finalization</h3>
+                <h3 class="text-sm font-outfit font-extrabold text-saas-text-heading tracking-tighter leading-none mb-3 text-danger-rose">Finalization</h3>
                 <p class="text-[9px] font-geist font-bold text-saas-text-muted uppercase tracking-widest italic leading-relaxed mb-6 opacity-60">RADIUS and Netwatch active.</p>
                 @if($step1Done && $step2Done)
                     <form action="{{ route('admin.mikrotik.sync.deploy-netwatch') }}" method="POST">
                         @csrf
                         <input type="hidden" name="router_id" value="{{ $selectedRouterId }}">
-                        <x-enterprise.button type="submit" variant="danger" size="sm" class="w-full h-8 !p-0 italic text-[9px] uppercase tracking-widest font-black bg-danger-rose text-white">
+                        <x-enterprise.button @click="window.dispatchEvent(new CustomEvent('app:show-loading'))" type="submit" variant="danger" size="sm" class="w-full h-8 !p-0 italic text-[9px] uppercase tracking-widest font-black bg-danger-rose text-white">
                             COMMIT <i data-lucide="zap" class="w-3 h-3 ml-1 fill-current"></i>
                         </x-enterprise.button>
                     </form>
