@@ -516,6 +516,7 @@ class MikrotikSyncController extends Controller
                     ['username' => $uid], // UID murni untuk billing
                     [
                         'pppoe_username' => null,
+                        'hotspot_username' => $stanUser, // Simpan username Hotspot asli (Legacy)
                         'pppoe_password' => $user['password'], // as hotspot password if needed later
                         'name' => $customerName,
                         'package_id' => $packageId,
@@ -525,8 +526,7 @@ class MikrotikSyncController extends Controller
                         'join_date' => now(),
                     ]
                 );
-                // Also optionally save their original hotspot username if you want to track it, but we don't have hotspot_username column.
-                // We'll trust the RADIUS table for it later, or just proceed based on the MAC/Username.
+                
                 
                 // 4. Stamping & Isolir Lokal (Tato Fallback ke NAS)
                 try {

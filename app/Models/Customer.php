@@ -9,6 +9,7 @@ class Customer extends Model
     protected $fillable = [
         'username',
         'pppoe_username',
+        'hotspot_username',
         'pppoe_password',
         'password',
         'portal_pin',
