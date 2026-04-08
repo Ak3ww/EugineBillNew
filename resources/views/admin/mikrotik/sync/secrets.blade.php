@@ -133,6 +133,7 @@
                                     <input type="hidden" name="secrets_data[{{ $secret['name'] }}][profile]" value="{{ $secret['profile'] }}">
                                     <input type="hidden" name="secrets_data[{{ $secret['name'] }}][comment]" value="{{ $secret['comment'] }}">
                                     <input type="hidden" name="secrets_data[{{ $secret['name'] }}][remote-address]" value="{{ $secret['remote_address'] }}">
+                                    <input type="hidden" name="secrets_data[{{ $secret['name'] }}][disabled]" value="{{ $secret['disabled'] ? '1' : '0' }}">
                                 </td>
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">

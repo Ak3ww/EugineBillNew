@@ -308,7 +308,7 @@ class MikrotikSyncController extends Controller
                         'package_id' => $packageId,
                         'router_id' => $router->id ?? null,
                         'static_ip' => $secret['remote-address'] ?? null,
-                        'status' => $secret['disabled'] ? 'suspended' : 'active',
+                        'status' => ($secret['disabled'] ?? false) ? 'suspended' : 'active',
                         'join_date' => now(),
                     ]
                 );
