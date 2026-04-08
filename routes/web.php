@@ -141,13 +141,18 @@ Route::get('/', function () {
 // Checkout Tagihan URL
 Route::get('/checkout/{invoice}', [\App\Http\Controllers\PaymentController::class, 'checkout'])->name('payment.checkout');
 
-// Order Routes (Public)
+// Order Routes (Public & Simplified)
 Route::prefix('order')->name('order.')->group(function () {
     Route::get('/package/{package}', [\App\Http\Controllers\OrderController::class, 'create'])->name('create');
     Route::post('/store', [\App\Http\Controllers\OrderController::class, 'store'])->name('store');
     Route::get('/success/{orderNumber}', [\App\Http\Controllers\OrderController::class, 'success'])->name('success');
     Route::get('/track', [\App\Http\Controllers\OrderController::class, 'track'])->name('track');
+    Route::get('/track-json/{orderNumber}', [\App\Http\Controllers\OrderController::class, 'trackJson'])->name('track.json');
 });
+
+// Unified Public Registration
+Route::get('/daftar/{referral_code?}', [App\Http\Controllers\Landing\DaftarController::class, 'index'])->name('daftar.index');
+Route::post('/daftar', [App\Http\Controllers\Landing\DaftarController::class, 'store'])->name('daftar.store');
 
 // Language Switch
 Route::get('/language/{locale}', [\App\Http\Controllers\LanguageController::class, 'switch'])->name('language.switch');
@@ -569,9 +574,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     });
 });
 
-// Public Registration (1:1 Clone Style)
-Route::get('/daftar/{referral_code?}', [App\Http\Controllers\Landing\DaftarController::class, 'index'])->name('daftar.index');
-Route::post('/daftar', [App\Http\Controllers\Landing\DaftarController::class, 'store'])->name('daftar.store');
+// Public Registration (Consolidated at the top)
 
 // Marketing & Referral (Unified)
 Route::middleware(['auth'])->group(function () {
