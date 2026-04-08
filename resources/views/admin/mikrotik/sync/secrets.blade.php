@@ -116,6 +116,7 @@
                                 <th class="px-6 py-4 text-[10px] font-outfit font-black text-slate-900 uppercase tracking-widest italic text-left">IDENTITY</th>
                                 <th class="px-6 py-4 text-[10px] font-outfit font-black text-slate-900 uppercase tracking-widest italic text-left">SECURITY</th>
                                 <th class="px-6 py-4 text-[10px] font-outfit font-black text-slate-900 uppercase tracking-widest italic text-left">NAS_PROFILE</th>
+                                <th class="px-6 py-4 text-[10px] font-outfit font-black text-slate-900 uppercase tracking-widest italic text-left">SERVICE</th>
                                 <th class="px-6 py-4 text-[10px] font-outfit font-black text-slate-900 uppercase tracking-widest italic text-right">{{ __('messages.status') }}</th>
                             </tr>
                         </thead>
@@ -151,6 +152,9 @@
                                 </td>
                                 <td class="px-6 py-4">
                                     <span class="text-[11px] font-geist font-black text-slate-500 italic tracking-widest">{{ $secret['profile'] }}</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[9px] font-black uppercase tracking-widest text-slate-400">{{ $secret['service'] ?: 'any' }}</span>
                                 </td>
                                 <td class="px-6 py-4 text-right">
                                     @if($secret['disabled'])

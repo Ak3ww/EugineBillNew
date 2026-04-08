@@ -186,11 +186,6 @@ class MikrotikSyncController extends Controller
         $existing = [];
 
         foreach ($secrets as $secret) {
-            // Skip non-pppoe services
-            if ($secret['service'] !== 'pppoe' && $secret['service'] !== 'any') {
-                continue;
-            }
-
             // Detect if this secret name exactly matches an existing PPPoE username in DB
             $isExactDbMatch = in_array($secret['name'], $existingUsernames);
 
