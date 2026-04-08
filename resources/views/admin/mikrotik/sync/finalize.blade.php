@@ -4,7 +4,18 @@
 @section('page-title', 'Final System Handover & Policy Deployment')
 
 @section('content')
-<div class="flex flex-col lg:flex-row gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500 min-h-[calc(100vh-140px)]">
+<div class="flex flex-col lg:flex-row gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500 min-h-[calc(100vh-140px)]" x-data="{ loading: false }">
+
+    {{-- ATOMIC LOADING OVERLAY (v24.146) --}}
+    <div x-show="loading" 
+         class="fixed inset-0 z-[110] flex flex-col items-center justify-center bg-slate-900/60 backdrop-blur-md" x-cloak>
+        <div class="relative">
+            <div class="w-20 h-20 border-4 border-success-emerald/20 border-t-success-emerald rounded-full animate-spin"></div>
+            <i data-lucide="rocket" class="w-8 h-8 text-success-emerald absolute inset-0 m-auto animate-pulse"></i>
+        </div>
+        <h3 class="mt-6 text-xl font-headings font-black text-white uppercase tracking-tighter">FINALIZING_DEPLOYMENT...</h3>
+        <p class="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] mt-2">Provisioning RADIUS & Integrity Daemons</p>
+    </div>
     
     <!-- Left Column: Migration Orchestrator Sidebar -->
     @include('admin.mikrotik.sync.partials.wizard-sidebar')
@@ -139,7 +150,7 @@
                                     <i data-lucide="alert-octagon" class="w-5 h-5 text-danger-rose shrink-0 mt-0.5 group-hover:animate-bounce"></i>
                                     <p class="text-[10px] font-geist font-bold text-danger-rose italic leading-normal uppercase tracking-widest">{{ __('messages.finalization_warning') }}</p>
                                 </div>
-                                <button type="submit" class="w-full relative group/btn overflow-hidden cursor-pointer active:scale-95 transition-all">
+                                <button type="submit" @click="loading = true" class="w-full relative group/btn overflow-hidden cursor-pointer active:scale-95 transition-all">
                                     <div class="absolute inset-0 bg-success-emerald translate-y-full group-hover/btn:translate-y-0 transition-transform duration-500 ease-out"></div>
                                     <div class="relative bg-success-emerald text-white rounded-2xl py-5 px-10 flex items-center justify-center gap-4 border border-success-emerald/10 shadow-glow-emerald group-hover/btn:border-transparent transition-all">
                                         <span class="text-[13px] font-outfit font-black uppercase italic tracking-[0.25em] group-hover/btn:text-white transition-colors">EXECUTE_FINALIZATION</span>

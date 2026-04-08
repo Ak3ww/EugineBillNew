@@ -4,7 +4,18 @@
 @section('page-title', 'Legacy Data Orchestration')
 
 @section('content')
-<div class="flex flex-col lg:flex-row gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500 h-[calc(100vh-140px)] overflow-hidden">
+<div class="flex flex-col lg:flex-row gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500 h-[calc(100vh-140px)] overflow-hidden" x-data="{ loading: false }">
+    
+    {{-- ATOMIC LOADING OVERLAY (v24.146) --}}
+    <div x-show="loading" 
+         class="fixed inset-0 z-[110] flex flex-col items-center justify-center bg-slate-900/60 backdrop-blur-md" x-cloak>
+        <div class="relative">
+            <div class="w-20 h-20 border-4 border-brand-indigo/20 border-t-brand-indigo rounded-full animate-spin"></div>
+            <i data-lucide="zap" class="w-8 h-8 text-brand-indigo absolute inset-0 m-auto animate-pulse"></i>
+        </div>
+        <h3 class="mt-6 text-xl font-headings font-black text-white uppercase tracking-tighter">DATA_ORCHESTRATION_IN_PROGRESS...</h3>
+        <p class="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] mt-2">Refining 200+ Subscriber Nodes</p>
+    </div>
     
     <!-- Left Column: Migration Orchestrator Sidebar -->
     @include('admin.mikrotik.sync.partials.wizard-sidebar')

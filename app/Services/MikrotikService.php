@@ -763,26 +763,30 @@ class MikrotikService
     {
         if (!$this->currentRouter) return 0;
 
-        try {
-            $freshClient = new Client([
-                'host'           => $this->currentRouter->host,
-                'user'           => $this->currentRouter->username,
-                'pass'           => $this->currentRouter->password,
-                'port'           => (int) $this->currentRouter->port,
-                'timeout'        => 10,
-                'socket_timeout' => 10,
-            ]);
+        $key = "mikrotik_count_" . md5($path . $this->currentRouter->id);
 
-            $query = new Query($path);
-            // .proplist with only .id = minimal data transfer, just enough to count
-            $query->equal('.proplist', '.id');
-            $result = $freshClient->query($query)->read();
-            $freshClient = null; // release connection immediately
-            return is_array($result) ? count($result) : 0;
-        } catch (\Exception $e) {
-            Log::warning("Count $label failed (non-critical): " . $e->getMessage());
-            return 0;
-        }
+        return \Illuminate\Support\Facades\Cache::remember($key, 60, function() use ($path, $label) {
+            try {
+                $freshClient = new Client([
+                    'host'           => $this->currentRouter->host,
+                    'user'           => $this->currentRouter->username,
+                    'pass'           => $this->currentRouter->password,
+                    'port'           => (int) $this->currentRouter->port,
+                    'timeout'        => 10,
+                    'socket_timeout' => 10,
+                ]);
+
+                $query = new Query($path);
+                // .proplist with only .id = minimal data transfer, just enough to count
+                $query->equal('.proplist', '.id');
+                $result = $freshClient->query($query)->read();
+                $freshClient = null; // release connection immediately
+                return is_array($result) ? count($result) : 0;
+            } catch (\Exception $e) {
+                Log::warning("Count $label failed (non-critical): " . $e->getMessage());
+                return 0;
+            }
+        });
     }
 
     /**
