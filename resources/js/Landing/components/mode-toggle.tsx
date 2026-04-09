@@ -26,17 +26,17 @@ export function ModeToggle({ variant = "outline" }: ModeToggleProps) {
       } else if (theme === "light") {
         setIsDarkMode(false)
       } else {
-        setIsDarkMode(window.matchMedia("(prefers-color-scheme: dark)").matches)
+        setIsDarkMode(typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches)
       }
     }
 
     updateMode()
 
-    // Listen for system theme changes
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)")
-    mediaQuery.addEventListener("change", updateMode)
-
-    return () => mediaQuery.removeEventListener("change", updateMode)
+    if (typeof window !== "undefined") {
+      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)")
+      mediaQuery.addEventListener("change", updateMode)
+      return () => mediaQuery.removeEventListener("change", updateMode)
+    }
   }, [theme])
 
   const handleToggle = (event: React.MouseEvent<HTMLButtonElement>) => {

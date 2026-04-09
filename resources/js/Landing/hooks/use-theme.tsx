@@ -23,7 +23,12 @@ export function ThemeProvider({
   ...props
 }: any) {
   const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
+    () => {
+      if (typeof window !== "undefined") {
+        return (localStorage.getItem(storageKey) as Theme) || defaultTheme
+      }
+      return defaultTheme
+    }
   )
 
   // NOTE: Scoped theme application. We do NOT modify document.documentElement here.

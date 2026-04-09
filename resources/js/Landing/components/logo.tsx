@@ -35,10 +35,10 @@ export function Logo({ size = 24, className, ...props }: LogoProps) {
         d="M13.5 21.75C13.0858 21.75 12.75 21.4142 12.75 21C12.75 20.5858 13.0858 20.25 13.5 20.25V21.75ZM26.7111 19.009L27.4174 19.2613L27.4174 19.2613L26.7111 19.009ZM13.5 20.25H23.8858V21.75H13.5V20.25ZM26.0048 18.7568L27.7937 13.7477L29.2063 14.2523L27.4174 19.2613L26.0048 18.7568ZM23.8858 20.25C24.8367 20.25 25.6849 19.6522 26.0048 18.7568L27.4174 19.2613C26.8843 20.7537 25.4706 21.75 23.8858 21.75V20.25Z"
         fill="currentColor"
       />
-      <path d="M21.1694 10.5806L14.5651 17.1849" stroke="currentColor" />
-      <path d="M22.1694 14.5806L18.5632 18.1868" stroke="currentColor" />
-      <circle cx="13.1" cy="26.1" r="1.7" stroke="currentColor" />
-      <circle cx="22.1" cy="26.1" r="1.7" stroke="currentColor" />
+      <path d="M21.1694 10.5806L14.5651 17.1849" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M22.1694 14.5806L18.5632 18.1868" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="13.1" cy="26.1" r="1.7" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="22.1" cy="26.1" r="1.7" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   )
 }
