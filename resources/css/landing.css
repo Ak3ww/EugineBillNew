@@ -84,22 +84,25 @@
     color: var(--foreground);
 }
 
-/* Scoped Overrides to ensure 100% theme inheritance */
+/* Targeted Overrides for high-contrast headlines */
 .landing-theme h1,
 .landing-theme h2,
 .landing-theme h3,
 .landing-theme h4,
 .landing-theme h5,
-.landing-theme h6,
-.landing-theme p,
-.landing-theme b,
-.landing-theme span,
-.landing-theme li {
+.landing-theme h6 {
     color: var(--foreground);
 }
 
-.landing-theme a {
-    color: inherit; /* Allow special link colors or follow foreground */
+/* Ensure interactive elements manage their own text colors */
+.landing-theme button *,
+.landing-theme a[role="button"] *,
+.landing-theme [data-slot="badge"] * {
+    color: inherit;
+}
+
+.landing-theme a:not([role="button"]) {
+    color: inherit;
 }
 
 /* Base element overrides within the scope */

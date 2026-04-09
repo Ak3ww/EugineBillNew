@@ -54,13 +54,13 @@ export function CTASection() {
               {/* CTA Buttons */}
               <div className='flex flex-col justify-center gap-4 sm:flex-row sm:gap-6'>
                 <Button size='lg' className='cursor-pointer px-8 py-6 text-lg font-medium' asChild>
-                  <a href='#pricing'>
+                  <a href='#pricing' role="button">
                     <Package className='me-2 size-5' />
                     Cek Paket Internet
                   </a>
                 </Button>
                 <Button variant='outline' size='lg' className='cursor-pointer px-8 py-6 text-lg font-medium group' asChild>
-                  <a href='#contact'>
+                  <a href='#contact' role="button">
                     <ArrowRight className='me-2 size-5' />
                     Hubungi Kami
                     <ArrowRight className='ms-2 size-4 transition-transform group-hover:translate-x-1' />
