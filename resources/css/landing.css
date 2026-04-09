@@ -52,6 +52,10 @@
     font-family: var(--font-inter);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+
+    /* ROOT THEME APPLICATION - FIX FOR INVISIBLE TEXT */
+    background-color: var(--background);
+    color: var(--foreground);
 }
 
 .landing-theme.dark {
@@ -74,6 +78,28 @@
     --border: oklch(0.269 0 0);
     --input: oklch(0.269 0 0);
     --ring: oklch(0.439 0 0);
+
+    /* FORCE RE-APPLICATION ON DARK MODE */
+    background-color: var(--background);
+    color: var(--foreground);
+}
+
+/* Scoped Overrides to ensure 100% theme inheritance */
+.landing-theme h1,
+.landing-theme h2,
+.landing-theme h3,
+.landing-theme h4,
+.landing-theme h5,
+.landing-theme h6,
+.landing-theme p,
+.landing-theme b,
+.landing-theme span,
+.landing-theme li {
+    color: var(--foreground);
+}
+
+.landing-theme a {
+    color: inherit; /* Allow special link colors or follow foreground */
 }
 
 /* Base element overrides within the scope */
