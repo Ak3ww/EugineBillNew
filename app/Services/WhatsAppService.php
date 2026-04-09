@@ -67,19 +67,55 @@ class WhatsAppService
     }
 
     /**
+     * Get template from settings or return default
+     */
+    protected function getTemplate($type, $default)
+    {
+        $setting = \App\Models\IntegrationSetting::where('type', 'whatsapp')->first();
+        if ($setting && isset($setting->config['templates'][$type]) && !empty($setting->config['templates'][$type])) {
+            return $setting->config['templates'][$type];
+        }
+        return $default;
+    }
+
+    /**
+     * Replace placeholders in template
+     */
+    protected function replacePlaceholders($template, $data = [])
+    {
+        $time = now()->format('H:i');
+        $greeting = 'Selamat ';
+        $hour = now()->hour;
+        if ($hour < 11) $greeting .= 'Pagi';
+        elseif ($hour < 15) $greeting .= 'Siang';
+        elseif ($hour < 19) $greeting .= 'Sore';
+        else $greeting .= 'Malam';
+
+        $defaults = [
+            '$time' => $time,
+            '$greeting' => $greeting,
+            '$company' => companyName(),
+        ];
+
+        $replaces = array_merge($defaults, $data);
+        return str_replace(array_keys($replaces), array_values($replaces), $template);
+    }
+
+    /**
      * Send invoice notification
      */
     public function sendInvoiceNotification($customer, $invoice)
     {
-        $message = "Halo *{$customer->name}*,\n\n";
-        $message .= "Tagihan internet Anda telah terbit:\n\n";
-        $message .= "📋 *Invoice:* {$invoice->invoice_number}\n";
-        $message .= "📦 *Paket:* {$invoice->package->name}\n";
-        $message .= "💰 *Total:* Rp " . number_format($invoice->amount, 0, ',', '.') . "\n";
-        $message .= "📅 *Jatuh Tempo:* " . ($invoice->due_date ? $invoice->due_date->format('d M Y') : '-') . "\n\n";
-        $message .= "Silakan lakukan pembayaran sebelum jatuh tempo.\n\n";
-        $message .= "Terima kasih,\n";
-        $message .= "*" . companyName() . "*";
+        $default = '$greeting *$fullname*,' . "\n\n" . 'Tagihan internet Anda telah terbit:' . "\n\n" . '📋 *Invoice:* $invoice_number' . "\n" . '📦 *Paket:* $package_name' . "\n" . '💰 *Total:* Rp $amount' . "\n" . '📅 *Jatuh Tempo:* $due_date' . "\n\n" . 'Silakan lakukan pembayaran sebelum jatuh tempo.' . "\n\n" . 'Terima kasih,' . "\n" . '*$company*';
+        $template = $this->getTemplate('invoice', $default);
+
+        $message = $this->replacePlaceholders($template, [
+            '$fullname' => $customer->name,
+            '$invoice_number' => $invoice->invoice_number,
+            '$package_name' => $invoice->package->name ?? '-',
+            '$amount' => number_format($invoice->amount, 0, ',', '.'),
+            '$due_date' => $invoice->due_date ? $invoice->due_date->format('d M Y') : '-',
+        ]);
 
         $result = $this->send($customer->phone, $message);
         $this->logMessage($customer->phone, 'invoice', $message, $result, $customer->id, $invoice->id);
@@ -91,15 +127,123 @@ class WhatsAppService
      */
     public function sendPaymentConfirmation($customer, $invoice)
     {
-        $message = "Halo *{$customer->name}*,\n\n";
-        $message .= "✅ Pembayaran Anda telah kami terima!\n\n";
-        $message .= "📋 *Invoice:* {$invoice->invoice_number}\n";
-        $message .= "💰 *Jumlah:* Rp " . number_format($invoice->amount, 0, ',', '.') . "\n";
-        $message .= "📅 *Tanggal Bayar:* " . ($invoice->paid_date ? $invoice->paid_date->format('d M Y') : now()->format('d M Y')) . "\n\n";
-        $message .= "Terima kasih atas pembayaran Anda.\n\n";
-        $message .= "*" . companyName() . "*";
+        $default = '$greeting *$fullname*,' . "\n\n" . '✅ Pembayaran Anda telah kami terima!' . "\n\n" . '📋 *Invoice:* $invoice_number' . "\n" . '💰 *Jumlah:* Rp $amount' . "\n" . '📅 *Tanggal Bayar:* $paid_date' . "\n\n" . 'Terima kasih atas pembayaran Anda.' . "\n\n" . '*$company*';
+        $template = $this->getTemplate('payment_confirmation', $default);
+
+        $message = $this->replacePlaceholders($template, [
+            '$fullname' => $customer->name,
+            '$invoice_number' => $invoice->invoice_number,
+            '$amount' => number_format($invoice->amount, 0, ',', '.'),
+            '$paid_date' => $invoice->paid_date ? $invoice->paid_date->format('d M Y') : now()->format('d M Y'),
+        ]);
 
         return $this->send($customer->phone, $message);
+    }
+
+    /**
+     * Send payment reminder
+     */
+    public function sendPaymentReminder($customer, $invoice)
+    {
+        $default = '⚠️ *Pengingat Pembayaran*' . "\n\n" . '$greeting *$fullname*,' . "\n\n" . 'Tagihan Anda belum dibayar:' . "\n\n" . '📋 *Invoice:* $invoice_number' . "\n" . '💰 *Total:* Rp $amount' . "\n" . '📅 *Jatuh Tempo:* $due_date' . "\n\n" . 'Mohon segera lakukan pembayaran untuk menghindari pemutusan layanan.' . "\n\n" . '*$company*';
+        $template = $this->getTemplate('reminder', $default);
+
+        $message = $this->replacePlaceholders($template, [
+            '$fullname' => $customer->name,
+            '$invoice_number' => $invoice->invoice_number,
+            '$amount' => number_format($invoice->amount, 0, ',', '.'),
+            '$due_date' => $invoice->due_date ? $invoice->due_date->format('d M Y') : '-',
+        ]);
+
+        $result = $this->send($customer->phone, $message);
+        $this->logMessage($customer->phone, 'reminder', $message, $result, $customer->id, $invoice->id);
+        return $result;
+    }
+
+    /**
+     * Send suspension notice
+     */
+    public function sendSuspensionNotice($customer)
+    {
+        $default = '🚫 *Pemberitahuan Penangguhan Layanan*' . "\n\n" . '$greeting *$fullname*,' . "\n\n" . 'Layanan internet Anda telah ditangguhkan karena tunggakan pembayaran.' . "\n\n" . 'Silakan hubungi kami atau lakukan pembayaran untuk mengaktifkan kembali layanan Anda.' . "\n\n" . '*$company*';
+        $template = $this->getTemplate('suspension', $default);
+
+        $message = $this->replacePlaceholders($template, [
+            '$fullname' => $customer->name,
+        ]);
+
+        $result = $this->send($customer->phone, $message);
+        $this->logMessage($customer->phone, 'suspension', $message, $result, $customer->id);
+        return $result;
+    }
+
+    /**
+     * Send Maintenance Notice
+     */
+    public function sendMaintenanceNotice($customer, $reason = "Pemeliharaan Rutin")
+    {
+        $default = '🚧 *Pemberitahuan Pemeliharaan Jaringan*' . "\n\n" . '$greeting *$fullname*,' . "\n\n" . 'Kami akan melakukan pemeliharaan jaringan pada lokasi Anda untuk meningkatkan kualitas layanan.' . "\n\n" . '📝 *Keterangan:* $reason' . "\n\n" . 'Mohon maaf atas ketidaknyamanan ini.' . "\n\n" . '*$company*';
+        $template = $this->getTemplate('maintenance', $default);
+
+        $message = $this->replacePlaceholders($template, [
+            '$fullname' => $customer->name,
+            '$reason' => $reason,
+        ]);
+
+        return $this->send($customer->phone, $message);
+    }
+
+    /**
+     * Send Registration Welcome
+     */
+    public function sendRegistrationWelcome($customerName, $phone, $orderNumber)
+    {
+        $default = '🎉 *Pendaftaran Berhasil!*' . "\n\n" . '$greeting *$fullname*,' . "\n\n" . 'Terima kasih telah mendaftar di *$company*.' . "\n\n" . '📋 *No. Pesanan:* $order_number' . "\n\n" . 'Tim teknisi kami akan segera menghubungi Anda untuk jadwal pemasangan.' . "\n\n" . 'Terima kasih,' . "\n" . '*$company*';
+        $template = $this->getTemplate('registration', $default);
+
+        $message = $this->replacePlaceholders($template, [
+            '$fullname' => $customerName,
+            '$order_number' => $orderNumber,
+        ]);
+
+        return $this->send($phone, $message);
+    }
+
+    /**
+     * Send Admin New Order Alert
+     */
+    public function sendAdminNewOrderAlert($order)
+    {
+        $adminPhone = config('services.whatsapp.admin_phone');
+        if (!$adminPhone) return null;
+
+        $message = "🔔 *PESANAN BARU TERIMA*\n\n";
+        $message .= "📋 *No. Pesanan:* {$order->order_number}\n";
+        $message .= "👤 *Pelanggan:* {$order->customer_name}\n";
+        $message .= "📞 *Telepon:* {$order->customer_phone}\n";
+        $message .= "📍 *Alamat:* {$order->customer_address}\n";
+        $message .= "📦 *Paket:* " . ($order->package->name ?? '-') . "\n\n";
+        $message .= "Silakan cek dashboard admin untuk proses lebih lanjut.";
+
+        return $this->send($adminPhone, $message);
+    }
+
+    /**
+     * Send Inquiry Notification
+     */
+    public function sendInquiryNotification($data)
+    {
+        $adminPhone = config('services.whatsapp.admin_phone');
+        if (!$adminPhone) return null;
+
+        $message = "📧 *PERTANYAAN BARU (INQUIRY)*\n\n";
+        $message .= "👤 *Nama:* {$data['firstName']} {$data['lastName']}\n";
+        $message .= "📧 *Email:* {$data['email']}\n";
+        $message .= "📌 *Subjek:* {$data['subject']}\n";
+        $message .= "💬 *Pesan:* {$data['message']}\n\n";
+        $message .= "Harap segera direspon.";
+
+        return $this->send($adminPhone, $message);
     }
 
     /**
@@ -124,41 +268,6 @@ class WhatsAppService
         $message .= "*" . companyName() . "*";
 
         return $this->send($phone, $message);
-    }
-
-    /**
-     * Send payment reminder
-     */
-    public function sendPaymentReminder($customer, $invoice)
-    {
-        $message = "⚠️ *Pengingat Pembayaran*\n\n";
-        $message .= "Halo *{$customer->name}*,\n\n";
-        $message .= "Tagihan Anda belum dibayar:\n\n";
-        $message .= "📋 *Invoice:* {$invoice->invoice_number}\n";
-        $message .= "💰 *Total:* Rp " . number_format($invoice->amount, 0, ',', '.') . "\n";
-        $message .= "📅 *Jatuh Tempo:* " . ($invoice->due_date ? $invoice->due_date->format('d M Y') : '-') . "\n\n";
-        $message .= "Mohon segera lakukan pembayaran untuk menghindari pemutusan layanan.\n\n";
-        $message .= "*" . companyName() . "*";
-
-        $result = $this->send($customer->phone, $message);
-        $this->logMessage($customer->phone, 'reminder', $message, $result, $customer->id, $invoice->id);
-        return $result;
-    }
-
-    /**
-     * Send suspension notice
-     */
-    public function sendSuspensionNotice($customer)
-    {
-        $message = "🚫 *Pemberitahuan Penangguhan Layanan*\n\n";
-        $message .= "Halo *{$customer->name}*,\n\n";
-        $message .= "Layanan internet Anda telah ditangguhkan karena tunggakan pembayaran.\n\n";
-        $message .= "Silakan hubungi kami atau lakukan pembayaran untuk mengaktifkan kembali layanan Anda.\n\n";
-        $message .= "*" . companyName() . "*";
-
-        $result = $this->send($customer->phone, $message);
-        $this->logMessage($customer->phone, 'suspension', $message, $result, $customer->id);
-        return $result;
     }
 
     /**
@@ -240,3 +349,4 @@ class WhatsAppService
         return $status && isset($status['connected']) && $status['connected'] === true;
     }
 }
+

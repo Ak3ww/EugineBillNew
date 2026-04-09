@@ -16,6 +16,7 @@ import { CTASection } from './components/cta-section'
 import { ContactSection } from './components/contact-section'
 import { LandingFooter } from './components/footer'
 import { LandingThemeCustomizer } from './components/landing-theme-customizer'
+import { WhatsAppWidget } from './components/whatsapp-widget'
 import { ThemeProvider, useTheme } from './hooks/use-theme'
 import { cn } from '@/lib/utils'
 
@@ -60,6 +61,9 @@ function LandingContent() {
           open={themeCustomizerOpen}
           onOpenChange={setThemeCustomizerOpen}
         />
+
+        {/* Floating Actions */}
+        <WhatsAppWidget />
       </div>
     </div>
   )

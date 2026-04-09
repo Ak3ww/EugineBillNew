@@ -79,6 +79,15 @@ class DaftarController extends Controller
             'utm_campaign' => $request->query('utm_campaign'),
         ]);
 
+        // Trigger WhatsApp Notifications
+        try {
+            $wa = app(\App\Services\WhatsAppService::class);
+            $wa->sendRegistrationWelcome($order->customer_name, $order->customer_phone, $order->order_number);
+            $wa->sendAdminNewOrderAlert($order);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('WA Notification failed for Order ' . $order->order_number . ': ' . $e->getMessage());
+        }
+
         return redirect()->back()->with('success', 'Pendaftaran berhasil! Tim kami akan segera menghubungi Anda melalui WhatsApp.');
     }
 }

@@ -48,10 +48,29 @@ export function ContactSection() {
     },
   })
 
-  function onSubmit(values: z.infer<typeof contactFormSchema>) {
-    console.log(values)
-    alert("Pesan Anda telah terkirim! Tim kami akan segera menghubungi Anda.")
-    form.reset()
+  async function onSubmit(values: z.infer<typeof contactFormSchema>) {
+    try {
+      const response = await fetch('/inquiry', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content || '',
+        },
+        body: JSON.stringify(values),
+      })
+
+      const result = await response.json()
+
+      if (result.success) {
+        alert(result.message)
+        form.reset()
+      } else {
+        alert("Gagal mengirim pesan. Silakan coba lagi.")
+      }
+    } catch (error) {
+      console.error('Inquiry error:', error)
+      alert("Terjadi kesalahan koneksi. Silakan coba lagi.")
+    }
   }
 
   return (

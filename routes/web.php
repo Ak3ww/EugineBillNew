@@ -154,6 +154,9 @@ Route::prefix('order')->name('order.')->group(function () {
 Route::get('/daftar/{referral_code?}', [App\Http\Controllers\Landing\DaftarController::class, 'index'])->name('daftar.index');
 Route::post('/daftar', [App\Http\Controllers\Landing\DaftarController::class, 'store'])->name('daftar.store');
 
+// Landing Page Inquiry
+Route::post('/inquiry', [App\Http\Controllers\Landing\InquiryController::class, 'store'])->name('landing.inquiry');
+
 // Language Switch
 Route::get('/language/{locale}', [\App\Http\Controllers\LanguageController::class, 'switch'])->name('language.switch');
 
