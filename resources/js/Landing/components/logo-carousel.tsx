@@ -16,7 +16,7 @@ const SimpleIcon = ({ iconSlug, size = 24 }: { iconSlug: string; size?: number }
   const iconPath = iconMap[iconSlug as keyof typeof iconMap]
 
   return (
-    <svg role='img' viewBox='0 0 24 24' className='fill-black dark:fill-white' style={{ width: size, height: size }}>
+    <svg role='img' viewBox='0 0 24 24' className='fill-foreground' style={{ width: size, height: size }}>
       <path d={iconPath || 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z'} />
     </svg>
   )

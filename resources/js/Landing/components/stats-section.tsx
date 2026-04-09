@@ -49,7 +49,7 @@ export function StatsSection() {
           {stats.map((stat, index) => (
             <Card
               key={index}
-              className="text-center bg-background/60 backdrop-blur-sm border-border/50 py-0"
+              className="text-center bg-card/80 backdrop-blur-sm border-border/50 py-0"
             >
               <CardContent className="p-6">
                 <div className="flex justify-center mb-4">

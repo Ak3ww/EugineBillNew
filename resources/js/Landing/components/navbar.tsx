@@ -155,8 +155,8 @@ export function LandingNavbar() {
               {/* Header */}
               <SheetHeader className="space-y-0 p-4 pb-2 border-b">
                 <div className="flex items-center gap-2">
-                  <div className="p-2 bg-primary/10 rounded-lg">
-                    <Logo size={16} />
+                  <div className="p-2 bg-primary rounded-lg">
+                    <Logo size={16} className="text-primary-foreground" />
                   </div>
                   <SheetTitle className="text-lg font-semibold">{companyName}</SheetTitle>
                   <div className="ml-auto flex items-center gap-2">

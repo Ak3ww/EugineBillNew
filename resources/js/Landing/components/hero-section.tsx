@@ -14,7 +14,7 @@ export function HeroSection() {
     <section id="hero" className="relative overflow-hidden bg-gradient-to-b from-background to-background/80 pt-16 sm:pt-20 pb-16">
       {/* Background Pattern */}
       <div className="absolute inset-0 pointer-events-none">
-        <DotPattern className="opacity-100" size="md" fadeStyle="ellipse" />
+        <DotPattern className="opacity-30 dark:opacity-20" size="md" fadeStyle="ellipse" />
       </div>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">

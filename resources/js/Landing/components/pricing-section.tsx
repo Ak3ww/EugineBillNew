@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useState } from 'react'
+import { cn } from '@/lib/utils'
 
 export function PricingSection() {
   const [isYearly, setIsYearly] = useState(false)
@@ -99,11 +100,12 @@ export function PricingSection() {
               {plans.map((plan: any, index: number) => (
                 <div
                   key={index}
-                  className={`p-8 grid grid-rows-subgrid row-span-4 gap-6 ${
+                  className={cn(
+                    "p-8 grid grid-rows-subgrid row-span-4 gap-6 transition-all duration-300",
                     plan.popular
-                      ? 'my-2 mx-4 rounded-xl bg-card border-transparent shadow-xl ring-1 ring-foreground/10 backdrop-blur'
-                      : ''
-                  }`}
+                      ? "my-2 mx-4 rounded-xl bg-card border-transparent shadow-xl ring-1 ring-foreground/10 backdrop-blur"
+                      : "border-b lg:border-b-0 lg:border-r last:border-0 bg-transparent"
+                  )}
                 >
                   {/* Plan Header */}
                   <div>
