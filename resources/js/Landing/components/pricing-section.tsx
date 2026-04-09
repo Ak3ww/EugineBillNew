@@ -18,7 +18,7 @@ export function PricingSection() {
   // Forensic Mirror Logic: Keep the mapping identical to reference
   const plans = dbPackages
     .filter((pkg: any) => pkg && (pkg.price || 0) > 0)
-    .map((pkg: any) => {
+    .map((pkg: any, index: number) => {
       const speedLimit = pkg.speed_limit || "";
       const price = pkg.price || 0;
       const isPopular = speedLimit.includes('50') || (price >= 200000 && price <= 400000);
@@ -96,7 +96,7 @@ export function PricingSection() {
         <div className="mx-auto max-w-6xl">
           <div className="rounded-xl border">
             <div className={`grid lg:grid-cols-${plans.length <= 3 ? (plans.length || 3) : 3}`}>
-              {plans.map((plan, index) => (
+              {plans.map((plan: any, index: number) => (
                 <div
                   key={index}
                   className={`p-8 grid grid-rows-subgrid row-span-4 gap-6 ${
@@ -144,7 +144,7 @@ export function PricingSection() {
                           All basic features, plus:
                         </li>
                       )}
-                      {plan.features.map((feature, featureIndex) => (
+                      {plan.features.map((feature: any, featureIndex: number) => (
                         <li key={featureIndex} className="flex items-center gap-3">
                           <Check className="text-muted-foreground size-4 flex-shrink-0" strokeWidth={2.5} />
                           <span>{feature}</span>
