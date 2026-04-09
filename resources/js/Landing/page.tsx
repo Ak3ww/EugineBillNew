@@ -1,55 +1,48 @@
 "use client"
 
 import React from 'react'
+import '../../css/landing.css' // Isolated scoped CSS
 import { LandingNavbar } from './components/navbar'
 import { HeroSection } from './components/hero-section'
 import { LogoCarousel } from './components/logo-carousel'
 import { StatsSection } from './components/stats-section'
-import { AboutSection } from './components/about-section'
 import { FeaturesSection } from './components/features-section'
 import { TeamSection } from './components/team-section'
-import { PricingSection } from './components/pricing-section'
 import { TestimonialsSection } from './components/testimonials-section'
-import { BlogSection } from './components/blog-section'
-import { FaqSection } from './components/faq-section'
+import { PricingSection } from './components/pricing-section'
 import { CTASection } from './components/cta-section'
 import { ContactSection } from './components/contact-section'
+import { FaqSection } from './components/faq-section'
 import { LandingFooter } from './components/footer'
-import { LandingThemeCustomizer, LandingThemeCustomizerTrigger } from './components/landing-theme-customizer'
+import { AboutSection } from './components/about-section'
 
 export default function LandingPage() {
-  const [themeCustomizerOpen, setThemeCustomizerOpen] = React.useState(false)
-
   return (
-    <div className="min-h-screen bg-background">
-      {/* Navigation */}
-      <LandingNavbar />
+    <div className="landing-theme">
+      <div className="min-h-screen bg-background text-foreground font-sans antialiased selection:bg-primary/20 selection:text-primary">
+        {/* Navigation */}
+        <LandingNavbar />
 
-      {/* Main Content */}
-      <main>
-        <HeroSection />
-        <LogoCarousel />
-        <StatsSection />
-        <AboutSection />
-        <FeaturesSection />
-        <TeamSection />
-        <PricingSection />
-        <TestimonialsSection />
-        <BlogSection />
-        <FaqSection />
-        <CTASection />
-        <ContactSection />
-      </main>
+        {/* Main Content */}
+        <main>
+          <HeroSection />
+          <LogoCarousel />
+          <StatsSection />
+          <div className="relative">
+            <AboutSection />
+            <FeaturesSection />
+            <TeamSection />
+            <PricingSection />
+            <TestimonialsSection />
+            <FaqSection />
+            <CTASection />
+            <ContactSection />
+          </div>
+        </main>
 
-      {/* Footer */}
-      <LandingFooter />
-
-      {/* Theme Customizer (100% 1:1 Parity) */}
-      <LandingThemeCustomizerTrigger onClick={() => setThemeCustomizerOpen(true)} />
-      <LandingThemeCustomizer
-        open={themeCustomizerOpen}
-        onOpenChange={setThemeCustomizerOpen}
-      />
+        {/* Footer */}
+        <LandingFooter />
+      </div>
     </div>
   )
 }

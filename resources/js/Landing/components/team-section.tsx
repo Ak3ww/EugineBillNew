@@ -4,166 +4,79 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
-import { CardDecorator } from '@/components/ui/card-decorator'
-import { Github, Linkedin, Globe } from 'lucide-react'
-import { getContent } from '@/lib/utils'
+import { CardDecorator } from '@/components/card-decorator'
+import { Linkedin, Globe } from 'lucide-react'
 
-const defaultTeam = [
+const team = [
   {
     id: 1,
-    name: 'Eugine Bill',
-    role: 'Founder & CEO',
-    description: 'Visi utama untuk menghubungkan seluruh pelosok daerah dengan internet berkualitas.',
-    image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=60&w=150&auto=format&fit=crop',
-    fallback: 'EB',
-    social: {
-      linkedin: '#',
-      github: '#',
-      website: '#'
-    }
+    name: 'Andi Pratama',
+    role: 'CEO & Founder',
+    description: 'Visi mioner di balik ekosistem digital Eugine Media Group.',
+    image: '/assets/avatars/male-businessman.svg',
+    fallback: 'AP'
   },
   {
     id: 2,
-    name: 'Andi Saputra',
-    role: 'Lead Network Engineer',
-    description: 'Ahli infrastruktur jaringan dengan sertifikasi Mikrotik dan Cisco tingkat lanjut.',
-    image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=60&w=150&auto=format&fit=crop',
-    fallback: 'AS',
-    social: {
-      linkedin: '#',
-      github: '#',
-      website: '#'
-    }
+    name: 'Siti Aminah',
+    role: 'CTO',
+    description: 'Pakar infrastruktur jaringan dengan 15 tahun pengalaman di ISP.',
+    image: '/assets/avatars/female-dev.svg',
+    fallback: 'SA'
   },
   {
     id: 3,
-    name: 'Siti Aminah',
-    role: 'Customer Success Manager',
-    description: 'Berkomitmen memberikan layanan purna jual terbaik untuk seluruh pelanggan kami.',
-    image: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?q=60&w=150&auto=format&fit=crop',
-    fallback: 'SA',
-    social: {
-      linkedin: '#',
-      github: '#',
-      website: '#'
-    }
+    name: 'Bagus Kusuma',
+    role: 'Head of Marketing',
+    description: 'Berdedikasi untuk memberikan layanan internet terbaik bagi masyarakat.',
+    image: '/assets/avatars/male-dev.svg',
+    fallback: 'BK'
   },
   {
     id: 4,
-    name: 'Budi Raharjo',
-    role: 'Senior Field Technician',
-    description: 'Siap siaga dalam instalasi dan pemeliharaan jaringan fiber optik di lapangan.',
-    image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=60&w=150&auto=format&fit=crop',
-    fallback: 'BR',
-    social: {
-      linkedin: '#',
-      github: '#',
-      website: '#'
-    }
+    name: 'Rina Kartika',
+    role: 'Customer Success',
+    description: 'Memastikan setiap pelanggan mendapatkan pengalaman internet terbaik.',
+    image: '/assets/avatars/female-socialita.svg',
+    fallback: 'RK'
   }
 ]
 
 export function TeamSection() {
-  const items = getContent('team', defaultTeam)
-
   return (
     <section id="team" className="py-24 sm:py-32">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="mx-auto max-w-4xl text-center mb-16">
-          <Badge variant="outline" className="mb-4">
-            {getContent('team_badge', 'Tim Kami')}
-          </Badge>
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-6">
-            {getContent('team_title', 'Di Balik Koneksi Anda')}
+          <Badge variant="outline" className="mb-4">Tim Kami</Badge>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-6 text-foreground">
+            Wajah di Balik Koneksi Terbaik Anda
           </h2>
-          <p className="text-lg text-muted-foreground mb-8">
-            {getContent('team_description', 'Kami adalah tim profesional yang berdedikasi untuk memberikan layanan internet terbaik, stabil, dan terjangkau bagi masyarakat.')}
+          <p className="text-lg text-muted-foreground mb-8 font-medium">
+            Kami adalah tim ahli yang berdedikasi untuk menghadirkan inovasi digital tanpa batas bagi Indonesia.
           </p>
         </div>
 
-        {/* Team Grid */}
-        <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
-          {items.map((member: any) => (
-            <Card key={member.id} className="shadow-xs py-2 border">
-              <CardContent className="p-4 pt-6">
+        {/* Team Grid - EXACT 1:1 STYLING */}
+        <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          {team.map((member) => (
+            <Card key={member.id} className="shadow-none border-border/50 bg-card/50 backdrop-blur-sm py-4">
+              <CardContent className="p-4">
                 <div className="text-center">
-                  {/* Avatar */}
-                  <div className="flex justify-center mb-4">
+                  <div className="flex justify-center mb-6">
                     <CardDecorator>
-                      <Avatar className="h-24 w-24 border shadow-lg ring-4 ring-background">
-                        <AvatarImage
-                          src={member.image}
-                          alt={member.name}
-                          className="object-cover"
-                        />
-                        <AvatarFallback className="text-lg font-semibold bg-primary/5 text-primary">
-                          {member.fallback || member.name.substring(0, 2).toUpperCase()}
-                        </AvatarFallback>
+                      <Avatar className="h-24 w-24 border-2 border-primary/20 shadow-xl">
+                        <AvatarImage src={member.image} alt={member.name} className="object-cover" />
+                        <AvatarFallback className="font-bold bg-primary/10 text-primary">{member.fallback}</AvatarFallback>
                       </Avatar>
                     </CardDecorator>
                   </div>
-
-                  {/* Name and Role */}
-                  <h3 className="text-lg font-bold text-foreground mb-1">
-                    {member.name}
-                  </h3>
-                  <p className="text-sm font-semibold text-primary mb-3 uppercase tracking-wider">
-                    {member.role}
-                  </p>
-
-                  {/* Description */}
-                  <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-                    {member.description}
-                  </p>
-
-                  {/* Social Links */}
+                  <h3 className="text-lg font-bold text-foreground mb-1">{member.name}</h3>
+                  <p className="text-xs font-bold text-primary mb-4 uppercase tracking-widest">{member.role}</p>
+                  <p className="text-sm text-muted-foreground mb-6 font-medium px-4">{member.description}</p>
                   <div className="flex items-center justify-center gap-3">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 cursor-pointer hover:text-primary transition-all rounded-full"
-                      asChild
-                    >
-                      <a
-                        href={member.social?.linkedin || '#'}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${member.name} LinkedIn`}
-                      >
-                        <Linkedin className="h-4 w-4" />
-                      </a>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 cursor-pointer hover:text-primary transition-all rounded-full"
-                      asChild
-                    >
-                      <a
-                        href={member.social?.github || '#'}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${member.name} GitHub`}
-                      >
-                        <Github className="h-4 w-4" />
-                      </a>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 cursor-pointer hover:text-primary transition-all rounded-full"
-                      asChild
-                    >
-                      <a
-                        href={member.social?.website || '#'}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${member.name} Website`}
-                      >
-                        <Globe className="h-4 w-4" />
-                      </a>
-                    </Button>
+                    <Button variant="ghost" size="icon" className="h-10 w-10 cursor-pointer bg-primary/5 hover:text-primary"><Linkedin className="h-5 w-5" /></Button>
+                    <Button variant="ghost" size="icon" className="h-10 w-10 cursor-pointer bg-primary/5 hover:text-primary"><Globe className="h-5 w-5" /></Button>
                   </div>
                 </div>
               </CardContent>
