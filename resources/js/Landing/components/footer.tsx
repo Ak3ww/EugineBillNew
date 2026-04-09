@@ -14,49 +14,52 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Logo } from '@/components/logo'
-import { Github, Twitter, Linkedin, Youtube, Heart } from 'lucide-react'
+import { Github, Twitter, Linkedin, Youtube, Heart, Facebook, Instagram } from 'lucide-react'
 
 const newsletterSchema = z.object({
   email: z.string().email({
-    message: "Please enter a valid email address.",
+    message: "Masukkan alamat email yang valid.",
   }),
 })
 
 const footerLinks = {
   product: [
-    { name: 'Features', href: '#features' },
-    { name: 'Pricing', href: '#pricing' },
-    { name: 'API', href: '#api' },
-    { name: 'Documentation', href: '#docs' },
+    { name: 'Fitur', href: '#features' },
+    { name: 'Paket Internet', href: '#pricing' },
+    { name: 'Solusi Bisnis', href: '#features' },
+    { name: 'Keamanan Data', href: '#features' },
   ],
   company: [
-    { name: 'About', href: '#about' },
+    { name: 'Tentang Kami', href: '#about' },
     { name: 'Blog', href: '#blog' },
-    { name: 'Careers', href: '#careers' },
-    { name: 'Press', href: '#press' },
+    { name: 'Karir', href: '#' },
+    { name: 'Kontak', href: '#contact' },
   ],
   resources: [
-    { name: 'Help Center', href: '#help' },
-    { name: 'Community', href: '#community' },
-    { name: 'Guides', href: '#guides' },
-    { name: 'Webinars', href: '#webinars' },
+    { name: 'Pusat Bantuan', href: '#faq' },
+    { name: 'Cek Area', href: '#contact' },
+    { name: 'Panduan Setting', href: '#' },
+    { name: 'Cek Tagihan', href: '/login' },
   ],
   legal: [
-    { name: 'Privacy', href: '#privacy' },
-    { name: 'Terms', href: '#terms' },
-    { name: 'Security', href: '#security' },
-    { name: 'Status', href: '#status' },
+    { name: 'Privasi', href: '#' },
+    { name: 'Ketentuan', href: '#' },
+    { name: 'Keamanan', href: '#' },
+    { name: 'Status Jaringan', href: '#' },
   ],
 }
 
 const socialLinks = [
-  { name: 'Twitter', href: '#', icon: Twitter },
-  { name: 'GitHub', href: 'https://github.com/silicondeck/shadcn-dashboard-landing-template', icon: Github },
+  { name: 'Instagram', href: '#', icon: Instagram },
+  { name: 'Facebook', href: '#', icon: Facebook },
   { name: 'LinkedIn', href: '#', icon: Linkedin },
   { name: 'YouTube', href: '#', icon: Youtube },
 ]
 
 export function LandingFooter() {
+  const config = (window as any).landingConfig || {}
+  const companyName = config.companyName || "Eugine Media Group"
+  
   const form = useForm<z.infer<typeof newsletterSchema>>({
     resolver: zodResolver(newsletterSchema),
     defaultValues: {
@@ -65,9 +68,8 @@ export function LandingFooter() {
   })
 
   function onSubmit(values: z.infer<typeof newsletterSchema>) {
-    // Here you would typically send the email to your newsletter service
     console.log(values)
-    // Show success message and reset form
+    alert("Terima kasih telah berlangganan newsletter kami!")
     form.reset()
   }
 
@@ -77,9 +79,9 @@ export function LandingFooter() {
         {/* Newsletter Section */}
         <div className="mb-16">
           <div className="mx-auto max-w-2xl text-center">
-            <h3 className="text-2xl font-bold mb-4">Stay updated</h3>
+            <h3 className="text-2xl font-bold mb-4">Tetap Terhubung</h3>
             <p className="text-muted-foreground mb-6">
-              Get the latest updates, articles, and resources sent to your inbox weekly.
+              Dapatkan update terbaru mengenai promo, tips internet, dan informasi layanan langsung di inbox Anda.
             </p>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-2 max-w-md mx-auto sm:flex-row">
@@ -91,7 +93,7 @@ export function LandingFooter() {
                       <FormControl>
                         <Input
                           type="email"
-                          placeholder="Enter your email"
+                          placeholder="Masukkan email Anda"
                           {...field}
                         />
                       </FormControl>
@@ -99,24 +101,24 @@ export function LandingFooter() {
                     </FormItem>
                   )}
                 />
-                <Button type="submit" className="cursor-pointer">Subscribe</Button>
+                <Button type="submit" className="cursor-pointer">Berlangganan</Button>
               </form>
             </Form>
           </div>
         </div>
 
-        {/* Main Footer Content */}
+        {/* Main Footer Content - ABSOLUTE 1:1 MIRROR GRID */}
         <div className="grid gap-8 grid-cols-4 lg:grid-cols-6">
           {/* Brand Column */}
           <div className="col-span-4 lg:col-span-2 max-w-2xl">
             <div className="flex items-center space-x-2 mb-4 max-lg:justify-center">
-              <a href="https://shadcnstore.com" target='_blank' className="flex items-center space-x-2 cursor-pointer">
+              <a href="/" className="flex items-center space-x-2 cursor-pointer">
                 <Logo size={32} />
-                <span className="font-bold text-xl">ShadcnStore</span>
+                <span className="font-bold text-xl">{companyName}</span>
               </a>
             </div>
             <p className="text-muted-foreground mb-6 max-lg:text-center max-lg:flex max-lg:justify-center">
-              Accelerating web development with curated blocks, templates, landing pages, and admin dashboards designed for modern developers.
+              Menghadirkan konektivitas masa depan dengan infrastruktur fiber optik murni untuk mempercepat akselerasi digital di seluruh Indonesia.
             </p>
             <div className="flex space-x-4 max-lg:justify-center">
               {socialLinks.map((social) => (
@@ -136,7 +138,7 @@ export function LandingFooter() {
 
           {/* Links Columns */}
           <div className='max-md:col-span-2 lg:col-span-1'>
-            <h4 className="font-semibold mb-4">Product</h4>
+            <h4 className="font-semibold mb-4">Layanan</h4>
             <ul className="space-y-3">
               {footerLinks.product.map((link) => (
                 <li key={link.name}>
@@ -152,7 +154,7 @@ export function LandingFooter() {
           </div>
 
           <div className='max-md:col-span-2 lg:col-span-1'>
-            <h4 className="font-semibold mb-4">Company</h4>
+            <h4 className="font-semibold mb-4">Perusahaan</h4>
             <ul className="space-y-3">
               {footerLinks.company.map((link) => (
                 <li key={link.name}>
@@ -168,7 +170,7 @@ export function LandingFooter() {
           </div>
 
           <div className='max-md:col-span-2 lg:col-span-1'>
-            <h4 className="font-semibold mb-4">Resources</h4>
+            <h4 className="font-semibold mb-4">Sumber Daya</h4>
             <ul className="space-y-3">
               {footerLinks.resources.map((link) => (
                 <li key={link.name}>
@@ -209,22 +211,22 @@ export function LandingFooter() {
               <span>Made with</span>
               <Heart className="h-4 w-4 text-red-500 fill-current" />
               <span>by</span>
-              <a href="https://shadcnstore.com" target='_blank' className="font-semibold text-foreground hover:text-primary transition-colors cursor-pointer">
-                ShadcnStore
+              <a href="/" className="font-semibold text-foreground hover:text-primary transition-colors cursor-pointer">
+                {companyName} Team
               </a>
             </div>
             <span className="hidden sm:inline">•</span>
-            <span>© {new Date().getFullYear()} for the developer community</span>
+            <span>© {new Date().getFullYear()} for the better connectivity</span>
           </div>
           <div className="flex items-center space-x-4 text-sm text-muted-foreground mt-4 md:mt-0">
-            <a href="#privacy" className="hover:text-foreground transition-colors">
-              Privacy Policy
+            <a href="#" className="hover:text-foreground transition-colors">
+              Hubungan Investor
             </a>
-            <a href="#terms" className="hover:text-foreground transition-colors">
-              Terms of Service
+            <a href="#" className="hover:text-foreground transition-colors">
+              Syarat & Ketentuan
             </a>
-            <a href="#cookies" className="hover:text-foreground transition-colors">
-              Cookie Policy
+            <a href="#" className="hover:text-foreground transition-colors">
+              Kebijakan Cookie
             </a>
           </div>
         </div>

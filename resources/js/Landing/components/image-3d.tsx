@@ -1,6 +1,6 @@
 "use client"
 
-import { cn, assetUrl } from "@/lib/utils"
+import { cn } from "@/lib/utils"
 
 interface Image3DProps {
   lightSrc: string
@@ -47,13 +47,13 @@ export function Image3D({
             <div className={cn(
               "absolute inset-0 z-15 pointer-events-none",
               isRight
-                ? "bg-linear-to-l from-background from-0% via-background/85 via-15% to-transparent to-40%"
-                : "bg-linear-to-r from-background from-0% via-background/85 via-15% to-transparent to-40%"
+                ? "bg-gradient-to-l from-background from-0% via-background/85 via-15% to-transparent to-40%"
+                : "bg-gradient-to-r from-background from-0% via-background/85 via-15% to-transparent to-40%"
             )} />
 
             {/* Theme-aware images */}
             <img
-              src={assetUrl(lightSrc)}
+              src={lightSrc}
               alt={`${alt} - Light Mode`}
               className={cn(
                 "block size-full object-cover dark:hidden transition-transform duration-700 group-hover:scale-105",
@@ -64,7 +64,7 @@ export function Image3D({
             />
 
             <img
-              src={assetUrl(darkSrc)}
+              src={darkSrc}
               alt={`${alt} - Dark Mode`}
               className={cn(
                 "hidden dark:block size-full object-cover transition-transform duration-700 group-hover:scale-105",
