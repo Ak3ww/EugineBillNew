@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useCallback } from "react"
-import { useTheme } from "@/hooks/use-theme"
+import { useTheme } from "./use-theme"
 
 interface CircularTransitionHook {
   startTransition: (coords: { x: number; y: number }, callback: () => void) => void
@@ -18,17 +18,25 @@ export function useCircularTransition(): CircularTransitionHook {
 
     isTransitioningRef.current = true
 
-    // Set CSS variables for the circular reveal animation - exactly like tweakcn
-    const x = (coords.x / window.innerWidth) * 100
-    const y = (coords.y / window.innerHeight) * 100
+    // Target the landing-theme container for isolation
+    const container = document.querySelector('.landing-theme') as HTMLElement
+    if (!container) {
+      callback()
+      isTransitioningRef.current = false
+      return
+    }
 
-    // Set the CSS variables on document element
-    document.documentElement.style.setProperty('--x', `${x}%`)
-    document.documentElement.style.setProperty('--y', `${y}%`)
+    // Set CSS variables for the circular reveal animation on the container
+    const rect = container.getBoundingClientRect()
+    const x = ((coords.x - rect.left) / rect.width) * 100
+    const y = ((coords.y - rect.top) / rect.height) * 100
+
+    container.style.setProperty('--x', `${x}%`)
+    container.style.setProperty('--y', `${y}%`)
 
     // Check if View Transitions API is supported
     if ('startViewTransition' in document) {
-      const transition = (document as Document & { startViewTransition: (callback: () => void) => { finished: Promise<void> } }).startViewTransition(() => {
+      const transition = (document as any).startViewTransition(() => {
         callback()
       })
 
@@ -45,7 +53,6 @@ export function useCircularTransition(): CircularTransitionHook {
   }, [])
 
   const toggleTheme = useCallback((event: React.MouseEvent) => {
-    // Get precise click coordinates - use clientX/clientY directly like tweakcn
     const coords = {
       x: event.clientX,
       y: event.clientY

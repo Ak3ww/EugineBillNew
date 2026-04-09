@@ -1,7 +1,7 @@
 "use client"
 
 import React from 'react'
-import { useTheme } from '@/hooks/use-theme'
+import { useTheme } from './use-theme'
 import { baseColors } from '@/config/theme-customizer-constants'
 import { colorThemes } from '@/config/theme-data'
 import type { ThemePreset, ImportedTheme } from '@/types/theme-customizer'
@@ -14,55 +14,33 @@ export function useThemeManager() {
   const isDarkMode = React.useMemo(() => {
     if (theme === "dark") return true
     if (theme === "light") return false
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
+    if (typeof window !== "undefined") {
+      return window.matchMedia("(prefers-color-scheme: dark)").matches
+    }
+    return false
   }, [theme])
 
+  // ISOLATION: Target the landing-theme container instead of the whole document
+  const getContainer = React.useCallback(() => {
+    return document.querySelector('.landing-theme') as HTMLElement
+  }, [])
+
   const resetTheme = React.useCallback(() => {
-    // Comprehensive reset of ALL possible CSS variables that could be set by themes
-    const root = document.documentElement
+    const container = getContainer()
+    if (!container) return
+
     const allPossibleVars = [
-      // Standard shadcn/ui variables
       'background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground',
       'primary', 'primary-foreground', 'secondary', 'secondary-foreground', 'muted', 'muted-foreground',
       'accent', 'accent-foreground', 'destructive', 'destructive-foreground', 'border', 'input',
-      'ring', 'radius',
-      
-      // Chart variables
-      'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5',
-      
-      // Sidebar variables
-      'sidebar', 'sidebar-background', 'sidebar-foreground', 'sidebar-primary', 'sidebar-primary-foreground', 
-      'sidebar-accent', 'sidebar-accent-foreground', 'sidebar-border', 'sidebar-ring',
-      
-      // Font variables that might be in imported themes
-      'font-sans', 'font-serif', 'font-mono',
-      
-      // Shadow variables from imported themes
-      'shadow-2xs', 'shadow-xs', 'shadow-sm', 'shadow', 'shadow-md', 'shadow-lg', 'shadow-xl', 'shadow-2xl',
-      
-      // Spacing variables
-      'spacing', 'tracking-normal',
-      
-      // Additional variables that might be set by advanced themes
-      'card-header', 'card-content', 'card-footer', 'muted-background', 'accent-background',
-      'destructive-background', 'warning', 'warning-foreground', 'success', 'success-foreground',
-      'info', 'info-foreground'
+      'ring', 'radius'
     ]
     
-    // Remove all possible CSS variables
     allPossibleVars.forEach(varName => {
-      root.style.removeProperty(`--${varName}`)
+      container.style.removeProperty(`--${varName}`)
+      container.style.removeProperty(`--color-${varName}`)
     })
-    
-    // Also remove any inline styles that might have been set (comprehensive cleanup)
-    const inlineStyles = root.style
-    for (let i = inlineStyles.length - 1; i >= 0; i--) {
-      const property = inlineStyles[i]
-      if (property.startsWith('--')) {
-        root.style.removeProperty(property)
-      }
-    }
-  }, [])
+  }, [getContainer])
 
   const updateBrandColorsFromTheme = React.useCallback((styles: Record<string, string>) => {
     const newValues: Record<string, string> = {}
@@ -76,46 +54,50 @@ export function useThemeManager() {
   }, [])
 
   const applyTheme = React.useCallback((themeValue: string, darkMode: boolean) => {
-    const theme = colorThemes.find(t => t.value === themeValue)
-    if (!theme) return
+    const themeData = colorThemes.find(t => t.value === themeValue)
+    if (!themeData) return
 
-    // Reset and apply theme variables
     resetTheme()
-    const styles = darkMode ? theme.preset.styles.dark : theme.preset.styles.light
-    const root = document.documentElement
+    const styles = darkMode ? themeData.preset.styles.dark : themeData.preset.styles.light
+    const container = getContainer()
 
-    Object.entries(styles).forEach(([key, value]) => {
-      root.style.setProperty(`--${key}`, value)
-    })
+    if (container) {
+      Object.entries(styles).forEach(([key, value]) => {
+        container.style.setProperty(`--${key}`, value)
+        // Also set --color-* version for tailwind v4 compatibility
+        container.style.setProperty(`--color-${key}`, value)
+      })
+    }
 
-    // Update brand colors values when theme changes
     updateBrandColorsFromTheme(styles)
-  }, [resetTheme, updateBrandColorsFromTheme])
+  }, [resetTheme, updateBrandColorsFromTheme, getContainer])
 
   const applyTweakcnTheme = React.useCallback((themePreset: ThemePreset, darkMode: boolean) => {
-    // Reset and apply theme variables
     resetTheme()
     const styles = darkMode ? themePreset.styles.dark : themePreset.styles.light
-    const root = document.documentElement
+    const container = getContainer()
 
-    Object.entries(styles).forEach(([key, value]) => {
-      root.style.setProperty(`--${key}`, value)
-    })
+    if (container) {
+      Object.entries(styles).forEach(([key, value]) => {
+        container.style.setProperty(`--${key}`, value)
+        container.style.setProperty(`--color-${key}`, value)
+      })
+    }
 
-    // Update brand colors values when theme changes
     updateBrandColorsFromTheme(styles)
-  }, [resetTheme, updateBrandColorsFromTheme])
+  }, [resetTheme, updateBrandColorsFromTheme, getContainer])
 
   const applyImportedTheme = React.useCallback((themeData: ImportedTheme, darkMode: boolean) => {
-    const root = document.documentElement
+    const container = getContainer()
+    if (!container) return
+
     const themeVars = darkMode ? themeData.dark : themeData.light
     
-    // Apply all variables from the theme
     Object.entries(themeVars).forEach(([variable, value]) => {
-      root.style.setProperty(`--${variable}`, value)
+      container.style.setProperty(`--${variable}`, value)
+      container.style.setProperty(`--color-${variable}`, value)
     })
     
-    // Update brand colors values for the customizer UI
     const newBrandColors: Record<string, string> = {}
     baseColors.forEach(color => {
       const varName = color.cssVar.replace('--', '')
@@ -124,14 +106,23 @@ export function useThemeManager() {
       }
     })
     setBrandColorsValues(newBrandColors)
-  }, [])
+  }, [getContainer])
 
   const applyRadius = (radius: string) => {
-    document.documentElement.style.setProperty('--radius', radius)
+    const container = getContainer()
+    if (container) {
+      container.style.setProperty('--radius', radius)
+    }
   }
 
   const handleColorChange = (cssVar: string, value: string) => {
-    document.documentElement.style.setProperty(cssVar, value)
+    const container = getContainer()
+    if (container) {
+      container.style.setProperty(cssVar, value)
+      // Mirror to --color-*
+      const colorVar = cssVar.startsWith('--color-') ? cssVar : cssVar.replace('--', '--color-')
+      container.style.setProperty(colorVar, value)
+    }
   }
 
   return {
