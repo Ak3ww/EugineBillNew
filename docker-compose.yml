@@ -23,13 +23,12 @@ services:
     image: mysql:8.0
     container_name: euginebill-db
     restart: unless-stopped
-    ports:
-      - "3306:3306"
+    # Removed public port 3306 for security. Database is now internal-only.
     environment:
-      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: eugine0909
       MYSQL_DATABASE: euginebill
       MYSQL_USER: euginebill
-      MYSQL_PASSWORD: secret
+      MYSQL_PASSWORD: eugine0909
     volumes:
       - ./docker/mysql/init:/docker-entrypoint-initdb.d
       - dbdata:/var/lib/mysql
@@ -57,7 +56,7 @@ services:
       - PMA_ARBITRARY=1
       - PMA_HOST=db
       - PMA_USER=euginebill
-      - PMA_PASSWORD=secret
+      - PMA_PASSWORD=eugine0909
     networks:
       - euginebill-network
     depends_on:
@@ -93,7 +92,7 @@ services:
       - DB_HOST=db
       - DB_PORT=3306
       - DB_USER=euginebill
-      - DB_PASS=secret
+      - DB_PASS=eugine0909
       - DB_NAME=euginebill
     volumes:
       - ./docker/radius/clients.conf:/etc/freeradius/clients.conf

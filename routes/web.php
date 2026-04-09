@@ -175,6 +175,68 @@ Route::prefix('admin')->name('admin.')->group(function () {
     // Protected Admin Routes
     Route::middleware(['auth'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+        // Security Lockdown: DEV utilities moved inside Auth
+        Route::get('/dev-wipe', function () {
+            $DB = \Illuminate\Support\Facades\DB::class;
+            $wiped = [];
+
+            $DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+
+            $tables = [
+                'customers', 'invoices', 'payments', 'orders',
+                'tickets', 'ticket_replies', 'ticket_attachments',
+                'hotspot_vouchers', 'voucher_purchases', 'voucher_delivery_logs',
+                'agent_transactions', 'agent_payments', 'agent_balance_requests',
+                'agent_voucher_sales', 'monthly_summaries',
+                'ip_monitors', 'ip_monitor_logs',
+                'whatsapp_logs', 'network_alerts',
+            ];
+            foreach ($tables as $table) {
+                try {
+                    $DB::table($table)->truncate();
+                    $wiped[] = $table;
+                } catch (\Exception $e) {}
+            }
+
+            try {
+                \App\Models\Package::truncate();
+                $wiped[] = 'packages';
+            } catch (\Exception $e) {}
+
+            try {
+                \App\Models\IntegrationSetting::truncate();
+                $wiped[] = 'integration_settings';
+            } catch (\Exception $e) {}
+
+            try {
+                $DB::connection('radius')->table('radcheck')->truncate();
+                $DB::connection('radius')->table('radreply')->truncate();
+                $DB::connection('radius')->table('radusergroup')->truncate();
+                $DB::connection('radius')->table('radacct')->truncate();
+                $DB::connection('radius')->table('nas')->truncate();
+                $wiped[] = 'radius.radcheck + radreply + radusergroup + radacct + nas';
+            } catch (\Exception $e) {
+                $wiped[] = 'RADIUS skip: ' . $e->getMessage();
+            }
+
+            $DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+
+            $list = implode('<br>', array_map(fn($t) => "✅ $t", $wiped));
+            return response("
+                <h1>DEV WIPE BERHASIL!</h1>
+                <p>Semua data berikut telah dikosongkan (struktur tabel tetap aman):</p>
+                <p>{$list}</p>
+                <hr>
+                <p><b>Catatan:</b> Tag [UID] di comment Mikrotik TIDAK disentuh. 
+                Sistem Import sudah pintar untuk mengabaikan tag lama dan membersihkannya saat import ulang.</p>
+                <p><a href='/admin'>Kembali ke Dashboard</a></p>
+            ");
+        })->name('dev-wipe');
+
+        Route::get('/design-system', function () {
+            return view('design-system');
+        })->name('design-system');
         
         // --- DESIGN COMPATIBILITY ALIASES (Focus Mode) ---
         // Exposing exact names called by Approved Design (8e37397)
@@ -675,69 +737,4 @@ Route::prefix('voucher')->name('voucher.')->group(function () {
     Route::get('/success/{id}', [VoucherController::class, 'success'])->name('success');
 });
 
-// DEV utility untuk reset data saat tester
-Route::get('/dev-wipe', function () {
-    $DB = \Illuminate\Support\Facades\DB::class;
-    $wiped = [];
-
-    $DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-
-    // 1. Billing & Customer Data
-    $tables = [
-        'customers', 'invoices', 'payments', 'orders',
-        'tickets', 'ticket_replies', 'ticket_attachments',
-        'hotspot_vouchers', 'voucher_purchases', 'voucher_delivery_logs',
-        'agent_transactions', 'agent_payments', 'agent_balance_requests',
-        'agent_voucher_sales', 'monthly_summaries',
-        'ip_monitors', 'ip_monitor_logs',
-        'whatsapp_logs', 'network_alerts',
-    ];
-    foreach ($tables as $table) {
-        try {
-            $DB::table($table)->truncate();
-            $wiped[] = $table;
-        } catch (\Exception $e) {}
-    }
-
-    // 2. Packages (reset semua paket)
-    try {
-        \App\Models\Package::truncate();
-        $wiped[] = 'packages';
-    } catch (\Exception $e) {}
-
-    // 3. Integration Settings (RADIUS config, dll)
-    try {
-        \App\Models\IntegrationSetting::truncate();
-        $wiped[] = 'integration_settings';
-    } catch (\Exception $e) {}
-
-    // 4. RADIUS Database (data saja, bukan tabel)
-    try {
-        $DB::connection('radius')->table('radcheck')->truncate();
-        $DB::connection('radius')->table('radreply')->truncate();
-        $DB::connection('radius')->table('radusergroup')->truncate();
-        $DB::connection('radius')->table('radacct')->truncate();
-        $DB::connection('radius')->table('nas')->truncate();
-        $wiped[] = 'radius.radcheck + radreply + radusergroup + radacct + nas';
-    } catch (\Exception $e) {
-        $wiped[] = 'RADIUS skip: ' . $e->getMessage();
-    }
-
-    $DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-
-    $list = implode('<br>', array_map(fn($t) => "✅ $t", $wiped));
-    return response("
-        <h1>DEV WIPE BERHASIL!</h1>
-        <p>Semua data berikut telah dikosongkan (struktur tabel tetap aman):</p>
-        <p>{$list}</p>
-        <hr>
-        <p><b>Catatan:</b> Tag [UID] di comment Mikrotik TIDAK disentuh. 
-        Sistem Import sudah pintar untuk mengabaikan tag lama dan membersihkannya saat import ulang.</p>
-        <p><a href='/admin'>Kembali ke Dashboard</a></p>
-    ");
-});
-
-// Temporary Design System Preview
-Route::get('/design-system', function () {
-    return view('design-system');
-});
+// Security: DEV utility routes moved to authenticated group

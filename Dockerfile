@@ -20,6 +20,8 @@ RUN apk add --no-cache \
     libwebp-dev \
     linux-headers \
     freeradius-utils \
+    nodejs \
+    npm \
     $PHPIZE_DEPS
 
 # Ekstensi PHP (gd butuh path include di Alpine)
