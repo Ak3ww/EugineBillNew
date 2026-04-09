@@ -105,6 +105,15 @@
     color: inherit;
 }
 
+/* HIGH-SPECIFICITY CONTRAST LOCK */
+.landing-theme .bg-primary {
+    color: var(--primary-foreground) !important;
+}
+
+.landing-theme .bg-primary * {
+    color: var(--primary-foreground) !important;
+}
+
 /* Base element overrides within the scope */
 .landing-theme * {
     border-color: var(--border);

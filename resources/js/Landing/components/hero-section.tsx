@@ -4,7 +4,7 @@ import { ArrowRight, Play, Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { DotPattern } from '@/components/dot-pattern'
-import { assetUrl, getAppUrl } from "@/lib/utils"
+import { getAppUrl } from "@/lib/utils"
 
 export function HeroSection() {
   const config = (window as any).landingConfig || {}
