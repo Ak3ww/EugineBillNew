@@ -3,58 +3,61 @@
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
-import { CardDecorator } from '@/components/card-decorator'
-import { Rocket, Shield, Users, Trophy } from 'lucide-react'
+import { CardDecorator } from '@/components/ui/card-decorator'
+import { Github, Code, Palette, Layout, Crown } from 'lucide-react'
 
 const values = [
   {
-    icon: Rocket,
-    title: 'Infrastruktur Murni',
-    description: 'Kami membangun jaringan dari nol menggunakan teknologi fiber optik murni terbaru untuk menjamin keunggulan performa.'
+    icon: Code,
+    title: 'Developer First',
+    description: 'Every component is built with the developer experience in mind, ensuring clean code and easy integration.'
   },
   {
-    icon: Shield,
-    title: 'Keamanan Data',
-    description: 'Privasi pelanggan adalah prioritas. Kami menerapkan standar enkripsi terbaru untuk menjaga setiap bit data Anda.'
+    icon: Palette,
+    title: 'Design Excellence',
+    description: 'We maintain the highest design standards, following shadcn/ui principles and modern UI patterns.'
   },
   {
-    icon: Users,
-    title: 'Layanan Personal',
-    description: 'Setiap pelanggan adalah mitra bagi kami. Bantuan teknis kami berikan secara personal dan penuh dedikasi.'
+    icon: Layout,
+    title: 'Production Ready',
+    description: 'Battle-tested components used in real applications with proven performance and reliability across different environments.'
   },
   {
-    icon: Trophy,
-    title: 'Pelopor Inovasi',
-    description: 'Terus berinovasi menghadirkan solusi digital yang memudahkan kehidupan masyarakat Indonesia di era modern.'
+    icon: Crown,
+    title: 'Premium Quality',
+    description: 'Hand-crafted with attention to detail and performance optimization, ensuring exceptional user experience and accessibility.'
   }
 ]
 
 export function AboutSection() {
   return (
-    <section id="about" className="py-24 sm:py-32 bg-background">
+    <section id="about" className="py-24 sm:py-32">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="mx-auto max-w-4xl text-center mb-16">
-          <Badge variant="outline" className="mb-4">Tentang Eugine Media</Badge>
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-6 text-foreground">
-            Mitra Transformasi Digital Terpercaya di Indonesia
+          <Badge variant="outline" className="mb-4">
+            About ShadcnStore
+          </Badge>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-6">
+            Built for developers, by developers
           </h2>
-          <p className="text-lg text-muted-foreground mb-8 font-medium">
-            Eugine Media Group lahir dari semangat untuk memberikan akses internet berkualitas tinggi tanpa batas. Kami mengintegrasikan infrastruktur fiber ke dalam ekosistem digital yang cerdas dan handal.
+          <p className="text-lg text-muted-foreground mb-8">
+            We're passionate about creating the best marketplace for shadcn/ui components and templates.
+            Our mission is to accelerate development and help developers build beautiful admin interfaces faster.
           </p>
         </div>
 
-        {/* Modern Values Grid - EXACT 1:1 STYLING */}
-        <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Modern Values Grid with Enhanced Design */}
+        <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-4 mb-12">
           {values.map((value, index) => (
-            <Card key={index} className='group shadow-none border-border/50 bg-card/50 backdrop-blur-sm'>
+            <Card key={index} className='group shadow-xs py-2'>
               <CardContent className='p-8'>
                 <div className='flex flex-col items-center text-center'>
                   <CardDecorator>
-                    <value.icon className='h-8 w-8 text-primary' aria-hidden />
+                    <value.icon className='h-6 w-6' aria-hidden />
                   </CardDecorator>
-                  <h3 className='mt-8 text-lg font-bold text-foreground'>{value.title}</h3>
-                  <p className='text-muted-foreground mt-4 text-sm font-medium leading-relaxed'>{value.description}</p>
+                  <h3 className='mt-6 font-medium text-balance'>{value.title}</h3>
+                  <p className='text-muted-foreground mt-3 text-sm'>{value.description}</p>
                 </div>
               </CardContent>
             </Card>
@@ -62,16 +65,21 @@ export function AboutSection() {
         </div>
 
         {/* Call to Action */}
-        <div className="mt-20 text-center">
-          <p className="mb-8 font-bold text-primary animate-pulse">
-            Bersama Membangun Konektivitas Bangsa yang Lebih Baik
-          </p>
+        <div className="mt-16 text-center">
+          <div className="flex items-center justify-center gap-2 mb-6">
+            <span className="text-muted-foreground">❤️ Made with love for the developer community</span>
+          </div>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="cursor-pointer font-bold px-10 h-12" asChild>
-              <a href="/register">Mulai Langganan</a>
+            <Button size="lg" className="cursor-pointer" asChild>
+              <a href="https://github.com/silicondeck/shadcn-dashboard-landing-template" target="_blank" rel="noopener noreferrer">
+                <Github className="mr-2 h-4 w-4" />
+                Star on GitHub
+              </a>
             </Button>
-            <Button size="lg" variant="outline" className="cursor-pointer font-bold px-10 h-12" asChild>
-              <a href="#contact">Cek Jangkauan</a>
+            <Button size="lg" variant="outline" className="cursor-pointer" asChild>
+              <a href="https://discord.com/invite/XEQhPc9a6p" target="_blank" rel="noopener noreferrer">
+                Join Discord Community
+              </a>
             </Button>
           </div>
         </div>

@@ -1,45 +1,94 @@
 "use client"
 
+import { ArrowRight, TrendingUp, Package, Github } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { ArrowRight, Sparkles } from 'lucide-react'
+import { Separator } from '@/components/ui/separator'
 
 export function CTASection() {
   return (
-    <section className="py-24 sm:py-32 overflow-hidden bg-background">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative isolate overflow-hidden bg-primary px-6 py-24 shadow-2xl rounded-3xl sm:px-24 xl:py-32">
-          {/* Background Pattern */}
-          <div className="absolute -top-24 right-0 -z-10 transform-gpu blur-3xl" aria-hidden="true">
-            <div className="aspect-[1404/767] w-[87.75rem] bg-gradient-to-r from-primary-foreground/30 to-primary/0 opacity-25" />
-          </div>
+    <section className='py-16 lg:py-24 bg-muted/80'>
+      <div className='container mx-auto px-4 lg:px-8'>
+        <div className='mx-auto max-w-4xl'>
+          <div className='text-center'>
+            <div className='space-y-8'>
+              {/* Badge and Stats */}
+              <div className='flex flex-col items-center gap-4'>
+                <Badge variant='outline' className='flex items-center gap-2'>
+                  <TrendingUp className='size-3' />
+                  Productivity Suite
+                </Badge>
 
-          <div className="mx-auto max-w-2xl text-center">
-            <Badge variant="outline" className="mb-6 border-primary-foreground/30 text-primary-foreground bg-primary-foreground/10 px-4 py-1">
-              <Sparkles className="mr-2 h-4 w-4" />
-              Kesempatan Terbatas
-            </Badge>
-            <h2 className="text-3xl font-bold tracking-tight text-primary-foreground sm:text-4xl lg:text-5xl uppercase">
-                Siap Menikmati Kecepatan Tanpa Batas?
-            </h2>
-            <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-primary-foreground/80 font-medium">
-                Pilih paket internet Anda sekarang dan rasakan pengalaman digital terbaik dengan infrastruktur fiber optik murni dari Eugine Media.
-            </p>
-            <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <Button size="lg" variant="secondary" className="h-14 cursor-pointer gap-2 px-10 text-lg font-bold shadow-xl shadow-black/10 transition-all hover:scale-105 active:scale-95" asChild>
-                <a href="/register">
-                  Daftar Sekarang
-                  <ArrowRight className="h-5 w-5" />
-                </a>
-              </Button>
-              <Button size="lg" variant="outline" className="h-14 cursor-pointer border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 px-10 text-lg font-bold" asChild>
-                <a href="#contact">Konsultasi Gratis</a>
-              </Button>
+                <div className='text-muted-foreground flex items-center gap-4 text-sm'>
+                  <span className='flex items-center gap-1'>
+                    <div className='size-2 rounded-full bg-green-500' />
+                    150+ Blocks
+                  </span>
+                  <Separator orientation='vertical' className='!h-4' />
+                  <span>25K+ Downloads</span>
+                  <Separator orientation='vertical' className='!h-4' />
+                  <span>4.9★ Rating</span>
+                </div>
+              </div>
+
+              {/* Main Content */}
+              <div className='space-y-6'>
+                <h1 className='text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl'>
+                  Supercharge your team's
+                  <span className='flex sm:inline-flex justify-center'>
+                    <span className='relative mx-2'>
+                      <span className='bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent'>
+                        performance
+                      </span>
+                      <div className='absolute start-0 -bottom-2 h-1 w-full bg-gradient-to-r from-primary/30 to-secondary/30' />
+                    </span>
+                    today
+                  </span>
+                </h1>
+
+                <p className='text-muted-foreground mx-auto max-w-2xl text-balance lg:text-xl'>
+                  Stop building from scratch. Get production-ready components, templates and dashboards
+                  that integrate seamlessly with your shadcn/ui projects.
+                </p>
+              </div>
+
+              {/* CTA Buttons */}
+              <div className='flex flex-col justify-center gap-4 sm:flex-row sm:gap-6'>
+                <Button size='lg' className='cursor-pointer px-8 py-6 text-lg font-medium' asChild>
+                  <a href='https://shadcnstore.com/blocks' target='_blank' rel='noopener noreferrer'>
+                    <Package className='me-2 size-5' />
+                    Browse Components
+                  </a>
+                </Button>
+                <Button variant='outline' size='lg' className='cursor-pointer px-8 py-6 text-lg font-medium group' asChild>
+                  <a href='https://github.com/silicondeck/shadcn-dashboard-landing-template' target='_blank' rel='noopener noreferrer'>
+                    <Github className='me-2 size-5' />
+                    View on GitHub
+                    <ArrowRight className='ms-2 size-4 transition-transform group-hover:translate-x-1' />
+                  </a>
+                </Button>
+              </div>
+
+              {/* Trust Indicators */}
+              <div className='text-muted-foreground flex flex-wrap items-center justify-center gap-6 text-sm'>
+                <div className='flex items-center gap-2'>
+                    <div className='size-2 rounded-full bg-green-600 dark:bg-green-400 me-1' />
+
+                  <span>Free components available</span>
+                </div>
+                <div className='flex items-center gap-2'>
+                    <div className='size-2 rounded-full bg-blue-600 dark:bg-blue-400 me-1' />
+
+                  <span>Commercial license included</span>
+                </div>
+                <div className='flex items-center gap-2'>
+                    <div className='size-2 rounded-full bg-purple-600 dark:bg-purple-400 me-1' />
+
+                  <span>Regular updates & support</span>
+                </div>
+              </div>
             </div>
           </div>
-          
-          {/* Subtle Decorative Elements */}
-          <div className="absolute top-0 left-0 -z-10 h-full w-full opacity-10 bg-[radial-gradient(circle_at_center,white,transparent)]" />
         </div>
       </div>
     </section>

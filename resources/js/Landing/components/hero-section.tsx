@@ -1,86 +1,103 @@
 "use client"
 
+import { ArrowRight, Play, Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { ArrowRight, Play } from 'lucide-react'
 import { DotPattern } from '@/components/dot-pattern'
-import { cn, getContent } from '@/lib/utils'
+import { assetUrl, getAppUrl } from "@/lib/utils"
 
 export function HeroSection() {
-  const siteName = getContent('site_name', 'Eugine Media')
-  const heroTitle = getContent('hero_title', 'Internet Cepat, Stabil, & Terjangkau untuk Semua')
-  const heroSubtitle = getContent('hero_subtitle', 'Nikmati layanan internet fiber optik murni dengan teknologi terbaru untuk mendukung produktivitas dan hiburan Anda di rumah.')
-
   return (
-    <section className="relative flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center overflow-hidden bg-background py-20 lg:py-32">
-      <DotPattern
-        className={cn(
-          "[mask-image:radial-gradient(500px_circle_at_center,white,transparent)]",
-        )}
-      />
-      
-      <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-center text-center">
-          {/* Announcement Badge */}
-          <Badge 
-            variant="outline" 
-            className="mb-8 animate-fade-in border-primary/20 bg-primary/5 px-4 py-1.5 text-sm font-medium text-primary backdrop-blur-sm"
-          >
-            <span className="mr-2">🚀</span>
-            Promo Pasang Baru: Diskon Instalasi 50%
-          </Badge>
+    <section id="hero" className="relative overflow-hidden bg-gradient-to-b from-background to-background/80 pt-16 sm:pt-20 pb-16">
+      {/* Background Pattern */}
+      <div className="absolute inset-0">
+        {/* Dot pattern overlay using reusable component */}
+        <DotPattern className="opacity-100" size="md" fadeStyle="ellipse" />
+      </div>
 
-          {/* Hero Title */}
-          <h1 className="max-w-4xl text-balance text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
-            {heroTitle}
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div className="mx-auto max-w-4xl text-center">
+          {/* Announcement Badge */}
+          <div className="mb-8 flex justify-center">
+            <Badge variant="outline" className="px-4 py-2 border-foreground">
+              <Star className="w-3 h-3 mr-2 fill-current" />
+              New: Premium Template Collection
+              <ArrowRight className="w-3 h-3 ml-2" />
+            </Badge>
+          </div>
+
+          {/* Main Headline */}
+          <h1 className="mb-6 text-4xl font-bold tracking-tight sm:text-6xl lg:text-7xl">
+            Build Better
+            <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+              {" "}Web Applications{" "}
+            </span>
+            with Ready-Made Components
           </h1>
 
-          {/* Hero Subtitle */}
-          <p className="mt-8 max-w-2xl text-balance text-lg font-medium text-muted-foreground sm:text-xl">
-            {heroSubtitle}
+          {/* Subheading */}
+          <p className="mx-auto mb-10 max-w-2xl text-lg text-muted-foreground sm:text-xl">
+            Accelerate your development with our curated collection of blocks, templates, landing pages,
+            and admin dashboards. From free components to complete solutions, built with shadcn/ui.
           </p>
 
           {/* CTA Buttons */}
-          <div className="mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <Button size="lg" className="h-14 cursor-pointer gap-2 bg-primary px-8 text-lg font-bold shadow-xl shadow-primary/20 transition-all hover:scale-105 active:scale-95" asChild>
-              <a href="/register">
-                Daftar Sekarang
-                <ArrowRight className="h-5 w-5" />
+          <div className="flex flex-col gap-4 sm:flex-row sm:justify-center">
+            <Button size="lg" className="text-base cursor-pointer" asChild>
+              <a href={getAppUrl("/auth/sign-up")}>
+                Get Started Free
+                <ArrowRight className="ml-2 h-4 w-4" />
               </a>
             </Button>
-            <Button size="lg" variant="outline" className="h-14 cursor-pointer gap-2 border-border/50 bg-background/50 px-8 text-lg font-bold backdrop-blur-sm transition-all hover:bg-accent active:scale-95" asChild>
-              <a href="#pricing">
-                <Play className="h-5 w-5 fill-current" />
-                Lihat Paket
+            <Button variant="outline" size="lg" className="text-base cursor-pointer" asChild>
+              <a href="#">
+                <Play className="mr-2 h-4 w-4" />
+                Watch Demo
               </a>
             </Button>
           </div>
+        </div>
 
-          {/* Trust Indicators */}
-          <div className="mt-16 flex flex-col items-center gap-4 sm:flex-row sm:gap-8">
-            <div className="flex -space-x-3">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="size-10 rounded-full border-2 border-background bg-muted ring-2 ring-primary/10">
-                  <img 
-                    src={`/assets/avatars/notion-${i}.png`} 
-                    alt="User" 
-                    className="size-full rounded-full object-cover"
-                    onError={(e) => {
-                        (e.target as HTMLImageElement).src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${i}`
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-            <div className="text-sm font-medium text-muted-foreground">
-              <span className="font-bold text-foreground">1,000+</span> Pelanggan Puas di Seluruh Indonesia
+        {/* Hero Image/Visual */}
+        <div className="mx-auto mt-20 max-w-6xl">
+          <div className="relative group">
+            {/* Top background glow effect - positioned above the image */}
+            <div className="absolute top-2 lg:-top-8 left-1/2 transform -translate-x-1/2 w-[90%] mx-auto h-24 lg:h-80 bg-primary/50 rounded-full blur-3xl"></div>
+
+            <div className="relative rounded-xl border bg-card shadow-2xl">
+              {/* Light mode dashboard image */}
+              <img
+                src={assetUrl("dashboard-light.png")}
+                alt="Dashboard Preview - Light Mode"
+                className="w-full rounded-xl object-cover block dark:hidden"
+              />
+
+              {/* Dark mode dashboard image */}
+              <img
+                src={assetUrl("dashboard-dark.png")}
+                alt="Dashboard Preview - Dark Mode"
+                className="w-full rounded-xl object-cover hidden dark:block"
+              />
+
+              {/* Bottom fade effect - gradient overlay that fades the image to background */}
+              <div className="absolute bottom-0 left-0 w-full h-32 md:h-40 lg:h-48 bg-gradient-to-b from-background/0 via-background/70 to-background rounded-b-xl"></div>
+
+              {/* Overlay play button for demo */}
+              <div className="absolute inset-0 flex items-center justify-center">
+                <Button
+                  size="lg"
+                  className="rounded-full h-16 w-16 p-0 cursor-pointer hover:scale-105 transition-transform"
+                  asChild
+                >
+                  <a href="#" aria-label="Watch demo video">
+                    <Play className="h-6 w-6 fill-current" />
+                  </a>
+                </Button>
+              </div>
             </div>
           </div>
         </div>
       </div>
-
-      {/* Hero Visual Ornament */}
-      <div className="absolute bottom-0 left-1/2 h-px w-full max-w-6xl -translate-x-1/2 bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
     </section>
   )
 }

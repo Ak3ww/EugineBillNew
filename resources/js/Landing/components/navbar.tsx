@@ -1,152 +1,269 @@
 "use client"
 
-import { useState, useEffect } from 'react'
-import { Menu, X } from 'lucide-react'
+import { useState } from 'react'
+import { Menu, Github, LayoutDashboard, ChevronDown, X, Moon, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   NavigationMenu,
+  NavigationMenuContent,
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
+  NavigationMenuTrigger,
 } from '@/components/ui/navigation-menu'
 import {
   Sheet,
   SheetContent,
-  SheetHeader,
-  SheetTitle,
   SheetTrigger,
+  SheetHeader,
+  SheetTitle
 } from '@/components/ui/sheet'
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible'
+import { getAppUrl } from '@/lib/utils'
 import { Logo } from '@/components/logo'
-import { cn, getContent } from '@/lib/utils'
+import { MegaMenu } from '@/components/landing/mega-menu'
+import { ModeToggle } from '@/components/mode-toggle'
+import { useTheme } from '@/hooks/use-theme'
 
 const navigationItems = [
-  { name: 'Fitur', href: '#features' },
-  { name: 'Harga', href: '#pricing' },
-  { name: 'Tentang', href: '#about' },
+  { name: 'Home', href: '#hero' },
+  { name: 'Features', href: '#features' },
+  { name: 'Solutions', href: '#features', hasMegaMenu: true },
+  { name: 'Team', href: '#team' },
+  { name: 'Pricing', href: '#pricing' },
   { name: 'FAQ', href: '#faq' },
-  { name: 'Kontak', href: '#contact' },
+  { name: 'Contact', href: '#contact' },
 ]
+
+// Solutions menu items for mobile
+const solutionsItems = [
+  { title: 'Browse Products' },
+  { name: 'Free Blocks', href: '#free-blocks' },
+  { name: 'Premium Templates', href: '#premium-templates' },
+  { name: 'Admin Dashboards', href: '#admin-dashboards' },
+  { name: 'Landing Pages', href: '#landing-pages' },
+  { title: 'Categories' },
+  { name: 'E-commerce', href: '#ecommerce' },
+  { name: 'SaaS Dashboards', href: '#saas-dashboards' },
+  { name: 'Analytics', href: '#analytics' },
+  { name: 'Authentication', href: '#authentication' },
+  { title: 'Resources' },
+  { name: 'Documentation', href: '#docs' },
+  { name: 'Component Showcase', href: '#showcase' },
+  { name: 'GitHub Repository', href: '#github' },
+  { name: 'Design System', href: '#design-system' }
+]
+
+// Smooth scroll function
+const smoothScrollTo = (targetId: string) => {
+  if (targetId.startsWith('#')) {
+    const element = document.querySelector(targetId)
+    if (element) {
+      element.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+    }
+  }
+}
 
 export function LandingNavbar() {
   const [isOpen, setIsOpen] = useState(false)
-  const [isScrolled, setIsScrolled] = useState(false)
-  const siteName = getContent('site_name', 'Eugine Media')
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20)
-    }
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
-  }, [])
-
-  const smoothScrollTo = (targetId: string) => {
-    const element = document.querySelector(targetId)
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
-    }
-  }
+  const [solutionsOpen, setSolutionsOpen] = useState(false)
+  const { setTheme, theme } = useTheme()
 
   return (
-    <header className={cn(
-        "sticky top-0 z-50 w-full transition-all duration-300",
-        isScrolled
-          ? "bg-background/80 border-b border-border/50 backdrop-blur-md shadow-sm"
-          : "bg-transparent"
-    )}>
+    <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
         {/* Logo */}
         <div className="flex items-center space-x-2">
-          <a href="/" className="flex items-center space-x-3 cursor-pointer">
-            <div className="bg-primary p-2 rounded-lg text-primary-foreground">
-              <Logo size={24} />
-            </div>
-            <span className="font-bold text-xl tracking-tighter text-foreground uppercase">
-              {siteName}
+          <a href="https://shadcnstore.com" className="flex items-center space-x-2 cursor-pointer" target='_blank' rel="noopener noreferrer">
+            <Logo size={32} />
+            <span className="font-bold">
+              ShadcnStore
             </span>
           </a>
         </div>
 
         {/* Desktop Navigation */}
-        <NavigationMenu className="hidden lg:flex">
-          <NavigationMenuList className="gap-2">
+        <NavigationMenu className="hidden xl:flex">
+          <NavigationMenuList>
             {navigationItems.map((item) => (
               <NavigationMenuItem key={item.name}>
-                <NavigationMenuLink
-                    className="group inline-flex h-10 w-max items-center justify-center px-4 py-2 text-sm font-bold uppercase tracking-tight transition-colors hover:text-primary focus:text-primary focus:outline-none cursor-pointer"
+                {item.hasMegaMenu ? (
+                  <>
+                    <NavigationMenuTrigger className="bg-transparent hover:bg-transparent focus:bg-transparent data-[active]:bg-transparent data-[state=open]:bg-transparent px-4 py-2 text-sm font-medium transition-colors hover:text-primary focus:text-primary cursor-pointer">
+                      {item.name}
+                    </NavigationMenuTrigger>
+                    <NavigationMenuContent>
+                      <MegaMenu />
+                    </NavigationMenuContent>
+                  </>
+                ) : (
+                  <NavigationMenuLink
+                    className="group inline-flex h-10 w-max items-center justify-center px-4 py-2 text-sm font-medium transition-colors hover:text-primary focus:text-primary focus:outline-none cursor-pointer"
                     onClick={(e) => {
-                        e.preventDefault()
+                      e.preventDefault()
+                      if (item.href.startsWith('#')) {
                         smoothScrollTo(item.href)
+                      } else {
+                        window.location.href = item.href
+                      }
                     }}
-                >
+                  >
                     {item.name}
-                </NavigationMenuLink>
+                  </NavigationMenuLink>
+                )}
               </NavigationMenuItem>
             ))}
           </NavigationMenuList>
         </NavigationMenu>
 
         {/* Desktop CTA */}
-        <div className="hidden lg:flex items-center space-x-4">
-          <Button variant="ghost" asChild className="cursor-pointer font-bold text-muted-foreground transition-colors hover:text-primary">
-            <a href="/login">Masuk</a>
+        <div className="hidden xl:flex items-center space-x-2">
+          <ModeToggle variant="ghost" />
+          <Button variant="ghost" size="icon" asChild className="cursor-pointer">
+            <a href="https://github.com/silicondeck/shadcn-dashboard-landing-template" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository">
+              <Github className="h-5 w-5" />
+            </a>
           </Button>
-          <Button asChild className="cursor-pointer shadow-lg shadow-primary/20 font-extrabold uppercase tracking-tight transition-all active:scale-95 px-6">
-            <a href="/register">Berlangganan</a>
+          <Button variant="outline" asChild className="cursor-pointer">
+            <a href={getAppUrl("/dashboard")} target="_blank" rel="noopener noreferrer">
+              <LayoutDashboard className="h-4 w-4 mr-2" />
+              Dashboard
+            </a>
+          </Button>
+          <Button variant="ghost" asChild className="cursor-pointer">
+            <a href={getAppUrl("/auth/sign-in")}>Sign In</a>
+          </Button>
+          <Button asChild className="cursor-pointer">
+            <a href={getAppUrl("/auth/sign-up")}>Get Started</a>
           </Button>
         </div>
 
         {/* Mobile Menu */}
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
-          <SheetTrigger asChild className="lg:hidden">
+          <SheetTrigger asChild className="xl:hidden">
             <Button variant="ghost" size="icon" className="cursor-pointer">
-              <Menu className="h-6 w-6" />
-              <span className="sr-only">Menu Utama</span>
+              <Menu className="h-5 w-5" />
+              <span className="sr-only">Toggle menu</span>
             </Button>
           </SheetTrigger>
-          <SheetContent side="right" className="w-full sm:w-[400px] p-0 border-l border-border/50">
-            <div className="flex flex-col h-full bg-background">
-              {/* Mobile Header */}
-              <SheetHeader className="p-6 border-b border-border/10 bg-muted/20">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-primary rounded-lg text-primary-foreground shadow-inner">
-                      <Logo size={20} />
-                    </div>
-                    <SheetTitle className="text-xl font-bold tracking-tighter uppercase">{siteName}</SheetTitle>
+          <SheetContent side="right" className="w-full sm:w-[400px] p-0 gap-0 [&>button]:hidden overflow-hidden flex flex-col">
+            <div className="flex flex-col h-full">
+              {/* Header */}
+              <SheetHeader className="space-y-0 p-4 pb-2 border-b">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 bg-primary/10 rounded-lg">
+                    <Logo size={16} />
                   </div>
-                  <X className="h-6 w-6 cursor-pointer text-muted-foreground hover:text-foreground transition-colors" onClick={() => setIsOpen(false)} />
+                  <SheetTitle className="text-lg font-semibold">ShadcnStore</SheetTitle>
+                  <div className="ml-auto flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+                      className="cursor-pointer h-8 w-8"
+                    >
+                      <Moon className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+                      <Sun className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                    </Button>
+                    <Button variant="ghost" size="icon" asChild className="cursor-pointer h-8 w-8">
+                      <a href="https://github.com/silicondeck/shadcn-dashboard-landing-template" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository">
+                        <Github className="h-4 w-4" />
+                      </a>
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} className="cursor-pointer h-8 w-8">
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
               </SheetHeader>
 
-              {/* Mobile Links */}
-              <div className="flex-1 overflow-y-auto p-6">
-                <nav className="flex flex-col gap-2">
+              {/* Navigation Links */}
+              <div className="flex-1 overflow-y-auto">
+                <nav className="p-6 space-y-1">
                   {navigationItems.map((item) => (
-                    <a
-                      key={item.name}
-                      href={item.href}
-                      className="flex items-center px-4 py-4 text-lg font-bold uppercase tracking-wide rounded-xl transition-all hover:bg-muted hover:text-primary cursor-pointer active:scale-95"
-                      onClick={(e) => {
-                        e.preventDefault()
-                        setIsOpen(false)
-                        setTimeout(() => smoothScrollTo(item.href), 300)
-                      }}
-                    >
-                      {item.name}
-                    </a>
+                    <div key={item.name}>
+                      {item.hasMegaMenu ? (
+                        <Collapsible open={solutionsOpen} onOpenChange={setSolutionsOpen}>
+                          <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-3 text-base font-medium rounded-lg transition-colors hover:bg-accent hover:text-accent-foreground cursor-pointer">
+                            {item.name}
+                            <ChevronDown className={`h-4 w-4 transition-transform ${solutionsOpen ? 'rotate-180' : ''}`} />
+                          </CollapsibleTrigger>
+                          <CollapsibleContent className="pl-4 space-y-1">
+                            {solutionsItems.map((solution, index) => (
+                              solution.title ? (
+                                <div
+                                  key={`title-${index}`}
+                                  className="px-4 mt-5 py-2 text-xs font-semibold text-muted-foreground/50 uppercase tracking-wider"
+                                >
+                                  {solution.title}
+                                </div>
+                              ) : (
+                                <a
+                                  key={solution.name}
+                                  href={solution.href}
+                                  className="flex items-center px-4 py-2 text-sm rounded-lg transition-colors hover:bg-accent hover:text-accent-foreground cursor-pointer"
+                                  onClick={(e) => {
+                                    setIsOpen(false)
+                                    if (solution.href?.startsWith('#')) {
+                                      e.preventDefault()
+                                      setTimeout(() => smoothScrollTo(solution.href), 100)
+                                    }
+                                  }}
+                                >
+                                  {solution.name}
+                                </a>
+                              )
+                            ))}
+                          </CollapsibleContent>
+                        </Collapsible>
+                      ) : (
+                        <a
+                          href={item.href}
+                          className="flex items-center px-4 py-3 text-base font-medium rounded-lg transition-colors hover:bg-accent hover:text-accent-foreground cursor-pointer"
+                          onClick={(e) => {
+                            setIsOpen(false)
+                            if (item.href.startsWith('#')) {
+                              e.preventDefault()
+                              setTimeout(() => smoothScrollTo(item.href), 100)
+                            }
+                          }}
+                        >
+                          {item.name}
+                        </a>
+                      )}
+                    </div>
                   ))}
                 </nav>
               </div>
 
-              {/* Mobile Footer Actions */}
-              <div className="p-8 border-t border-border/10 bg-muted/10 space-y-4">
-                <Button variant="outline" size="lg" asChild className="w-full cursor-pointer h-14 font-extrabold uppercase tracking-tight text-foreground border-border/50">
-                  <a href="/login">Masuk ke Portal</a>
-                </Button>
-                <Button asChild size="lg" className="w-full cursor-pointer h-14 font-extrabold uppercase tracking-tight shadow-xl shadow-primary/20">
-                  <a href="/register">Daftar Sekarang</a>
-                </Button>
+              {/* Footer Actions */}
+              <div className="border-t p-6 space-y-4">
+
+                {/* Primary Actions */}
+                <div className="space-y-3">
+                  <Button variant="outline" size="lg" asChild className="w-full cursor-pointer">
+                    <a href={getAppUrl("/dashboard")}>
+                      <LayoutDashboard className="size-4" />
+                      Dashboard
+                    </a>
+                  </Button>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <Button variant="outline" size="lg" asChild className="cursor-pointer">
+                      <a href={getAppUrl("/auth/sign-in")}>Sign In</a>
+                    </Button>
+                    <Button asChild size="lg" className="cursor-pointer" >
+                      <a href={getAppUrl("/auth/sign-up")}>Get Started</a>
+                    </Button>
+                  </div>
+                </div>
               </div>
             </div>
           </SheetContent>

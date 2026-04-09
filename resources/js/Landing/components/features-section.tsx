@@ -1,74 +1,181 @@
 "use client"
 
+import {
+  BarChart3,
+  Zap,
+  Users,
+  ArrowRight,
+  Database,
+  Package,
+  Crown,
+  Layout,
+  Palette
+} from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent } from '@/components/ui/card'
-import { Wifi, ShieldCheck, Zap, Headphones, Globe, Smartphone } from 'lucide-react'
+import { Image3D } from '@/components/image-3d'
 
-const features = [
+const mainFeatures = [
   {
-    icon: Wifi,
-    title: 'Fiber Optik Murni',
-    description: 'Koneksi internet tanpa gangguan menggunakan infrastruktur fiber optik 100% sampai ke dalam rumah Anda.'
+    icon: Package,
+    title: 'Curated Component Library',
+    description: 'Hand-picked blocks and templates for quality and reliability.'
+  },
+  {
+    icon: Crown,
+    title: 'Free & Premium Options',
+    description: 'Start free, upgrade to premium collections when you need more.'
+  },
+  {
+    icon: Layout,
+    title: 'Ready-to-Use Templates',
+    description: 'Copy-paste components that just work out of the box.'
   },
   {
     icon: Zap,
-    title: 'Kecepatan Simetris',
-    description: 'Kecepatan unggah (upload) dan unduh (download) yang seimbang untuk performa maksimal di semua aktivitas digital.'
+    title: 'Regular Updates',
+    description: 'New blocks and templates added weekly to keep you current.'
+  }
+]
+
+const secondaryFeatures = [
+  {
+    icon: BarChart3,
+    title: 'Multiple Frameworks',
+    description: 'React, Next.js, and Vite compatibility for flexible development.'
   },
   {
-    icon: ShieldCheck,
-    title: 'Keamanan Tingkat Tinggi',
-    description: 'Proteksi jaringan proaktif untuk menjaga privasi data Anda selama berselancar di internet.'
+    icon: Palette,
+    title: 'Modern Tech Stack',
+    description: 'Built with shadcn/ui, Tailwind CSS, and TypeScript.'
   },
   {
-    icon: Headphones,
-    title: 'Dukungan Prioritas',
-    description: 'Tim bantuan teknis siap sedia 24 jam sehari, 7 hari seminggu untuk memastikan koneksi Anda tetap lancar.'
+    icon: Users,
+    title: 'Responsive Design',
+    description: 'Mobile-first components for all screen sizes and devices.'
   },
   {
-    icon: Globe,
-    title: 'IP Public Dynamic',
-    description: 'Dukungan IP public untuk kebutuhan remote akses, server rumahan, atau perangkat pintar (IoT) Anda.'
-  },
-  {
-    icon: Smartphone,
-    title: 'Aplikasi Manajemen',
-    description: 'Kontrol penuh akun Anda, cek tagihan, dan lapor gangguan dalam satu genggaman melalui aplikasi mobile.'
+    icon: Database,
+    title: 'Developer-Friendly',
+    description: 'Clean code, well-documented, easy integration and customization.'
   }
 ]
 
 export function FeaturesSection() {
   return (
-    <section id="features" className="py-24 sm:py-32">
+    <section id="features" className="py-24 sm:py-32 bg-muted/30">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="mx-auto max-w-2xl text-center mb-16">
-          <Badge variant="outline" className="mb-4">Kenapa Pilih Kami?</Badge>
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4 text-foreground">
-            Layanan Internet Tanpa Kompromi
+          <Badge variant="outline" className="mb-4">Marketplace Features</Badge>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">
+            Everything you need to build amazing web applications
           </h2>
-          <p className="text-lg text-muted-foreground font-medium">
-            Kami menghadirkan standar baru dalam layanan internet residensial dan bisnis dengan teknologi tercanggih.
+          <p className="text-lg text-muted-foreground">
+            Our marketplace provides curated blocks, templates, landing pages, and admin dashboards to help you build professional applications faster than ever.
           </p>
         </div>
 
-        {/* Features Grid - EXACT 1:1 STYLING */}
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((feature, index) => (
-            <Card key={index} className="group border-border/50 bg-card/30 backdrop-blur-sm hover:border-primary/50 transition-all duration-300 shadow-none">
-              <CardContent className="p-8">
-                <div className="mb-6 flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                  <feature.icon className="h-6 w-6" />
-                </div>
-                <h3 className="text-xl font-bold text-foreground mb-3 tracking-tight">
-                  {feature.title}
-                </h3>
-                <p className="text-sm font-medium leading-relaxed text-muted-foreground">
-                  {feature.description}
-                </p>
-              </CardContent>
-            </Card>
-          ))}
+        {/* First Feature Section */}
+        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-8 xl:gap-16 mb-24">
+          {/* Left Image */}
+          <Image3D
+            lightSrc="feature-1-light.png"
+            darkSrc="feature-1-dark.png"
+            alt="Analytics dashboard"
+            direction="left"
+          />
+          {/* Right Content */}
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h3 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+                Components that accelerate development
+              </h3>
+              <p className="text-muted-foreground text-base text-pretty">
+                Our curated marketplace offers premium blocks and templates designed to save time and ensure consistency across your admin projects.
+              </p>
+            </div>
+
+            <ul className="grid gap-4 sm:grid-cols-2">
+              {mainFeatures.map((feature, index) => (
+                <li key={index} className="group hover:bg-accent/5 flex items-start gap-3 p-2 rounded-lg transition-colors">
+                  <div className="mt-0.5 flex shrink-0 items-center justify-center">
+                    <feature.icon className="size-5 text-primary" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 className="text-foreground font-medium">{feature.title}</h3>
+                    <p className="text-muted-foreground mt-1 text-sm">{feature.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex flex-col sm:flex-row gap-4 pe-4 pt-2">
+              <Button size="lg" className="cursor-pointer">
+                <a href="https://shadcnstore.com/templates" className='flex items-center'>
+                  Browse Templates
+                  <ArrowRight className="ms-2 size-4" aria-hidden="true" />
+                </a>
+              </Button>
+              <Button size="lg" variant="outline" className="cursor-pointer">
+                <a href="https://shadcnstore.com/blocks">
+                  View Components
+                </a>
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Second Feature Section - Flipped Layout */}
+        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-8 xl:gap-16">
+          {/* Left Content */}
+          <div className="space-y-6 order-2 lg:order-1">
+            <div className="space-y-4">
+              <h3 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+                Built for modern development workflows
+              </h3>
+              <p className="text-muted-foreground text-base text-pretty">
+                Every component follows best practices with TypeScript, responsive design, and clean code architecture that integrates seamlessly into your projects.
+              </p>
+            </div>
+
+            <ul className="grid gap-4 sm:grid-cols-2">
+              {secondaryFeatures.map((feature, index) => (
+                <li key={index} className="group hover:bg-accent/5 flex items-start gap-3 p-2 rounded-lg transition-colors">
+                  <div className="mt-0.5 flex shrink-0 items-center justify-center">
+                    <feature.icon className="size-5 text-primary" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 className="text-foreground font-medium">{feature.title}</h3>
+                    <p className="text-muted-foreground mt-1 text-sm">{feature.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex flex-col sm:flex-row gap-4 pe-4 pt-2">
+              <Button size="lg" className="cursor-pointer">
+                <a href="#" className='flex items-center'>
+                  View Documentation
+                  <ArrowRight className="ms-2 size-4" aria-hidden="true" />
+                </a>
+              </Button>
+              <Button size="lg" variant="outline" className="cursor-pointer">
+                <a href="https://github.com/silicondeck/shadcn-dashboard-landing-template" target="_blank" rel="noopener noreferrer">
+                  GitHub Repository
+                </a>
+              </Button>
+            </div>
+          </div>
+
+          {/* Right Image */}
+          <Image3D
+            lightSrc="feature-2-light.png"
+            darkSrc="feature-2-dark.png"
+            alt="Performance dashboard"
+            direction="right"
+            className="order-1 lg:order-2"
+          />
         </div>
       </div>
     </section>
